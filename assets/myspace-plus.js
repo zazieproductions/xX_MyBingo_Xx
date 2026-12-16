@@ -739,9 +739,18 @@
     }
 
     function unreadMailCount() {
+        if (typeof window.unreadCount === 'function') return window.unreadCount();
         let n = 0;
         api.MAIL.forEach(function (m) { if (m.unread) n++; });
         return n;
+    }
+
+    function applySceneLayout(id) {
+        const layout = id === 'neon' || id === 'blue' ? id : 'classic';
+        document.body.classList.toggle('layout-neon', layout === 'neon');
+        document.body.classList.toggle('layout-blue', layout === 'blue');
+        if (window.MSWorld) window.MSWorld.layout = layout;
+        world.sceneLayout = layout;
     }
 
     function syncChrome() {
@@ -1189,7 +1198,7 @@
                 `, { color: '#ff6600' })}
                 ${api.mod('Top 8', top + '<div class="flex gap-1 mt-2"><select id="top8-add" class="forum-input">' + addable + '</select><button type="button" class="myspace-btn" onclick="addTop8FromSelect()">Add</button></div><div class="text-[9px] text-[#777] mt-1">8 spots. if you add a 9th, someone falls off, and they will know.</div>', { right: 'the real ranking' })}
                 ${api.mod('Profile Song', '<select name="songId" class="forum-input" onchange="previewSongId(this.value)">' + songs + '</select><div class="text-[9px] text-[#777] mt-1">8-bit reconstructions. not the real songs. the real songs are on a CD in a car that may not start.</div>', { color: '#39ff14' })}
-                ${api.mod('Layout', '<div class="skin-grid">' + skins + '</div><label class="flex items-center gap-2 mt-2 text-[10px]"><input type="checkbox" name="glitter" ' + (world.glitter ? 'checked' : '') + ' class="accent-[#ff0066]"> glitter cursor (your computer will remember this and so will your friends)</label>', { color: '#00ffff', right: 'customize' })}
+                ${api.mod('Layout', '<div class="skin-grid">' + skins + '</div><label class="edit-label">Background (the other editor’s skins)</label><select name="sceneLayout" class="forum-input"><option value="classic"' + (((window.MSWorld && window.MSWorld.layout) || world.sceneLayout || 'classic') === 'classic' ? ' selected' : '') + '>Classic pink dots</option><option value="neon"' + (((window.MSWorld && window.MSWorld.layout) || world.sceneLayout) === 'neon' ? ' selected' : '') + '>Midnight stripes</option><option value="blue"' + (((window.MSWorld && window.MSWorld.layout) || world.sceneLayout) === 'blue' ? ' selected' : '') + '>Electric blue</option></select><label class="flex items-center gap-2 mt-2 text-[10px]"><input type="checkbox" name="glitter" ' + (world.glitter ? 'checked' : '') + ' class="accent-[#ff0066]"> glitter cursor (your computer will remember this and so will your friends)</label>', { color: '#00ffff', right: 'customize' })}
                 ${api.mod('Blocked', blocked, { right: world.blocked.length + '' })}
                 <div class="flex gap-2 items-center">
                     <button class="myspace-btn" style="background:#39ff14;color:#000;font-weight:bold;" type="submit">Save Profile</button>
@@ -1342,7 +1351,7 @@
 
     function groupPage(id) {
         const g = groupById(id);
-        if (!g) return api.pageWrap('Groups', '<p>that group deleted itself in a fight. <a href="#/groups">all groups</a></p>');
+        if (!g) return api.pageWrap('Groups', '<p>that group deleted itself in a fight. <a href="#/groups">all groups</a></p>', { sub: '404, scene edition' });
         const joined = world.joinedGroups.indexOf(g.id) !== -1;
         const members = [api.ME].concat(api.FRIENDS).filter(function (p) {
             return (p.groups || []).indexOf(g.name) !== -1;
@@ -1355,7 +1364,7 @@
         const memberHtml = members.map(function (p) {
             return api.friendTile(p.id);
         }).join('') || '<div class="text-[10px] text-[#777]">no members in your network yet.</div>';
-        return api.pageWrap(api.esc(g.name), `
+        return api.pageWrap(g.name, `
             <div class="forum-crumbs"><a href="#/groups">Groups</a> &raquo; ${api.esc(g.name)}</div>
             ${api.mod(g.emoji + ' ' + api.esc(g.name), `
                 <p class="text-[10.5px] mb-2">${api.esc(g.desc)}</p>
@@ -1719,10 +1728,12 @@
             world.mood = MOOD_LIST[i];
             window.moodIndex = i;
             window.MOODS = MOOD_LIST.slice();
+            if (window.MSWorld) window.MSWorld.mood = world.mood;
             const el = $('current-mood');
             if (el) el.textContent = world.mood;
             beep(600, 0.06, 'sine');
             save();
+            if (typeof window.saveWorld === 'function') window.saveWorld();
         };
     }
 
@@ -1792,6 +1803,18 @@
                 const n = world.photoRatings && world.photoRatings[key];
                 return n ? ('Your rating: ' + n + '/5') : 'Not rated';
             };
+            window.MSX.adoptProfile = function () {
+                if (!api || !api.ME) return;
+                world.top8 = (api.ME.top8 || []).slice();
+                if (!world.profile) world.profile = {};
+                world.profile.headline = api.ME.headline;
+                world.profile.aboutMe = api.ME.aboutMe;
+                if (window.MSWorld && window.MSWorld.mood) world.mood = window.MSWorld.mood;
+                if (window.MSWorld && window.MSWorld.layout) world.sceneLayout = window.MSWorld.layout;
+                window.moodIndex = Math.max(0, MOOD_LIST.indexOf(world.mood));
+                save();
+            };
+            if (window.MSWorld && window.MSWorld.layout) applySceneLayout(window.MSWorld.layout);
 
             document.addEventListener('mousemove', onGlitterMove);
             document.addEventListener('keydown', function (e) {
@@ -1957,8 +1980,9 @@
             let dropped = null;
             if (world.top8.length >= 8) dropped = world.top8.pop();
             world.top8.unshift(id);
-            api.ME.top8 = world.top8.slice();
-            showToast(dropped ? 'Added. Someone just fell to #9. You know what you did.' : 'Added to Top 8.');
+api.ME.top8 = world.top8.slice();
+        if (typeof window.saveWorld === 'function') window.saveWorld();
+        showToast(dropped ? 'Added. Someone just fell to #9. You know what you did.' : 'Added to Top 8.');
             if (dropped && person(dropped) && person(dropped).online) {
                 setTimeout(function () { initiateChat(dropped, 'did you just move me. be honest. i can see the order. i always can.'); }, 1200);
             }
@@ -2333,9 +2357,20 @@
         if (typeof songId === 'string' && songById(songId)) applySong(songId);
         world.glitter = !!form.querySelector('input[name="glitter"]').checked;
         document.body.classList.toggle('glitter-on', world.glitter);
+        const layout = data.get('sceneLayout');
+        if (typeof layout === 'string') applySceneLayout(layout);
+        if (window.MSWorld && typeof mood === 'string' && mood) window.MSWorld.mood = mood;
         applyProfile();
+        if (window.MSWorld) {
+            window.MSWorld.mood = world.mood;
+            if (world.profile) {
+                window.MSWorld.headline = world.profile.headline;
+                window.MSWorld.aboutMe = world.profile.aboutMe;
+            }
+        }
         logActivity('me', 'edited their profile', '#/');
         save();
+        if (typeof window.saveWorld === 'function') window.saveWorld();
         showToast('Profile saved. The scene will notice the headline. The scene notices headlines.');
         location.hash = '#/';
         return false;
