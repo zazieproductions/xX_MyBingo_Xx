@@ -29,6 +29,31 @@
             cursor: crosshair;
         }
 
+        body.layout-neon { background-image: repeating-linear-gradient(45deg, #100019 0, #100019 12px, #25002b 12px, #25002b 24px); }
+        body.layout-blue { background-image: radial-gradient(#00ffff 1px, transparent 1px), radial-gradient(#182343 1px, #020719 1px); }
+        .profile-editor label { display:block; color:#ff9cc2; font-weight:bold; margin:8px 0 3px; }
+        .profile-editor input, .profile-editor textarea, .profile-editor select { width:100%; background:#000; color:#fff; border:1px solid #ff0066; padding:6px; font:inherit; }
+        .top8-editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+        @media (min-width:640px) { .top8-editor { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+        @media (prefers-reduced-motion: reduce) { .blink, .glitter-text, .construction { animation:none; } }
+
+        /* The little instant messenger window */
+        .im-window { max-width: 760px; margin: 0 auto; border: 2px solid #ff0066; background: #090909; box-shadow: 5px 5px 0 #000, 0 0 16px #ff006655; }
+        .im-title { display:flex; justify-content:space-between; align-items:center; gap:8px; background:linear-gradient(#ff80b3,#ff0066); color:#16000b; padding:7px 10px; font-weight:bold; }
+        .im-person { display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid #333; background:#121212; }
+        .im-avatar { width:48px; height:48px; flex:none; border:2px solid #39ff14; overflow:hidden; }
+        .im-log { height: min(52vh, 430px); min-height: 250px; overflow-y:auto; padding:12px; background:#080808; }
+        .im-message { margin-bottom:12px; max-width: 90%; overflow-wrap:anywhere; }
+        .im-message.mine { margin-left:auto; text-align:right; }
+        .im-message .im-name { color:#39ff14; font-weight:bold; font-size:10px; margin-bottom:3px; }
+        .im-message.mine .im-name { color:#00ffff; }
+        .im-bubble { display:inline-block; text-align:left; white-space:pre-wrap; line-height:1.55; padding:8px 10px; border:1px solid #553044; background:#190d16; }
+        .mine .im-bubble { border-color:#214c50; background:#071d20; }
+        .im-compose { padding:10px; border-top:1px solid #333; }
+        .im-compose textarea { display:block; width:100%; resize:vertical; min-height:65px; background:#000; color:white; border:1px solid #ff0066; padding:8px; font:inherit; }
+        .im-actions { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:8px; margin-top:7px; }
+        .im-typing { min-height:18px; padding:0 12px 4px; color:#aaa; font-size:10px; }
+
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 10px;
@@ -544,7 +569,7 @@
                     <button type="submit" class="bg-[#ff6600] text-black font-bold px-1.5 text-[10px] border border-white">Go</button>
                 </form>
                 <div class="flex items-center gap-1.5 text-[10px] text-[#cfe1ff]">
-                    <a href="#/mail" class="navlink">Mail <span class="nav-badge">6</span></a>
+                    <a href="#/mail" class="navlink">Mail <span class="nav-badge" id="mail-badge">6</span></a>
                     <span class="opacity-30">|</span>
                     <a href="#/blog" class="navlink">Blog</a>
                     <span class="opacity-30">|</span>
@@ -552,7 +577,7 @@
                     <span class="opacity-30">|</span>
                     <a href="#/friends" class="navlink">Friends</a>
                     <span class="opacity-30">|</span>
-                    <a href="#/" class="navlink" onclick="return false" title="Switch mood" onmouseup="toggleThemeColor()">Mood</a>
+                    <a href="#/edit" class="navlink">Edit Profile</a>
                     <span class="opacity-30">|</span>
                     <a href="#/" class="navlink" onclick="triggerSparkles(); return false;">Sparkle</a>
                 </div>
@@ -565,6 +590,7 @@
                 <a href="#/blog" data-nav="blog">Blog</a><span class="text-[#333]">|</span>
                 <a href="#/bulletins" data-nav="bulletins">Bulletins</a><span class="text-[#333]">|</span>
                 <a href="#/mail" data-nav="mail">Mail</a><span class="text-[#333]">|</span>
+                <a href="#/im" data-nav="im">BFF Chat <span class="nav-badge">♥</span></a><span class="text-[#333]">|</span>
                 <a href="#/groups" data-nav="groups">Groups</a><span class="text-[#333]">|</span>
                 <a href="#/photos" data-nav="photos">Photos</a><span class="text-[#333]">|</span>
                 <a href="#/music" data-nav="music">Music</a><span class="text-[#333]">|</span>
@@ -599,7 +625,7 @@
                             <div class="min-w-0 text-left">
                                 <div class="text-[8.5px] font-bold text-[#39ff14] font-pixel tracking-wider">NOW PLAYING:</div>
                                 <div class="text-[10px] text-white font-bold truncate">I_Clicked_Squares_Not_Tragedies.mp3</div>
-                                <div class="text-[9px] text-gray-400">8-bit emo (autoplay, sorry)</div>
+                                <div class="text-[9px] text-gray-400">8-bit emo (press play)</div>
                             </div>
                             <div class="flex items-end space-x-0.5 h-6 px-0.5 flex-none" id="eq-bars">
                                 <div class="w-1 bg-[#ff0066] h-2 transition-all duration-150"></div>
@@ -2284,8 +2310,8 @@
             }
         }
 
-        function playRetroBeep(freq = 440, duration = 0.07, type = 'square') {
-            if (!document.getElementById('sfx-toggle').checked) return;
+        function playRetroBeep(freq = 440, duration = 0.07, type = 'square', music = false) {
+            if (!music && !document.getElementById('sfx-toggle').checked) return;
             try {
                 ensureAudioCtx();
                 const osc = audioCtx.createOscillator();
@@ -2333,7 +2359,7 @@
                 musicInterval = setInterval(() => {
                     const freq = EMO_MELODY[melodyStep % EMO_MELODY.length];
                     melodyStep++;
-                    playRetroBeep(freq, 0.18, 'square');
+                    playRetroBeep(freq, 0.18, 'square', true);
                 }, 240);
 
                 eqInterval = setInterval(() => {
@@ -3587,6 +3613,36 @@
         forum: { views: {}, votes: {}, seq: 0 }
     };
 
+    // A separate, local-only save from the bingo canvas. Nothing is sent to a server.
+    const WORLD_KEY = 'mybingo.world.v1';
+    let world = {};
+    try { world = JSON.parse(localStorage.getItem(WORLD_KEY) || '{}') || {}; } catch (err) { world = {}; }
+    function saveWorld() {
+        try {
+            localStorage.setItem(WORLD_KEY, JSON.stringify({
+                headline: ME.headline, aboutMe: ME.aboutMe, mood: world.mood || MOODS[0],
+                layout: world.layout || 'classic', top8: ME.top8, bulletins: world.bulletins || [],
+                extraComments: state.extraComments, requests: Array.from(state.requests), sent: state.sent,
+                readMail: world.readMail || [], forcedUnread: world.forcedUnread || [], deletedMail: world.deletedMail || []
+            }));
+            return true;
+        } catch (err) { showToast('Could not save: browser storage is unavailable or full.'); return false; }
+    }
+    if (typeof world.headline === 'string') ME.headline = world.headline.slice(0, 120);
+    if (typeof world.aboutMe === 'string') ME.aboutMe = world.aboutMe.slice(0, 1200);
+    if (Array.isArray(world.top8) && world.top8.length === 8 && new Set(world.top8).size === 8 && world.top8.every(id => FRIENDS.some(f => f.id === id))) ME.top8 = world.top8;
+    if (world.extraComments && typeof world.extraComments === 'object') state.extraComments = world.extraComments;
+    if (Array.isArray(world.requests)) state.requests = new Set(world.requests.filter(id => BY_ID[id] && id !== 'me'));
+    if (Array.isArray(world.sent)) state.sent = world.sent.filter(s => s && BY_ID[s.to]);
+    if (!Array.isArray(world.bulletins)) world.bulletins = [];
+    if (!Array.isArray(world.readMail)) world.readMail = [];
+    if (!Array.isArray(world.deletedMail)) world.deletedMail = [];
+    if (!Array.isArray(world.forcedUnread)) world.forcedUnread = [];
+    if (!['classic', 'neon', 'blue'].includes(world.layout)) world.layout = 'classic';
+    document.body.classList.toggle('layout-neon', world.layout === 'neon');
+    document.body.classList.toggle('layout-blue', world.layout === 'blue');
+    function unreadCount() { return MAIL.filter(m => (m.unread || world.forcedUnread.includes(m.id)) && !world.readMail.includes(m.id) && !world.deletedMail.includes(m.id)).length; }
+
     function friendState(f) {
         return state.requests.has(f.id);
     }
@@ -3651,7 +3707,7 @@
             : `<span class="offline">Last Login: ${esc(p.lastLogin)}</span>`;
 
         const moodLine = isMe
-            ? `<span id="current-mood">${esc(moods)}</span>`
+            ? `<span id="current-mood">${esc(world.mood || moods)}</span>`
             : esc(p.headline);
 
         const marksLine = isMe
@@ -3666,10 +3722,12 @@
                     <div class="statline">${esc(p.gender)} / ${p.age} / ${esc(p.city)}, ${esc(p.state)}</div>
                     <div class="statline mt-0.5">${onlineLine}</div>
                     <div class="statline">Mood: <span class="text-[#ff9cc2]">${moodLine}</span></div>
+                    ${isMe ? `<div class="tagline mt-1">“${esc(p.headline)}”</div>` : ''}
                     ${marksLine}
                     <div class="mt-1 text-[9px] text-[#777]">myspace.com/${esc(p.screenName.toLowerCase())}</div>
                 </div>
             </div>
+            ${isMe ? '<div class="mt-2"><a href="#/edit">✎ Edit profile, mood &amp; Top 8</a></div>' : ''}
             <div class="hr-dot"></div>
             <div class="text-center text-[9px] text-[#8d8d8d]">Profile Views: <span class="text-white font-bold">${esc(p.views)}</span> &middot; Joined ${esc(p.joined || '2004')}</div>
         `, { right: isMe ? 'your page' : 'view profile' });
@@ -3794,7 +3852,7 @@
             <div class="text-[10px] mb-1.5">${esc(p.screenName)} has <span class="text-[#39ff14] font-bold">${(isMe ? 214 + state.requests.size : 96 + ids.length)}</span> friends.</div>
             <div class="friend-grid">${ids.map(friendTile).join('')}</div>
             <div class="mt-2 text-center"><a href="#/friends" class="text-[10px] font-bold">View All of ${esc(p.name.split(' ')[0])}'s Friends</a></div>
-        `, { color: '#ff6600', right: 'Top 8' });
+        `, { color: '#ff6600', right: isMe ? '<a href="#/edit">edit Top 8</a>' : 'Top 8' });
     }
 
     function blurbs(p) {
@@ -3821,8 +3879,16 @@
             </div></section>`;
     }
 
+    // Rippy has his own portrait; he is not one of the existing friend profiles.
+    function rippyAvatar() {
+        return emoAvatar({ skin: '#e4bcae', hair: '#080808', stripe: '#9d00ff', hoodie: '#101018', eye: '#00ffff', bg1: '#17001e', bg2: '#001320', style: 'bangs', piercings: ['snakebites'], accessory: 'headphones' });
+    }
+    function imInvite() {
+        return mod('Your BFF is online!', `<div class="profile-hero"><a href="#/im" class="im-avatar" aria-label="Chat with XxxRippyRazorXxx">${rippyAvatar()}</a><div><b class="text-[#39ff14]">XxxRippyRazorXxx</b><br><span class="text-[#aaa]">away: probably crying in the eyeliner aisle xD</span><br><a href="#/im">✉ Open instant messenger »</a></div></div>`, { color: '#00ffff', right: '● online' });
+    }
+
     function ownRight() {
-        return friendSpace(ME, true) + blurbs(ME) + commentsModule(ME, true) + adModule(0) +
+        return imInvite() + friendSpace(ME, true) + blurbs(ME) + commentsModule(ME, true) + adModule(0) +
             `<div class="text-center"><span class="blinkie">xX profile coded by hand Xx</span></div>`;
     }
 
@@ -3842,7 +3908,7 @@
                     <div class="mt-2 flex flex-wrap gap-1">
                         <button class="myspace-btn" onclick="addFriend('${f.id}')">${friendState(f) ? '✔ Request Sent' : '➕ Add to Friends'}</button>
                         <button class="myspace-btn" onclick="openCompose('${f.id}')">✉️ Send Message</button>
-                        <button class="myspace-btn" onclick="showToast('Added to Top 8. Check your profile.')">⭐ Add to Top 8</button>
+                        <button class="myspace-btn" onclick="putInTop8('${f.id}')">⭐ ${ME.top8.includes(f.id) ? 'In your Top 8' : 'Add to Top 8'}</button>
                     </div>
                 </div>
             </div>
@@ -3999,21 +4065,156 @@
         return pageWrap('Blog', posts, { sub: 'personal blog &middot; 6 entries &middot; updated whenever something happens (never)' });
     }
 
+    function pageEdit() {
+        const options = FRIENDS.map(f => `<option value="${esc(f.id)}">${esc(f.screenName)}</option>`).join('');
+        return pageWrap('Edit My Profile', `
+            <section class="mod profile-editor"><div class="mod-head"><span>✎ Make it yours</span><span>HTML off, personality on</span></div>
+            <form class="mod-body" onsubmit="saveProfile(event)">
+                <label for="edit-headline">Headline</label><input id="edit-headline" maxlength="120" value="${esc(ME.headline)}">
+                <label for="edit-mood">Current mood</label><input id="edit-mood" maxlength="80" value="${esc(world.mood || MOODS[0])}">
+                <label for="edit-about">About me</label><textarea id="edit-about" rows="5" maxlength="1200">${esc(ME.aboutMe)}</textarea>
+                <label for="edit-layout">Profile background</label><select id="edit-layout"><option value="classic" ${world.layout === 'classic' ? 'selected' : ''}>Classic pink dots</option><option value="neon" ${world.layout === 'neon' ? 'selected' : ''}>Midnight stripes</option><option value="blue" ${world.layout === 'blue' ? 'selected' : ''}>Electric blue</option></select>
+                <div class="mini-head mt-3">Your Top 8 (no duplicates!)</div>
+                <div class="top8-editor">${ME.top8.map((id, i) => `<div><label for="top8-${i}">#${i + 1}</label><select id="top8-${i}">${options.replace('value="' + id + '"', 'value="' + id + '" selected')}</select></div>`).join('')}</div>
+                <p class="forum-note mt-2">To swap friends, change both slots before saving. Your edits stay in this browser only.</p>
+                <button class="myspace-btn mt-2" type="submit">💾 Save Profile</button> <a href="#/">cancel</a>
+            </form></section>`, { sub: 'Your corner of the simulated internet. Saved on this device, not shared online.' });
+    }
+    window.saveProfile = function (event) {
+        event.preventDefault();
+        const top8 = Array.from({length: 8}, (_, i) => $('top8-' + i).value);
+        if (new Set(top8).size !== 8) { showToast('Each Top 8 friend needs their own spot!'); return; }
+        ME.headline = $('edit-headline').value.trim(); ME.aboutMe = $('edit-about').value.trim();
+        world.mood = $('edit-mood').value.trim() || MOODS[0]; world.layout = $('edit-layout').value; ME.top8 = top8;
+        if (saveWorld()) showToast('Profile saved!');
+        document.body.classList.toggle('layout-neon', world.layout === 'neon');
+        document.body.classList.toggle('layout-blue', world.layout === 'blue');
+        location.hash = '#/';
+    };
+    window.putInTop8 = function (id) {
+        if (!BY_ID[id] || id === 'me') return;
+        if (ME.top8.includes(id)) { showToast('Already in your Top 8!'); return; }
+        ME.top8[7] = id;
+        if (saveWorld()) showToast('Added to spot #8! Edit your profile to rearrange.');
+        render();
+    };
+
     function pageBulletins() {
-        const items = BULLETINS.map(function (b) {
+        const items = world.bulletins.concat(BULLETINS).map(function (b) {
             const author = BY_ID[b.by];
             return `<section class="mod"><div class="mod-head" style="background:#ff6600;"><span>${esc(b.title)}</span><span class="text-[9px]">${esc(b.date)}</span></div>
                 <div class="mod-body">
                     <div class="flex items-center gap-2 mb-1.5">
-                        <a href="#/friend/${author.id}" class="w-6 h-6 border border-[#39ff14] block overflow-hidden">${emoAvatar(author.avatar)}</a>
-                        <div class="text-[9.5px]">from <a href="#/friend/${author.id}" class="font-bold">${esc(author.screenName)}</a> &middot; to all friends</div>
+                        <a href="${b.by === 'me' ? '#/' : '#/friend/' + author.id}" class="w-6 h-6 border border-[#39ff14] block overflow-hidden">${emoAvatar(author.avatar)}</a>
+                        <div class="text-[9.5px]">from <a href="${b.by === 'me' ? '#/' : '#/friend/' + author.id}" class="font-bold">${esc(author.screenName)}</a> &middot; to all friends</div>
                     </div>
                     <p class="whitespace-pre-line text-[10.5px] leading-6">${esc(b.body)}</p>
-                    <div class="mt-2 flex gap-2 text-[9px]"><span class="pill">repost</span><span class="pill">reply</span><span class="pill">delete (not yours)</span></div>
+                    ${b.by === 'me' ? `<button class="forum-link mt-2" onclick="deleteBulletin('${b.localId}')">delete my bulletin</button>` : ''}
                 </div></section>`;
         }).join('');
-        return pageWrap('Bulletins', items, { sub: 'everyone’s bulletins, in one place, unfortunately' });
+        return pageWrap('Bulletins', `<section class="mod profile-editor"><div class="mod-head"><span>Post a bulletin</span><span>to all your imaginary friends</span></div><form class="mod-body" onsubmit="postBulletin(event)"><label for="bulletin-title">Subject</label><input id="bulletin-title" maxlength="100" required><label for="bulletin-body">Message</label><textarea id="bulletin-body" rows="3" maxlength="2000" required></textarea><button class="myspace-btn mt-2">Post Bulletin</button><p class="forum-note mt-1">Simulation only: posts are saved in this browser, not sent to anyone.</p></form></section>` + items, { sub: 'everyone’s bulletins, in one place, unfortunately' });
     }
+
+    window.postBulletin = function (event) {
+        event.preventDefault();
+        const title = $('bulletin-title').value.trim(), body = $('bulletin-body').value.trim();
+        if (!title || !body) { showToast('A bulletin needs a subject and a message.'); return; }
+        world.bulletins.unshift({ by:'me', title, body, date:'Just now', localId: Date.now().toString(36) + Math.random().toString(36).slice(2) });
+        if (saveWorld()) showToast('Bulletin posted locally!'); render();
+    };
+    window.deleteBulletin = function (id) {
+        world.bulletins = world.bulletins.filter(b => b.localId !== id); saveWorld(); render();
+    };
+
+    /* Local, rule-based instant messenger: no network or AI service. */
+    // Start a separate conversation for Rippy without overwriting the old chat.
+    const IM_KEY = 'mybingo.rippyChat.v1';
+    const IM_HELLO = "omggg u made it!! :3 it's Rippy, ur emo BFF and professional eyeliner catastrophe. what is happening in ur life today?? xD";
+    let imMessages = [{ role: 'bff', text: IM_HELLO }];
+    let imName = '';
+    let imTopic = '';
+    let imPending = false;
+    let imTimer = null;
+    try {
+        const saved = JSON.parse(localStorage.getItem(IM_KEY) || 'null');
+        if (saved && Array.isArray(saved.messages)) {
+            const valid = saved.messages.filter(m => m && (m.role === 'user' || m.role === 'bff') && typeof m.text === 'string').slice(-100);
+            if (valid.length) imMessages = valid;
+            if (typeof saved.name === 'string') imName = saved.name.slice(0, 30);
+            if (typeof saved.topic === 'string') imTopic = saved.topic.slice(0, 40);
+        }
+    } catch (err) { /* storage disabled or corrupted: start a fresh conversation */ }
+    function saveIM() {
+        try { localStorage.setItem(IM_KEY, JSON.stringify({ messages: imMessages.slice(-100), name: imName, topic: imTopic })); }
+        catch (err) { showToast('Chat could not be saved in this browser.'); }
+    }
+    function pageIM() {
+        return pageWrap('Instant Messenger', `<section class="im-window" aria-label="Chat with XxxRippyRazorXxx">
+            <div class="im-title"><span>☠ XxxRippyRazorXxx - Instant Message</span><span>_ □ ×</span></div>
+            <div class="im-person"><div class="im-avatar">${rippyAvatar()}</div><div><b class="text-[#39ff14]">Rippy / XxxRippyRazorXxx</b><br><span class="text-[#aaa]">● online &middot; listening to Paramore &middot; probably wearing too much eyeliner</span><br><span class="forum-note">A fictional BFF with locally scripted replies, not a live person or AI. Chat stays in this browser.</span></div></div>
+            <div id="im-log" class="im-log" role="log" aria-label="Conversation" aria-live="polite"></div>
+            <div id="im-typing" class="im-typing" role="status" aria-live="polite"></div>
+            <form class="im-compose" onsubmit="sendIM(event)">
+                <label for="im-input" class="mini-head">Message Rippy</label>
+                <textarea id="im-input" maxlength="600" placeholder="tell me everything... xD" aria-describedby="im-help"></textarea>
+                <div class="im-actions"><span id="im-help" class="forum-note">Enter to send &middot; Shift+Enter for a new line &middot; 600 characters max</span><div><button type="button" class="myspace-btn" onclick="clearIM()">Clear chat</button> <button id="im-send" class="myspace-btn" type="submit">Send ♥</button></div></div>
+            </form>
+        </section>`, {sub:'your personal corner of the 2008 internet &middot; simulated conversation'});
+    }
+    function drawIM() {
+        const log = $('im-log');
+        if (!log) return;
+        log.innerHTML = imMessages.map(m => `<div class="im-message${m.role === 'user' ? ' mine' : ''}"><div class="im-name">${m.role === 'user' ? 'you' : 'XxxRippyRazorXxx'}</div><div class="im-bubble">${esc(m.text)}</div></div>`).join('');
+        $('im-typing').textContent = imPending ? 'XxxRippyRazorXxx is typing...' : '● connected (simulation)';
+        $('im-send').disabled = imPending;
+        log.scrollTop = log.scrollHeight;
+    }
+    function imPick(list) { return list[Math.floor(Math.random() * list.length)]; }
+    function imReply(text) {
+        const t = text.toLowerCase();
+        // Keep crisis replies serious and supportive rather than making a joke.
+        if (/\b(suicid(?:e|al)|kill myself|end my life|hurt myself|self[ -]?harm|want to die)\b/.test(t)) return "i'm really sorry you're hurting. you deserve support from a real person right now. please reach out to someone you trust and tell them what's going on. if you're in immediate danger, call emergency services. in the U.S. or Canada, call or text 988; elsewhere, contact a local crisis line. are you safe right now?";
+        const named = text.match(/\b(?:my name is|call me|i am called)\s+([a-z][a-z'-]{0,29})/i);
+        if (named) { imName = named[1]; return `omg ${imName}!! noted in my glitter-covered brain notebook :3 what should we talk about?`; }
+        if (/\b(what(?:'s| is) my name|do you (?:remember|know) my name)\b/.test(t)) return imName ? `of course!! it's ${imName} :3 my memory is better than my eyeliner application xD` : "i don't think u told me yet!! tell me 'my name is ...' so i can remember :3";
+        if (/\b(bye|goodbye|good night|gn|gotta go)\b/.test(t)) return imPick(["byeee BFF!! don't let the dial-up monsters bite xD <3", "gn!! may ur dreams have good hair and zero math homework :3"]);
+        if (/\b(thank(?:s| you)|ty|ily|love you)\b/.test(t)) return imPick(["awww ily too BFF <333 my cold dead scene heart has feelings apparently xD", "anytime!! i would share my last eyeliner pencil with u. THAT is friendship :3"]);
+        if (/\b(bingo|card|square|stamp)\b/.test(t)) { imTopic='bingo'; return imPick(["BINGO TIME!! xD i've stamped so many squares my wrist has its own away message. which square is calling u out the hardest?", "the bingo card knows too much about us :') are u going for a full line or just exposing urself one square at a time?"]); }
+        if (/\b(music|song|band|album|mcr|chemical romance|paramore|fall out boy|concert|show|playlist)\b/.test(t)) { imTopic='music'; return imPick(["YESSS music talk!! my headphones are basically emotional support equipment xD what song have u had on repeat?", "omg scene music is my entire personality and at least three of my problems :3 tell me more, what's ur favorite track?"]); }
+        if (/\b(school|homework|class|teacher|exam|test|college|work|job|boss)\b/.test(t)) { imTopic='school'; return imPick(["ugh the obligations arc >:( i am one assignment away from becoming a decorative skeleton xD what's going on?", "that sounds like a LOT. wanna tell me the worst part? i brought imaginary snacks and zero useful math skills :3"]); }
+        if (/\b(friend|bff|crush|boyfriend|girlfriend|partner|date|dating|breakup|broke up|relationship)\b/.test(t)) { imTopic='relationships'; return imPick(["ooo relationship lore!! i'm listening <3 my own love life is a deleted myspace profile so i will not pretend to be an expert xD what happened?", "aw BFF, people can be confusing. like algebra but with worse communication :') how are u feeling about them?"]); }
+        if (/\b(sad|lonely|depressed|anxious|anxiety|stressed|upset|crying|cry|bad day|awful|terrible|hate myself)\b/.test(t)) { imTopic='feelings'; return imPick(["aw no :( i'm sorry things feel heavy. u don't have to make it funny for me. wanna tell me what happened? <3", "that sounds really hard, BFF. i'm here to listen, and a real person u trust can be there for u too <3 what's been weighing on u?"]); }
+        if (/\b(happy|excited|great|amazing|good news|awesome|yay|won)\b/.test(t)) { imTopic='good news'; return imPick(["AHHH YAY!!! *throws virtual glitter everywhere* xD tell me all the details!!", "that's amazing!! :3 my mascara is running but this time it's celebratory. what happened next?"]); }
+        if (/\b(hi|hey|hello|sup|howdy|yo)\b/.test(t)) return imPick([`heyyy${imName ? ' ' + imName : ' BFF'}!! xD what's the latest episode of ur dramatic teen sitcom?`, "RAWR means hello in dinosaur probably :3 what's on ur mind?"]);
+        if (/\b(how are you|how r u|how're you|hru)\b/.test(t)) return "running on caffeine, eyeliner and approximately one working brain cell xD but i'm here!! how are YOU?";
+        if (/\b(who are you|are you (?:a bot|real|ai))\b/.test(t)) return "i'm Rippy, ur fictional emo guy BFF!! :3 my replies are scripted in this browser, not a real person or an AI. still here for the emo vibes tho xD";
+        if (/\b(yes|yeah|yep|yup|sure|okay|ok)\b/.test(t) && t.length < 40) return imTopic ? `yesss :3 tell me more about ${imTopic === 'school' ? 'what happened' : 'that'}! i am listening with both of my (heavily lined) eyes xD` : "yesss :3 tell me more!! i'm listening (and definitely not refreshing my top 8) xD";
+        if (/\b(no|nope|nah)\b/.test(t) && t.length < 40) return "fair enough!! no pressure, BFF <3 wanna change the subject? music, bingo, drama, or literally anything else?";
+        if (/\?/.test(text)) return imPick(["hmm that's a good question :3 my crystal ball is just a scratched Fall Out Boy CD, so i might not know. what do u think?", "honestly i wish i had a perfect answer xD tell me a little more about what u mean?"]);
+        return imTopic ? imPick([`i hear u <3 tell me more about that${imTopic === 'music' ? ' music' : ''}? my attention span is surprisingly loyal xD`, "oof, i get u :') what happened next? i'm listening, not just pretending to be away :3"]) : imPick(["omg tell me more!! :3 i'm listening, with only a small amount of glitter in my ears xD", "wait i'm invested now. what happened next? my eyeliner and i are seated <3"]);
+    }
+    window.sendIM = function (event) {
+        event.preventDefault();
+        const input = $('im-input');
+        if (!input || imPending) return;
+        const text = input.value.trim();
+        if (!text) { input.focus(); return; }
+        imMessages.push({role:'user', text}); input.value = ''; imPending = true; saveIM(); drawIM();
+        imTimer = setTimeout(function () {
+            imMessages.push({role:'bff', text:imReply(text)}); imPending = false; imTimer = null; saveIM(); drawIM();
+        }, 700);
+    };
+    window.clearIM = function () {
+        if (!confirm('Clear this chat and Rippy’s remembered name? This cannot be undone.')) return;
+        clearTimeout(imTimer); imTimer = null; imPending = false; imName = ''; imTopic = '';
+        imMessages = [{role:'bff', text:IM_HELLO}]; saveIM(); drawIM();
+        const input = $('im-input'); if (input) { input.value = ''; input.focus(); }
+    };
+    document.addEventListener('keydown', function (event) {
+        if (event.target.id === 'im-input' && event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+            event.preventDefault(); event.target.form.requestSubmit();
+        }
+    });
 
     function pageMail() {
         if (state.openMail) {
@@ -4030,24 +4231,25 @@
                             <div class="mail-body">${esc(m.body)}</div>
                             <div class="flex gap-1.5">
                                 <button class="myspace-btn" onclick="openCompose('${author.id}')">↩ Reply</button>
-                                <button class="myspace-btn" onclick="showToast('Marked as unread. It is still read.')">✉ Mark Unread</button>
-                                <button class="myspace-btn" onclick="showToast('Deleted. (Not really.)')">🗑 Delete</button>
+                                <button class="myspace-btn" onclick="markMailUnread('${m.id}')">✉ Mark Unread</button>
+                                <button class="myspace-btn" onclick="deleteMail('${m.id}')">🗑 Delete</button>
                             </div>
-                            <div class="mt-2"><a href="#/mail" class="text-[10px]">&laquo; back to inbox</a></div>
+                            <div class="mt-2"><button class="forum-link" onclick="backToInbox()">&laquo; back to inbox</button></div>
                         </div></section>
                 `);
             }
         }
 
-        const rows = MAIL.map(function (m) {
+        const rows = MAIL.filter(m => !world.deletedMail.includes(m.id)).map(function (m) {
             const author = BY_ID[m.from];
-            return `<div class="mail-row${m.unread ? ' unread' : ''}" onclick="toggleMail('${m.id}')">
+            const unread = (m.unread || world.forcedUnread.includes(m.id)) && !world.readMail.includes(m.id);
+            return `<div class="mail-row${unread ? ' unread' : ''}" role="button" tabindex="0" onclick="toggleMail('${m.id}')" onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleMail('${m.id}'); }">
                 <div class="av">${emoAvatar(author.avatar)}</div>
-                <div class="from">${m.unread ? '● ' : ''}${esc(author.screenName)}</div>
+                <div class="from">${unread ? '● ' : ''}${esc(author.screenName)}</div>
                 <div class="truncate">${esc(m.subject)}</div>
                 <div class="when">${esc(m.when)}</div>
             </div>`;
-        }).join('');
+        }).join('') || '<div class="mod-body">Your inbox is empty.</div>';
 
         const sent = state.sent.length ? `<section class="mod"><div class="mod-head" style="background:#39ff14;"><span>Sent Mail</span></div>
             <div class="mod-body">${state.sent.map(function (s) {
@@ -4055,19 +4257,22 @@
             }).join('')}</div></section>` : '';
 
         return pageWrap('Mail', `
-            <section class="mod"><div class="mod-head"><span>Inbox (${MAIL.length})</span><span class="text-[9px]">6 unread &middot; 0 spam (suspicious)</span></div>
+            <section class="mod"><div class="mod-head"><span>Inbox (${MAIL.length - world.deletedMail.length})</span><span class="text-[9px]">${unreadCount()} unread &middot; 0 spam (suspicious)</span></div>
                 <div class="mod-body p-0">${rows}</div>
             </section>${sent}
             <section class="mod"><div class="mod-head" style="background:#00ffff;"><span>New Message</span></div>
                 <div class="mod-body flex flex-wrap gap-1.5 items-center">
                     <button class="myspace-btn" onclick="openCompose('kait')">✉️ Compose</button>
-                    <span class="text-[9px] text-[#777]">messages are stored in this tab only, like all good 2008 data</span>
+                    <span class="text-[9px] text-[#777]">messages are simulated and saved in this browser only</span>
                 </div>
             </section>
         `, { sub: 'your inbox. no, the messages are not real. yes, they are real to me.' });
     }
 
-    function toggleMail(id) { state.openMail = id; render(); }
+    function toggleMail(id) { state.openMail = id; if (!world.readMail.includes(id)) world.readMail.push(id); saveWorld(); render(); }
+    window.backToInbox = function () { state.openMail = null; render(); };
+    window.markMailUnread = function (id) { if (!world.forcedUnread.includes(id)) world.forcedUnread.push(id); world.readMail = world.readMail.filter(x => x !== id); state.openMail = null; saveWorld(); render(); };
+    window.deleteMail = function (id) { if (!world.deletedMail.includes(id)) world.deletedMail.push(id); state.openMail = null; saveWorld(); render(); };
 
     function pageGroups() {
         const cards = GROUPS.map(function (g) {
@@ -4554,6 +4759,7 @@
         $('music-slot').style.display = 'none';
 
         let nav = 'home';
+        $('mail-badge').textContent = unreadCount();
 
         if (kind === 'home' || kind === 'profile') {
             own.classList.remove('hidden');
@@ -4573,6 +4779,11 @@
             $('music-slot').style.display = 'none';
             document.title = f.screenName + ' // MySpace';
             nav = 'friends';
+
+        } else if (kind === 'edit') {
+            document.body.classList.add('page-mode'); pv.classList.remove('hidden');
+            pv.innerHTML = pageEdit(); document.title = 'Edit Profile // MySpace';
+            nav = 'home';
 
         } else if (kind === 'friends') {
             document.body.classList.add('page-mode');
@@ -4601,6 +4812,14 @@
             pv.innerHTML = pageBulletins();
             document.title = 'Bulletins // MySpace';
             nav = 'bulletins';
+
+        } else if (kind === 'im') {
+            document.body.classList.add('page-mode');
+            pv.classList.remove('hidden');
+            pv.innerHTML = pageIM();
+            drawIM();
+            document.title = 'BFF Chat // MySpace';
+            nav = 'im';
 
         } else if (kind === 'mail') {
             document.body.classList.add('page-mode');
@@ -4685,7 +4904,7 @@
             state.requests.add(id);
             showToast('Friend request sent to ' + f.name.split(' ')[0] + '! (they will accept in 2009)');
         }
-        render();
+        saveWorld(); render();
     };
 
     window.signWall = function (id) {
@@ -4695,7 +4914,7 @@
         if (!text) { showToast('type something first, lurker'); return; }
         if (!state.extraComments[id]) state.extraComments[id] = [];
         state.extraComments[id].unshift({ by: 'me', date: 'Posted Just Now', text: text });
-        render();
+        saveWorld(); render();
         showToast('Comment posted! ' + (id === 'me' ? 'You signed your own wall. Bold.' : 'They will see it. They will overthink it.'));
     };
 
@@ -4712,6 +4931,7 @@
         const body = ($('compose-text').value || '').trim();
         if (!body) { showToast('write something!!'); return; }
         state.sent.unshift({ to: to, subject: subject, body: body, when: 'Just Now' });
+        saveWorld();
         $('compose-text').value = '';
         closeCompose();
         showToast('Message sent to ' + BY_ID[to].name.split(' ')[0] + '! (it went nowhere, beautifully)');
@@ -4814,7 +5034,7 @@
         city: 'The Internet', state: '', avatar: { skin: '#cfcfcf', hair: '#111', stripe: '#39ff14', hoodie: '#000', eye: '#00ffff', bg1: '#001400', bg2: '#000', style: 'bangs', stripped: false }
     };
 
-    window.addEventListener('hashchange', render);
+    window.addEventListener('hashchange', function () { state.openMail = null; render(); });
     render();
 })();
 </script>
