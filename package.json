@@ -1,0 +1,32 @@
+{
+  "name": "xx-mybingo-xx",
+  "version": "1.0.0",
+  "private": true,
+  "description": "xX_EmoBingo_2007_Xx — a fully local, 2007-era MySpace-flavored bingo card experience with forum, Top 8, and an AIM window.",
+  "type": "module",
+  "homepage": "https://zazieproductions.github.io/xX_MyBingo_Xx/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/zazieproductions/xX_MyBingo_Xx.git"
+  },
+  "bugs": {
+    "url": "https://github.com/zazieproductions/xX_MyBingo_Xx/issues"
+  },
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "serve": "python3 -m http.server 8080"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "bingo",
+    "myspace",
+    "retro",
+    "2007",
+    "static-site",
+    "canvas",
+    "offline-first"
+  ],
+  "license": "MIT"
+}

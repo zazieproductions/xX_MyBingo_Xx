@@ -1,0 +1,78 @@
+name: 🐛 Bug report
+description: Something broke in the bingo card, the forum, or the 2007 simulation
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report! Before filing, try the **live site** on
+        [GitHub Pages](https://zazieproductions.github.io/xX_MyBingo_Xx/) and search
+        [existing issues](https://github.com/zazieproductions/xX_MyBingo_Xx/issues).
+
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Clear description of the bug.
+      placeholder: I clicked a square and the whole layout turned into a construction GIF...
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Numbered steps, starting from a fresh visit if possible.
+      placeholder: |
+        1. Open #/dash
+        2. Click ...
+        3. See error
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect instead?
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where in the app?
+      options:
+        - Bingo card (upload, grid, stamps, export)
+        - Forum
+        - Instant messenger (Rippy)
+        - Profile / Top 8 / layout skins
+        - Mail / bulletins / friends
+        - Docs, CI, or GitHub Pages deployment
+        - Something else
+    validations:
+      required: true
+
+  - type: input
+    id: browser
+    attributes:
+      label: Browser & OS
+      placeholder: e.g. Firefox 142 / macOS 15
+    validations:
+      required: true
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots / extra context
+      description: A screenshot says a thousand words (especially in 2007).
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched the existing issues and didn't find a duplicate
+          required: true
+        - label: This still happens on the live GitHub Pages site (or `npm run serve`)
+          required: true
