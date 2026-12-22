@@ -3,8 +3,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>xX_EmoBingo_2007_Xx // A Place For Boards</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Special+Elite&family=VT323&display=swap" rel="stylesheet">
+    <script src="assets/tailwind.js"></script>
+    <link href="assets/fonts.css" rel="stylesheet">
     <style>
         :root {
             --emo-pink: #ff0066;
@@ -35,7 +35,7 @@
         .profile-editor input, .profile-editor textarea, .profile-editor select { width:100%; background:#000; color:#fff; border:1px solid #ff0066; padding:6px; font:inherit; }
         .top8-editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
         @media (min-width:640px) { .top8-editor { grid-template-columns:repeat(4,minmax(0,1fr)); } }
-        @media (prefers-reduced-motion: reduce) { .blink, .glitter-text, .construction { animation:none; } }
+        @media (prefers-reduced-motion: reduce) { .blink, .construction { animation:none; } }
 
         /* The little instant messenger window */
         .im-window { max-width: 760px; margin: 0 auto; border: 2px solid #ff0066; background: #090909; box-shadow: 5px 5px 0 #000, 0 0 16px #ff006655; }
@@ -177,15 +177,6 @@
             50% { opacity: 0; }
         }
 
-        .glitter-text {
-            background: linear-gradient(90deg, #ff0066, #fff, #00ffff, #ff0066);
-            background-size: 200% auto;
-            color: transparent;
-            -webkit-background-clip: text;
-            background-clip: text;
-            animation: shine 2s linear infinite;
-            font-weight: bold;
-        }
         @keyframes shine {
             to { background-position: 200% center; }
         }
@@ -731,8 +722,88 @@
         .comment-actions { margin-top: 2px; display: flex; gap: 8px; }
         .glitter-bit { position: fixed; z-index: 50; pointer-events: none; font-size: 12px; animation: glitterfall .7s linear forwards; }
         @keyframes glitterfall { to { transform: translateY(16px); opacity: 0; } }
-        .intro-links a { color: #003399; font-weight: bold; }
-        .intro-links a:hover { color: #ff0066; }
+        /* ===== 2000s GLITTER BANNER: "Click Any Square To Circle It!" ===== */
+        .glitter-banner {
+            position: relative;
+            container-type: inline-size;
+            padding: 8px 10px 9px;
+            text-align: center;
+            color: #fff;
+            background: #1a0010 url("assets/glitter-bg.gif") repeat;
+            background-size: 128px 128px;
+            image-rendering: pixelated;
+            border: 3px ridge #ff7ab8;
+            outline: 2px solid #000;
+            box-shadow: 0 0 0 2px #ff0066, 0 0 16px rgba(255, 0, 102, .65), 4px 4px 0 #000;
+        }
+        .glitter-strip {
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            font-family: 'VT323', monospace;
+            font-size: 14px;
+            line-height: 13px;
+            letter-spacing: 3px;
+            color: #ffe3f1;
+            text-shadow: 0 0 4px #ff0066, 0 0 7px #ff0066;
+            animation: glitter-strip 1.1s steps(2) infinite;
+        }
+        .glitter-strip-bottom {
+            color: #b9ffff;
+            text-shadow: 0 0 4px #00ffff, 0 0 7px #00ffff;
+            animation-delay: .55s;
+            margin-top: 5px;
+        }
+        @keyframes glitter-strip { 50% { opacity: .3; } }
+        .glitter-banner-title {
+            display: inline-block;
+            margin: 4px 0 4px;
+            font-family: 'Creepster', 'Impact', cursive;
+            font-weight: 400;
+            font-size: clamp(22px, 4.6vw, 32px);
+            font-size: clamp(22px, 6.3cqw, 32px);
+            line-height: 1.08;
+            letter-spacing: 1px;
+            background: linear-gradient(100deg, #ff0066 0%, #ffb3d9 16%, #ffffff 30%, #00ffff 46%, #39ff14 58%, #ffffff 72%, #ff7ab8 86%, #ff0066 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            -webkit-text-fill-color: transparent;
+            animation: shine 2.4s linear infinite;
+            filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 6px rgba(255, 0, 102, .95));
+        }
+        .glitter-banner-sub {
+            margin: 0 auto;
+            max-width: 620px;
+            padding: 4px 8px;
+            background: rgba(4, 0, 8, .7);
+            border: 1px dotted #ff8fbb;
+            color: #ffe6f2;
+            font-size: 10.5px;
+            font-weight: normal;
+            line-height: 1.55;
+            text-shadow: 1px 1px 0 #000;
+        }
+        .glitter-banner .intro-links {
+            margin-top: 6px;
+            color: #ffd0e3;
+            font-size: 10px;
+            text-shadow: 1px 1px 0 #000;
+        }
+        .glitter-banner .intro-links a {
+            color: #7dfcff;
+            font-weight: bold;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 2px;
+            text-shadow: 1px 1px 0 #000, 0 0 5px rgba(0, 255, 255, .7);
+        }
+        .glitter-banner .intro-links a:hover { color: #39ff14; background: #000; text-shadow: none; }
+        @media (prefers-reduced-motion: reduce) {
+            .glitter-banner { background-image: url("assets/glitter-still.png"); }
+            .glitter-strip, .glitter-banner-title { animation: none; }
+        }
 
         @media (max-width: 800px) {
             .dash-grid, .vid-layout { grid-template-columns: minmax(0, 1fr); }
@@ -851,13 +922,14 @@
 
             <!-- ============ OWN PROFILE: THE BINGO APP, CENTERED ============ -->
             <div id="own-view" class="space-y-3">
-                <div class="border-2 border-black bg-white text-black p-2 text-center font-bold text-sm shadow-[4px_4px_0px_#ff0066]">
-                    <span class="glitter-text text-base">★ Click Any Square To Circle It! ★</span>
-                    <div class="text-[10.5px] font-normal text-gray-800">
+                <div class="glitter-banner">
+                    <span class="glitter-strip" aria-hidden="true">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧</span>
+                    <span class="glitter-banner-title">★ Click Any Square To Circle It! ★</span>
+                    <div class="glitter-banner-sub">
                         Upload a bingo card from your device or the internet &mdash; the scanner finds the squares and the rings fit them exactly.
                         <span class="whitespace-nowrap">⌨️ No mouse? Tab to the card, arrows move, Enter marks.</span>
                     </div>
-                    <div class="intro-links text-[10px] mt-1">
+                    <div class="intro-links">
                         <a href="#/dash">My Home</a> ·
                         <a href="#/events">Events</a> ·
                         <a href="#/classifieds">Classifieds</a> ·
@@ -865,6 +937,7 @@
                         <a href="#/edit">Edit Profile</a>
                         · buddy list is the yellow tab
                     </div>
+                    <span class="glitter-strip glitter-strip-bottom" aria-hidden="true">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧</span>
                 </div>
 
                 <!-- Main Bingo Board Stage -->
@@ -1136,12 +1209,6 @@
             </div>
         </div>
     </div>
-    <script>
-        if (!sessionStorage.getItem('myspace.sessionEntered')) {
-            var splashEl = document.getElementById('splash');
-            if (splashEl) splashEl.classList.add('open');
-        }
-    </script>
 
     <!-- AIM BUDDY LIST -->
     <div id="aim-windows" class="aim-windows"></div>
