@@ -29,6 +29,31 @@
             cursor: crosshair;
         }
 
+        body.layout-neon { background-image: repeating-linear-gradient(45deg, #100019 0, #100019 12px, #25002b 12px, #25002b 24px); }
+        body.layout-blue { background-image: radial-gradient(#00ffff 1px, transparent 1px), radial-gradient(#182343 1px, #020719 1px); }
+        .profile-editor label { display:block; color:#ff9cc2; font-weight:bold; margin:8px 0 3px; }
+        .profile-editor input, .profile-editor textarea, .profile-editor select { width:100%; background:#000; color:#fff; border:1px solid #ff0066; padding:6px; font:inherit; }
+        .top8-editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+        @media (min-width:640px) { .top8-editor { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+        @media (prefers-reduced-motion: reduce) { .blink, .glitter-text, .construction { animation:none; } }
+
+        /* The little instant messenger window */
+        .im-window { max-width: 760px; margin: 0 auto; border: 2px solid #ff0066; background: #090909; box-shadow: 5px 5px 0 #000, 0 0 16px #ff006655; }
+        .im-title { display:flex; justify-content:space-between; align-items:center; gap:8px; background:linear-gradient(#ff80b3,#ff0066); color:#16000b; padding:7px 10px; font-weight:bold; }
+        .im-person { display:flex; align-items:center; gap:10px; padding:10px; border-bottom:1px solid #333; background:#121212; }
+        .im-avatar { width:48px; height:48px; flex:none; border:2px solid #39ff14; overflow:hidden; }
+        .im-log { height: min(52vh, 430px); min-height: 250px; overflow-y:auto; padding:12px; background:#080808; }
+        .im-message { margin-bottom:12px; max-width: 90%; overflow-wrap:anywhere; }
+        .im-message.mine { margin-left:auto; text-align:right; }
+        .im-message .im-name { color:#39ff14; font-weight:bold; font-size:10px; margin-bottom:3px; }
+        .im-message.mine .im-name { color:#00ffff; }
+        .im-bubble { display:inline-block; text-align:left; white-space:pre-wrap; line-height:1.55; padding:8px 10px; border:1px solid #553044; background:#190d16; }
+        .mine .im-bubble { border-color:#214c50; background:#071d20; }
+        .im-compose { padding:10px; border-top:1px solid #333; }
+        .im-compose textarea { display:block; width:100%; resize:vertical; min-height:65px; background:#000; color:white; border:1px solid #ff0066; padding:8px; font:inherit; }
+        .im-actions { display:flex; justify-content:space-between; flex-wrap:wrap; align-items:center; gap:8px; margin-top:7px; }
+        .im-typing { min-height:18px; padding:0 12px 4px; color:#aaa; font-size:10px; }
+
         /* Custom Scrollbar */
         ::-webkit-scrollbar {
             width: 10px;
@@ -544,6 +569,197 @@
             body.is-own #col-center { order: -1; }
         }
 
+        /* ============================================================
+           WORLD EXTENSIONS — dashboard, AIM, events, skins
+           ============================================================ */
+        .hidden { display: none; }
+        body.min-h-screen { padding-bottom: 52px; }
+        .ms-clock { display: none; }
+        @media (min-width: 768px) { .ms-clock { display: inline; } }
+
+        body.skinned {
+            background-color: var(--skin-bg, #050505);
+        }
+        body.skinned .navbar { border-bottom-color: var(--skin-head, var(--emo-pink)); }
+        body.skinned .notice { border-color: var(--skin-head, var(--emo-pink)); }
+        body.skinned .logo { text-shadow: 2px 2px 0 var(--skin-head, #ff0066); }
+        body.skinned .mod-head:not([style]) { background: var(--skin-head, var(--emo-pink)); }
+
+        .ms-clock { color: #8fb4e8; font-size: 9px; letter-spacing: .3px; }
+
+        .notif-wrap { position: relative; }
+        .notif-btn {
+            background: transparent;
+            border: 0;
+            color: #cfe1ff;
+            text-decoration: underline;
+            font-size: 10px;
+            cursor: pointer;
+            padding: 0;
+            font-family: inherit;
+        }
+        .notif-btn:hover { color: #39ff14; }
+        .notif-panel {
+            position: absolute;
+            right: 0;
+            top: calc(100% + 6px);
+            width: min(280px, 78vw);
+            background: #0b0b0b;
+            border: 2px solid #ff0066;
+            box-shadow: 4px 4px 0 #000;
+            z-index: 80;
+            text-align: left;
+        }
+        .notif-item { display: block; padding: 6px 8px; border-bottom: 1px solid #222; color: #ddd; text-decoration: none; font-size: 10px; line-height: 1.35; }
+        .notif-item:hover { background: #160010; color: #39ff14; }
+        .notif-item.unread { background: #120818; color: #fff; }
+        .notif-when { color: #777; font-size: 8.5px; margin-top: 1px; }
+
+        .splash-card {
+            width: min(440px, 100%);
+            background: #0b0b0b;
+            border: 2px solid #ff0066;
+            box-shadow: 0 0 24px rgba(255, 0, 102, .45), 6px 6px 0 #000;
+        }
+        .splash-top {
+            background: linear-gradient(#0b1b3a, #00132b);
+            padding: 12px 14px 10px;
+            border-bottom: 3px solid #ff0066;
+        }
+        #splash { z-index: 90; }
+        .dial-track { height: 14px; border: 1px solid #39ff14; background: #000; margin: 10px auto 0; max-width: 280px; }
+        #dial-fill { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #39ff14, #39ff14 8px, #0a2a0a 8px, #0a2a0a 12px); transition: width 1.25s linear; }
+        .login-row { display: grid; grid-template-columns: 72px 1fr; gap: 6px; align-items: center; margin-bottom: 6px; font-size: 10px; color: #aaa; }
+        .login-row input { background: #fff; color: #000; border: 1px solid #5b8ac9; padding: 2px 4px; font-size: 11px; }
+
+        .aim-dock {
+            position: fixed;
+            right: 10px;
+            bottom: 0;
+            z-index: 65;
+            width: min(240px, 70vw);
+            font-size: 11px;
+        }
+        .aim-tab {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            background: linear-gradient(#ffe27a, #e0a82a);
+            color: #000;
+            border: 1px solid #000;
+            border-bottom: 0;
+            font-weight: bold;
+            padding: 4px 8px;
+            cursor: pointer;
+            font-family: Verdana, sans-serif;
+            font-size: 11px;
+        }
+        .aim-tab:hover { filter: brightness(1.05); }
+        .aim-tab.aim-bounce { animation: aimpop .6s steps(2) infinite; }
+        @keyframes aimpop { 50% { transform: translateY(-3px); } }
+        .aim-logo { background: #000; color: #ffe27a; font-size: 9px; padding: 0 4px; letter-spacing: 1px; }
+        .aim-panel {
+            background: #ece9d8;
+            color: #111;
+            border: 1px solid #000;
+            border-bottom: 0;
+            box-shadow: 0 -6px 16px rgba(0, 0, 0, .45);
+        }
+        .aim-head, .aim-foot { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 6px; font-size: 10px; font-weight: bold; }
+        .aim-head select, .aim-away input { font-size: 10px; border: 1px solid #888; background: #fff; color: #000; padding: 1px 2px; width: 100%; }
+        .aim-away { padding: 0 6px 4px; }
+        .aim-buddies { max-height: 240px; overflow-y: auto; background: #fff; margin: 0 6px 6px; border: 1px solid #999; }
+        .aim-group { background: #d6d3c4; color: #333; font-size: 9px; font-weight: bold; padding: 2px 6px; text-transform: uppercase; letter-spacing: .4px; }
+        .aim-buddy { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; background: transparent; border: 0; padding: 3px 6px; cursor: pointer; color: #111; font-size: 11px; font-family: Verdana, sans-serif; }
+        .aim-buddy:hover { background: #316ac5; color: #fff; }
+        .aim-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; border: 1px solid #333; }
+        .aim-dot.on { background: #39ff14; }
+        .aim-dot.off { background: #888; }
+        .aim-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .aim-windows {
+            position: fixed;
+            right: 258px;
+            bottom: 0;
+            z-index: 64;
+            display: flex;
+            gap: 8px;
+            align-items: flex-end;
+            max-width: calc(100vw - 270px);
+            pointer-events: none;
+        }
+        .aim-win {
+            pointer-events: auto;
+            width: 270px;
+            max-width: 86vw;
+            background: #ece9d8;
+            color: #111;
+            border: 1px solid #000;
+            box-shadow: 4px 4px 0 #000;
+            display: flex;
+            flex-direction: column;
+        }
+        .aim-win-head { display: flex; justify-content: space-between; gap: 6px; background: linear-gradient(#6b8fd6, #3158a8); color: #fff; font-weight: bold; font-size: 11px; padding: 3px 6px; }
+        .aim-win-head button { background: #c43b3b; color: #fff; border: 1px solid #fff; width: 16px; height: 16px; line-height: 1; cursor: pointer; font-size: 10px; }
+        .aim-log { background: #fff; height: 180px; overflow-y: auto; margin: 4px; border: 1px solid #999; padding: 4px 6px; font-size: 11px; }
+        .aim-msg { margin: 0 0 4px; line-height: 1.35; overflow-wrap: anywhere; }
+        .aim-msg.me b { color: #003399; }
+        .aim-msg.them b { color: #9d0033; }
+        .aim-msg.typing { color: #777; font-style: italic; }
+        .aim-form { display: flex; padding: 0 4px 4px; }
+        .aim-form input { flex: 1; border: 1px solid #888; padding: 3px 4px; font-size: 11px; font-family: Verdana, sans-serif; }
+
+        .dash-hello { background: #0c0c0c; border: 1px solid #ff0066; padding: 10px; box-shadow: 3px 3px 0 #000; }
+        .dash-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, .9fr); gap: 12px; }
+        .update-row { display: flex; gap: 6px; align-items: center; padding: 4px 0; border-bottom: 1px dotted #242424; font-size: 10.5px; }
+        .update-row:last-child { border-bottom: 0; }
+        .cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+        .cal-day { background: #0a0a0a; border: 1px solid #2a2a2a; padding: 4px; min-height: 64px; font-size: 9px; }
+        .cal-day a { display: block; color: #ff9cc2; text-decoration: none; line-height: 1.3; margin-top: 2px; }
+        .cal-day a:hover { color: #39ff14; text-decoration: underline; }
+        .cal-label { color: #888; font-weight: bold; font-size: 8.5px; text-transform: uppercase; }
+        .event-card { display: flex; gap: 8px; border: 1px solid #2a2a2a; background: #0a0a0a; padding: 8px; text-decoration: none; color: inherit; }
+        .event-card:hover { border-color: #ff0066; }
+        .event-day { width: 54px; flex: none; text-align: center; font-size: 9px; color: #39ff14; font-weight: bold; border-right: 1px dotted #333; padding-right: 6px; }
+        .ad-card { border: 1px solid #2a2a2a; background: #0c0c0c; padding: 8px; }
+        .pill-on { border-color: #39ff14; color: #39ff14; }
+        .req-card, .school-card { display: flex; gap: 8px; border: 1px solid #2a2a2a; background: #0a0a0a; padding: 8px; }
+        .school-card { display: block; text-decoration: none; color: inherit; }
+        .school-card:hover { border-color: #00ffff; }
+        .vid-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(180px, .7fr); gap: 10px; }
+        .vid-screen { position: relative; background: #000; border: 2px solid #333; min-height: 180px; overflow: hidden; }
+        .vid-screen svg { display: block; width: 100%; height: auto; }
+        .vid-scan { position: absolute; inset: 0; background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,.28) 3px); pointer-events: none; }
+        .vid-caption { position: absolute; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.72); color: #39ff14; font-family: 'VT323', monospace; font-size: 16px; padding: 2px 6px; }
+        .vid-bar { height: 8px; background: #111; border: 1px solid #333; margin-top: 4px; }
+        .vid-progress { height: 100%; width: 0; background: linear-gradient(90deg, #ff0066, #39ff14); }
+        .vid-list { display: flex; flex-direction: column; gap: 4px; }
+        .vid-row { text-align: left; background: #0c0c0c; border: 1px solid #2a2a2a; color: #ddd; padding: 6px; cursor: pointer; font-family: inherit; }
+        .vid-row.on, .vid-row:hover { border-color: #39ff14; }
+        .skin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; }
+        .skin-swatch { display: flex; align-items: center; gap: 6px; background: #111; border: 1px solid #333; color: #ddd; font-size: 10px; padding: 4px; cursor: pointer; text-align: left; font-family: inherit; }
+        .skin-swatch span { width: 18px; height: 18px; flex: none; background: linear-gradient(135deg, var(--sw), var(--sb)); border: 1px solid #fff; }
+        .skin-swatch.on { border-color: #39ff14; color: #39ff14; }
+        .edit-label { display: block; font-size: 9px; text-transform: uppercase; letter-spacing: .4px; color: #ff8fbb; font-weight: bold; margin: 6px 0 2px; }
+        .top8-row { display: flex; align-items: center; gap: 4px; padding: 2px 0; border-bottom: 1px dotted #222; font-size: 10.5px; }
+        .faq-item { border-bottom: 1px dotted #333; padding: 4px 0; }
+        .faq-item summary { cursor: pointer; color: #ffd0e3; font-weight: bold; }
+        .faq-item p { margin: 4px 0 6px; color: #ccc; }
+        .comment-actions { margin-top: 2px; display: flex; gap: 8px; }
+        .glitter-bit { position: fixed; z-index: 50; pointer-events: none; font-size: 12px; animation: glitterfall .7s linear forwards; }
+        @keyframes glitterfall { to { transform: translateY(16px); opacity: 0; } }
+        .intro-links a { color: #003399; font-weight: bold; }
+        .intro-links a:hover { color: #ff0066; }
+
+        @media (max-width: 800px) {
+            .dash-grid, .vid-layout { grid-template-columns: minmax(0, 1fr); }
+            .cal-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            .aim-windows { right: 0; left: 0; max-width: 100%; flex-direction: column-reverse; align-items: stretch; padding: 0 8px; bottom: 34px; }
+            .aim-win { width: 100%; }
+            .aim-dock { width: min(200px, 64vw); }
+        }
+
     </style>
 </head>
 <body class="min-h-screen pb-10 selection:bg-[#ff0066] selection:text-black">
@@ -554,21 +770,32 @@
             <div class="wrap flex flex-wrap items-center justify-between gap-2 py-1 text-[11px]">
                 <div class="flex items-center gap-2">
                     <a href="#/" class="logo">my<span>space</span></a>
-                    <span class="hidden sm:inline text-[9.5px] text-[#8fb4e8]">a place for bingo boards</span>
+                    <span class="hidden sm:inline text-[9.5px] text-[#8fb4e8]">a place for friends</span>
+                    <span id="ms-clock" class="ms-clock">Mon Jan 14, 2008</span>
                 </div>
                 <form id="search-form" class="flex items-center gap-1" onsubmit="return doSearch(event)">
                     <span class="text-[9.5px] text-[#cfe1ff]">Search</span>
                     <input id="site-search" type="text" placeholder="friends, bands, drama..." class="w-36 sm:w-44 bg-white text-black px-1 py-[1px] text-[10px] border border-[#5b8ac9]">
                     <button type="submit" class="bg-[#ff6600] text-black font-bold px-1.5 text-[10px] border border-white">Go</button>
                 </form>
-                <div class="flex items-center gap-1.5 text-[10px] text-[#cfe1ff]">
-                    <a href="#/mail" class="navlink">Mail <span class="nav-badge">6</span></a>
+<div class="flex items-center gap-1.5 text-[10px] text-[#cfe1ff] flex-wrap justify-end">
+                    <a href="#/dash" class="navlink">My Home</a>
                     <span class="opacity-30">|</span>
-                    <a href="#/blog" class="navlink">Blog</a>
+                    <a href="#/mail" class="navlink">Mail <span class="nav-badge" id="mail-badge">6</span></a>
                     <span class="opacity-30">|</span>
-                    <a href="#/bulletins" class="navlink">Bulletins</a>
+                    <a href="#/requests" class="navlink">Requests <span class="nav-badge" id="req-badge">3</span></a>
                     <span class="opacity-30">|</span>
-                    <a href="#/friends" class="navlink">Friends</a>
+                    <span class="notif-wrap" id="notif-wrap">
+                        <button type="button" class="notif-btn" onclick="toggleNotifs(event)">Alerts <span class="nav-badge" id="notif-badge">4</span></button>
+                        <div id="notif-panel" class="notif-panel hidden" onclick="event.stopPropagation()">
+                            <div class="mod-head"><span>Alerts</span><span class="text-[9px]">just now-ish</span></div>
+                            <div id="notif-list"></div>
+                        </div>
+                    </span>
+                    <span class="opacity-30">|</span>
+                    <a href="#/edit" class="navlink">Edit Profile</a>
+                    <span class="opacity-30">|</span>
+                    <a href="#/im" class="navlink">BFF</a>
                     <span class="opacity-30">|</span>
                     <a href="#/" class="navlink" onclick="return false" title="Switch mood" onmouseup="toggleThemeColor()">Mood</a>
                     <span class="opacity-30">|</span>
@@ -578,17 +805,20 @@
         </div>
         <nav class="navbar">
             <div class="wrap flex flex-wrap gap-x-3 gap-y-1 justify-center py-1 text-[10.5px] font-bold">
-                <a href="#/" data-nav="home">Home</a><span class="text-[#333]">|</span>
-                <a href="#/friends" data-nav="friends">Browse Friends</a><span class="text-[#333]">|</span>
+                <a href="#/dash" data-nav="dash">My Home</a><span class="text-[#333]">|</span>
+                <a href="#/" data-nav="home">Profile</a><span class="text-[#333]">|</span>
+                <a href="#/friends" data-nav="friends">Browse</a><span class="text-[#333]">|</span>
                 <a href="#/blog" data-nav="blog">Blog</a><span class="text-[#333]">|</span>
                 <a href="#/bulletins" data-nav="bulletins">Bulletins</a><span class="text-[#333]">|</span>
                 <a href="#/mail" data-nav="mail">Mail</a><span class="text-[#333]">|</span>
+                <a href="#/im" data-nav="im">BFF Chat <span class="nav-badge">♥</span></a><span class="text-[#333]">|</span>
                 <a href="#/groups" data-nav="groups">Groups</a><span class="text-[#333]">|</span>
                 <a href="#/photos" data-nav="photos">Photos</a><span class="text-[#333]">|</span>
                 <a href="#/music" data-nav="music">Music</a><span class="text-[#333]">|</span>
+                <a href="#/videos" data-nav="videos">Videos</a><span class="text-[#333]">|</span>
                 <a href="#/forum" data-nav="forum">Forum</a><span class="text-[#333]">|</span>
-                <a href="#/soon/Events" data-nav="events">Events</a><span class="text-[#333]">|</span>
-                <a href="#/soon/Classifieds" data-nav="class">Classifieds</a>
+                <a href="#/events" data-nav="events">Events</a><span class="text-[#333]">|</span>
+                <a href="#/classifieds" data-nav="class">Classifieds</a>
             </div>
         </nav>
         <div class="bg-emo-stripes h-2.5 w-full border-y border-white"></div>
@@ -596,7 +826,7 @@
             <div class="notice flex items-center gap-2">
                 <span class="bg-[#ff0066] text-black font-bold px-1 text-[9px] blink">BULLETIN</span>
                 <marquee class="font-pixel text-sm text-[#39ff14]" scrollamount="5">
-                    ★ xX Sebastian finally fixed the bingo grid detector!! upload ANY bingo card from the internet &amp; the circles snap right onto the squares. new: perfect symmetry + highlighter mode + save to ur device. rawr XD ★
+                    ★ AIM buddy list is live (yellow tab) · BFF chat with Rippy is in the nav · events, classifieds, videos, and edit profile are open · friend requests waiting · rawr XD ★
                 </marquee>
             </div>
         </div>
@@ -616,8 +846,8 @@
                             <button id="music-toggle" onclick="toggleSynthAudio()" class="w-7 h-7 bg-[#ff0066] text-black font-bold flex items-center justify-center border border-white hover:bg-[#39ff14] flex-none">▶</button>
                             <div class="min-w-0 text-left">
                                 <div class="text-[8.5px] font-bold text-[#39ff14] font-pixel tracking-wider">NOW PLAYING:</div>
-                                <div class="text-[10px] text-white font-bold truncate">I_Clicked_Squares_Not_Tragedies.mp3</div>
-                                <div class="text-[9px] text-gray-400">8-bit emo (autoplay, sorry)</div>
+<div class="text-[10px] text-white font-bold truncate" id="now-playing-title">I_Clicked_Squares_Not_Tragedies.mp3</div>
+                                <div class="text-[9px] text-gray-400" id="now-playing-by">8-bit emo (press play)</div>
                             </div>
                             <div class="flex items-end space-x-0.5 h-6 px-0.5 flex-none" id="eq-bars">
                                 <div class="w-1 bg-[#ff0066] h-2 transition-all duration-150"></div>
@@ -644,6 +874,14 @@
                     <div class="text-[10.5px] font-normal text-gray-800">
                         Upload a bingo card from your device or the internet &mdash; the scanner finds the squares and the rings fit them exactly.
                         <span class="whitespace-nowrap">⌨️ No mouse? Tab to the card, arrows move, Enter marks.</span>
+                    </div>
+                    <div class="intro-links text-[10px] mt-1">
+                        <a href="#/dash">My Home</a> ·
+                        <a href="#/events">Events</a> ·
+                        <a href="#/classifieds">Classifieds</a> ·
+                        <a href="#/videos">Videos</a> ·
+                        <a href="#/edit">Edit Profile</a>
+                        · buddy list is the yellow tab
                     </div>
                 </div>
 
@@ -863,12 +1101,13 @@
     <footer class="footer-strip">
         <div class="wrap py-3 space-y-1 text-center">
             <div>
-                <a href="#/">Home</a> | <a href="#/friends">Browse</a> | <a href="#/blog">Blog</a> |
-                <a href="#/mail">Mail</a> | <a href="#/groups">Groups</a> |
-                <a href="#/soon/FAQ">FAQ</a> | <a href="#/soon/Terms">Terms</a> |
-                <a href="#/soon/Privacy">Privacy</a> | <a href="#/soon/Safety">Safety Tips</a>
+                <a href="#/dash">My Home</a> | <a href="#/">Profile</a> | <a href="#/friends">Browse</a> | <a href="#/blog">Blog</a> |
+                <a href="#/mail">Mail</a> | <a href="#/groups">Groups</a> | <a href="#/schools">Schools</a> |
+                <a href="#/favorites">Favorites</a> |
+                <a href="#/faq">FAQ</a> | <a href="#/terms">Terms</a> |
+                <a href="#/privacy">Privacy</a> | <a href="#/safety">Safety Tips</a>
             </div>
-            <div>&copy; 2003&ndash;2008 MySpace.com. All Rights Reserved. No scene kids were harmed.</div>
+            <div>&copy; 2003&ndash;2008 MySpace.com. All Rights Reserved. No scene kids were harmed. Signed in as XxSebastianSavagexX · Dayton, OH</div>
             <div class="text-[8.5px] text-[#555]">best viewed at 1024&times;768 in Internet Explorer 6 on dial-up &hearts; this profile is &hearts; coded by hand in notepad</div>
         </div>
     </footer>
@@ -892,6 +1131,60 @@
         </div>
     </div>
 
+    <!-- SIGN-IN SPLASH (simulated — nothing is submitted) -->
+    <div id="splash" class="lightbox" onclick="if (event.target === this && window.enterSite) enterSite()">
+        <div class="splash-card" role="dialog" aria-label="Sign in to MySpace">
+            <div class="splash-top">
+                <div class="logo">my<span>space</span></div>
+                <div class="text-[10px] text-[#cfe1ff]">a place for friends · simulated 2008 · nothing is sent</div>
+            </div>
+            <div id="splash-dial" class="p-4 text-center">
+                <div class="font-pixel text-xl text-[#39ff14]">CONNECTING TO MYSPACE...</div>
+                <div class="dial-track"><div id="dial-fill"></div></div>
+                <div class="text-[9px] text-[#888] mt-1">56.6 kbps · do not pick up the phone · negotiating glitter</div>
+            </div>
+            <div id="splash-login" class="hidden p-4">
+                <div class="text-[12px] font-bold text-white mb-2">Welcome back, Sebastian.</div>
+                <div class="login-row"><span>Email</span><input type="text" value="sebastian.savage@myspace.com" disabled aria-label="Simulated email"></div>
+                <div class="login-row"><span>Password</span><input type="password" value="not-a-real-password" disabled aria-label="Simulated password, not stored"></div>
+                <label class="flex items-center gap-1 text-[9px] text-[#888] mb-2"><input type="checkbox" checked disabled> Remember me on this computer (this browser only)</label>
+                <div id="splash-stats" class="text-[10px] text-[#39ff14] mb-2">checking your inbox...</div>
+                <button type="button" class="myspace-btn" style="background:#ff6600;color:#000;font-weight:bold;width:100%;" onclick="if (window.enterSite) enterSite(); else this.closest('.lightbox').classList.remove('open')">Sign In</button>
+                <div class="text-[8.5px] text-[#666] mt-2 text-center">Decorative login. No password is saved or sent. Friend replies are scripted and stay in this tab.</div>
+            </div>
+        </div>
+    </div>
+    <script>
+        if (!sessionStorage.getItem('myspace.sessionEntered')) {
+            var splashEl = document.getElementById('splash');
+            if (splashEl) splashEl.classList.add('open');
+        }
+    </script>
+
+    <!-- AIM BUDDY LIST -->
+    <div id="aim-windows" class="aim-windows"></div>
+    <div id="aim-dock" class="aim-dock">
+        <button type="button" id="aim-tab" class="aim-tab" onclick="toggleAim()">
+            <span class="aim-logo">AIM</span>
+            <span id="aim-tab-label">Buddy List</span>
+            <span id="aim-unread" class="nav-badge hidden">0</span>
+        </button>
+        <div id="aim-panel" class="aim-panel hidden">
+            <div class="aim-head">
+                <span>Buddy List</span>
+                <select id="aim-status" aria-label="AIM status" onchange="setAimStatus(this.value)">
+                    <option value="online">Available</option>
+                    <option value="away">Away</option>
+                    <option value="invisible">Invisible</option>
+                </select>
+            </div>
+            <div class="aim-away">
+                <input id="aim-away-input" maxlength="80" placeholder="away message..." aria-label="Away message" onchange="setAwayMessage(this.value)">
+            </div>
+            <div id="aim-buddies" class="aim-buddies"></div>
+            <div class="aim-foot"><span>XxSebastianSavagexX</span><button type="button" class="forum-link" style="color:#003399;" onclick="signOffAim()">sign off</button></div>
+        </div>
+    </div>
 
 <script>
         /**************************************************************
@@ -2302,8 +2595,8 @@
             }
         }
 
-        function playRetroBeep(freq = 440, duration = 0.07, type = 'square') {
-            if (!document.getElementById('sfx-toggle').checked) return;
+        function playRetroBeep(freq = 440, duration = 0.07, type = 'square', music = false) {
+            if (!music && !document.getElementById('sfx-toggle').checked) return;
             try {
                 ensureAudioCtx();
                 const osc = audioCtx.createOscillator();
@@ -2349,9 +2642,10 @@
                 isMusicPlaying = true;
                 btn.textContent = "❚❚";
                 musicInterval = setInterval(() => {
-                    const freq = EMO_MELODY[melodyStep % EMO_MELODY.length];
+                    const melody = (window.PROFILE_MELODY && window.PROFILE_MELODY.length) ? window.PROFILE_MELODY : EMO_MELODY;
+                    const freq = melody[melodyStep % melody.length];
                     melodyStep++;
-                    playRetroBeep(freq, 0.18, 'square');
+                    playRetroBeep(freq, 0.18, 'square', true);
                 }, 240);
 
                 eqInterval = setInterval(() => {
@@ -2392,10 +2686,14 @@
             "circling squares at 2am 🦇"
         ];
         let moodIndex = 0;
+        window.MOODS = MOODS;
+        window.moodIndex = 0;
 
         function toggleThemeColor() {
             moodIndex = (moodIndex + 1) % MOODS.length;
-            document.getElementById('current-mood').textContent = MOODS[moodIndex];
+            window.moodIndex = moodIndex;
+            const el = document.getElementById('current-mood');
+            if (el) el.textContent = MOODS[moodIndex];
             playRetroBeep(600, 0.06, 'sine');
         }
 
@@ -2583,6 +2881,7 @@
     
 </script>
 
+<script src="assets/myspace-plus.js"></script>
 <script>
 /* =====================================================================
    MYSPACE WORLD APP  •  2008 Edition
@@ -3292,14 +3591,14 @@
     ];
 
     const GROUPS = [
-        { name: '✖ MCRmy Ohio ✖', members: 1842, emoji: '✖', desc: 'For My Chemical Romance fans in Ohio. No judgement, only eyeliner. We organise carpools to shows and argue about the best album.' },
-        { name: 'RAWR XD Nation', members: 9210, emoji: '🦖', desc: 'rawr means i love u in dinosaur. this is a safe space for scene kids, ex-scene kids and people who never learned the difference.' },
-        { name: 'Hot Topic Employees 4 Eva', members: 403, emoji: '🖤', desc: 'Current and former staff only. Please do not ask us for a discount. We cannot. We have tried.' },
-        { name: 'Kandi Kids Unite', members: 3277, emoji: '🧵', desc: 'Bracelets, trades, bead storage solutions and the eternal question: how many is too many? (The answer is none.)' },
-        { name: 'Warped Tour 07 Survivors', members: 5602, emoji: '☀️', desc: 'Sunburned, dehydrated, happier than we have ever been. Post your ticket stubs and your bruises.' },
-        { name: 'Local Bands Only', members: 1188, emoji: '🎸', desc: 'Post your flyer, find a drummer, argue about the cover charge. No huge bands. No label talk. Just the VFW hall.' },
-        { name: 'Sad Girls Club', members: 4410, emoji: '💔', desc: 'We are doing fine. We are listening to Brand New. Those are related. Playlists encouraged, judgement-free.' },
-        { name: 'Blinkie Makers Union', members: 962, emoji: '✨', desc: 'Homemade blinkies, glitter graphics, transparent gifs and custom cursors. HTML knowledge requested but not required.' }
+        { id: 'mcrmy', name: '✖ MCRmy Ohio ✖', members: 1842, emoji: '✖', desc: 'For My Chemical Romance fans in Ohio. No judgement, only eyeliner. We organise carpools to shows and argue about the best album.' },
+        { id: 'rawr', name: 'RAWR XD Nation', members: 9210, emoji: '🦖', desc: 'rawr means i love u in dinosaur. this is a safe space for scene kids, ex-scene kids and people who never learned the difference.' },
+        { id: 'hottopic', name: 'Hot Topic Employees 4 Eva', members: 403, emoji: '🖤', desc: 'Current and former staff only. Please do not ask us for a discount. We cannot. We have tried.' },
+        { id: 'kandi', name: 'Kandi Kids Unite', members: 3277, emoji: '🧵', desc: 'Bracelets, trades, bead storage solutions and the eternal question: how many is too many? (The answer is none.)' },
+        { id: 'warped', name: 'Warped Tour 07 Survivors', members: 5602, emoji: '☀️', desc: 'Sunburned, dehydrated, happier than we have ever been. Post your ticket stubs and your bruises.' },
+        { id: 'local', name: 'Local Bands Only', members: 1188, emoji: '🎸', desc: 'Post your flyer, find a drummer, argue about the cover charge. No huge bands. No label talk. Just the VFW hall.' },
+        { id: 'sadgirls', name: 'Sad Girls Club', members: 4410, emoji: '💔', desc: 'We are doing fine. We are listening to Brand New. Those are related. Playlists encouraged, judgement-free.' },
+        { id: 'blinkie', name: 'Blinkie Makers Union', members: 962, emoji: '✨', desc: 'Homemade blinkies, glitter graphics, transparent gifs and custom cursors. HTML knowledge requested but not required.' }
     ];
 
     /* -----------------------------------------------------------------
@@ -3637,13 +3936,46 @@
         forum: { views: {}, votes: {}, seq: 0, seen: {} }
     };
 
+    // A separate, local-only save from the bingo canvas. Nothing is sent to a server.
+    const WORLD_KEY = 'mybingo.world.v1';
+    let world = {};
+    try { world = JSON.parse(localStorage.getItem(WORLD_KEY) || '{}') || {}; } catch (err) { world = {}; }
+    function saveWorld() {
+        try {
+            localStorage.setItem(WORLD_KEY, JSON.stringify({
+                headline: ME.headline, aboutMe: ME.aboutMe, mood: world.mood || MOODS[0],
+                layout: world.layout || 'classic', top8: ME.top8, bulletins: world.bulletins || [],
+                extraComments: state.extraComments, requests: Array.from(state.requests), sent: state.sent,
+                readMail: world.readMail || [], forcedUnread: world.forcedUnread || [], deletedMail: world.deletedMail || []
+            }));
+            return true;
+        } catch (err) { showToast('Could not save: browser storage is unavailable or full.'); return false; }
+    }
+    if (typeof world.headline === 'string') ME.headline = world.headline.slice(0, 120);
+    if (typeof world.aboutMe === 'string') ME.aboutMe = world.aboutMe.slice(0, 1200);
+    if (Array.isArray(world.top8) && world.top8.length === 8 && new Set(world.top8).size === 8 && world.top8.every(id => FRIENDS.some(f => f.id === id))) ME.top8 = world.top8;
+    if (world.extraComments && typeof world.extraComments === 'object') state.extraComments = world.extraComments;
+    if (Array.isArray(world.requests)) state.requests = new Set(world.requests.filter(id => BY_ID[id] && id !== 'me'));
+    if (Array.isArray(world.sent)) state.sent = world.sent.filter(s => s && BY_ID[s.to]);
+    if (!Array.isArray(world.bulletins)) world.bulletins = [];
+    if (!Array.isArray(world.readMail)) world.readMail = [];
+    if (!Array.isArray(world.deletedMail)) world.deletedMail = [];
+    if (!Array.isArray(world.forcedUnread)) world.forcedUnread = [];
+    if (!['classic', 'neon', 'blue'].includes(world.layout)) world.layout = 'classic';
+    document.body.classList.toggle('layout-neon', world.layout === 'neon');
+    document.body.classList.toggle('layout-blue', world.layout === 'blue');
+    function unreadCount() { return MAIL.filter(m => (m.unread || world.forcedUnread.includes(m.id)) && !world.readMail.includes(m.id) && !world.deletedMail.includes(m.id)).length; }
+
     function friendState(f) {
         return state.requests.has(f.id);
     }
     function wallComments(p) {
         const extra = state.extraComments[p.id] || [];
         const bot = p.id === ME.id ? state.botComments : [];
-        return bot.concat(extra).concat(p.comments || []);
+        return bot.concat(extra).concat(p.comments || []).filter(function (c) {
+            if (window.MSX && window.MSX.hideComment && window.MSX.hideComment(c)) return false;
+            return true;
+        });
     }
 
     /* -----------------------------------------------------------------
@@ -3679,6 +4011,37 @@
         return `<div class="detail-row"><b>${esc(label)}:</b><span>${esc(value)}</span></div>`;
     }
 
+    function normalizePerson(p) {
+        if (!p) return p;
+        p.song = p.song || { artist: 'Modem Choir', title: 'Dialup_Heart.mp3' };
+        p.stats = p.stats || { bingos: 0, board: 'None', marks: 0 };
+        p.pics = p.pics || [];
+        p.groups = p.groups || [];
+        p.aboutMe = p.aboutMe || '';
+        p.want = p.want || '';
+        p.top8 = p.top8 || [];
+        p.comments = p.comments || [];
+        p.palette = p.palette || ['#111', '#222', '#ff0066', '#39ff14'];
+        p.headline = p.headline || '';
+        p.status = p.status || 'Single';
+        p.hereFor = p.hereFor || 'Friends';
+        p.views = p.views || '0';
+        p.joined = p.joined || '2008';
+        p.city = p.city || '';
+        p.state = p.state || '';
+        p.gender = p.gender || '';
+        if (p.age === undefined || p.age === null) p.age = 0;
+        return p;
+    }
+
+    function contactAddButton(id, kind) {
+        if (window.MSX && window.MSX.contactAddButton) {
+            const custom = window.MSX.contactAddButton(id, kind);
+            if (custom) return custom;
+        }
+        return '';
+    }
+
     function interestRows(p) {
         const rows = [
             ['General', p.general], ['Music', p.music], ['Movies', p.movies],
@@ -3693,6 +4056,7 @@
        LEFT COLUMN
        ----------------------------------------------------------------- */
     function leftColumn(p, isMe) {
+        normalizePerson(p);
         const moods = (typeof MOODS !== 'undefined' && MOODS.length)
             ? MOODS[(typeof moodIndex !== 'undefined' ? moodIndex : 0) % MOODS.length]
             : 'angsty / caffeinated';
@@ -3700,8 +4064,10 @@
             ? '<span class="online">● Online Now!</span>'
             : `<span class="offline">Last Login: ${esc(p.lastLogin)}</span>`;
 
+        const moodList = (window.MOODS && window.MOODS.length) ? window.MOODS : [moods];
+        const moodText = moodList[(window.moodIndex || 0) % moodList.length] || moods;
         const moodLine = isMe
-            ? `<span id="current-mood">${esc(moods)}</span>`
+            ? `<span id="current-mood">${esc(world.mood || moodText)}</span>`
             : esc(p.headline);
 
         const marksLine = isMe
@@ -3716,12 +4082,15 @@
                     <div class="statline">${esc(p.gender)} / ${p.age} / ${esc(p.city)}, ${esc(p.state)}</div>
                     <div class="statline mt-0.5">${onlineLine}</div>
                     <div class="statline">Mood: <span class="text-[#ff9cc2]">${moodLine}</span></div>
+                    ${isMe ? `<div class="tagline mt-1">“${esc(p.headline)}”</div>` : ''}
                     ${marksLine}
                     <div class="mt-1 text-[9px] text-[#777]">myspace.com/${esc(p.screenName.toLowerCase())}</div>
                 </div>
             </div>
+            ${isMe ? '<div class="mt-2"><a href="#/edit">✎ Edit profile, mood &amp; Top 8</a></div>' : ''}
             <div class="hr-dot"></div>
-            <div class="text-center text-[9px] text-[#8d8d8d]">Profile Views: <span class="text-white font-bold">${esc(p.views)}</span> &middot; Joined ${esc(p.joined || '2004')}</div>
+            <div class="text-center text-[9px] text-[#8d8d8d]">Profile Views: <span ${isMe ? 'id="profile-views"' : ''} class="text-white font-bold">${esc(p.views)}</span> &middot; Joined ${esc(p.joined || '2004')}</div>
+            ${isMe ? `<div class="text-[9px] text-[#ff9cc2] mt-1">Away: <span class="away-line" id="away-line">${esc((window.MSX && window.MSX.awayText) ? window.MSX.awayText() : 'circling squares. brb never.')}</span></div><div class="mt-1"><a href="#/edit" class="cbtn text-center">✏️ Edit Profile</a></div>` : ''}
         `, { right: isMe ? 'your page' : 'view profile' });
 
         const addLabel = friendState(p) ? '✔ Friend Request Sent' : '➕ Add to Friends';
@@ -3730,12 +4099,12 @@
         const contact = mod('Contacting ' + esc(p.name.split(' ')[0]), `
             <div class="grid grid-cols-2 gap-1">
                 ${isMe ? '<button class="cbtn" onclick="showToast(\'You cannot add yourself. You are already here.\')">➕ Add to Friends</button>' :
-                    `<button class="${addClass}" onclick="addFriend('${p.id}')">${addLabel}</button>`}
+                    (contactAddButton(p.id, 'cbtn') || `<button class="${addClass}" onclick="addFriend('${p.id}')">${addLabel}</button>`)}
                 <button class="cbtn" onclick="openCompose('${p.id}')">✉️ Send Message</button>
-                <button class="cbtn" onclick="showToast('Forwarded! They will absolutely not reply.')">➡️ Forward to Friend</button>
-                <button class="cbtn" onclick="showToast('Added to Favorites ♥ (in your heart)')">⭐ Add to Favorites</button>
-                <button class="cbtn" onclick="showToast('Blocked. (They can still see your Top 8.)')">🚫 Block User</button>
-                <button class="cbtn" onclick="showToast('Added to group: RAWR XD Nation')">👥 Add to Group</button>
+                <button class="cbtn" onclick="forwardProfile('${p.id}')">➡️ Forward to Friend</button>
+                <button class="cbtn" onclick="toggleFavorite('${p.id}')">⭐ ${((window.MSX && window.MSX.isFave) ? window.MSX.isFave('${p.id}') : false) ? 'In Favorites' : 'Add to Favorites'}</button>
+                <button class="cbtn" onclick="toggleBlock('${p.id}')">🚫 ${((window.MSX && window.MSX.isBlocked) ? window.MSX.isBlocked('${p.id}') : false) ? 'Unblock' : 'Block User'}</button>
+                <button class="cbtn" onclick="addProfileToGroup('${p.id}')">👥 Add to Group</button>
             </div>
             <div class="hr-dot"></div>
             <div class="text-[9px] leading-5">
@@ -3753,9 +4122,9 @@
 
         const details = mod(esc(p.name.split(' ')[0]) + "'s Details", `
             ${detailRow('Status', p.status)}
-            ${detailRow('Here For', p.hereFor)}
+            ${detailRow('Here For', p.hereFor || 'Friends')}
             ${detailRow('Hometown', p.hometown || p.city + ', ' + p.state)}
-            ${detailRow('Zodiac', p.zodiac)}
+            ${detailRow('Zodiac', p.zodiac || 'Unknown')}
             ${detailRow('Smoke/Drink', smokeDrink)}
             ${detailRow('Children', kids)}
             ${detailRow('Education', education)}
@@ -3767,7 +4136,10 @@
 
         const groups = mod(esc(p.name.split(' ')[0]) + "'s Groups", `
             <ul class="link-list">
-                ${p.groups.map(function (g) { return `<li><a href="#/groups">${esc(g)}</a></li>`; }).join('')}
+                ${p.groups.map(function (g) {
+                    const found = GROUPS.filter(function (x) { return x.name === g; })[0];
+                    return `<li><a href="${found ? '#/groups/' + found.id : '#/groups'}">${esc(g)}</a></li>`;
+                }).join('')}
             </ul>
             <div class="mt-1.5"><a href="#/groups" class="text-[9px]">View All Groups</a></div>
         `, { color: '#9d00ff', text: '#fff' });
@@ -3778,9 +4150,10 @@
     /* -----------------------------------------------------------------
        COMMENTS
        ----------------------------------------------------------------- */
-    function commentRow(c) {
+    function commentRow(c, wallId) {
         const author = BY_ID[c.by] || BY_ID.me;
         const isMe = c.by === 'me';
+        const actions = (window.MSX && window.MSX.commentActions) ? window.MSX.commentActions(c, wallId || '') : '';
         return `<div class="comment${isMe ? ' me' : ''}">
             <a href="${isMe ? '#/' : '#/friend/' + author.id}" class="av">${emoAvatar(author.avatar)}</a>
             <div class="min-w-0">
@@ -3789,6 +4162,7 @@
                 </div>
                 <div class="meta">${esc(c.date || 'Posted Just Now')}</div>
                 <p>${esc(c.text)}</p>
+                ${actions}
             </div>
         </div>`;
     }
@@ -3796,7 +4170,7 @@
     function commentsModule(p, isMe) {
         const list = wallComments(p);
         return mod(isMe ? "Friend's Comments" : `${esc(p.name.split(' ')[0])}'s Comments`, `
-            <div class="max-h-72 overflow-y-auto pr-1" id="comments-wall">${list.map(commentRow).join('')}</div>
+            <div class="max-h-72 overflow-y-auto pr-1" id="comments-wall">${list.map(function (c) { return commentRow(c, p.id); }).join('')}</div>
             <div class="mt-2 border-t border-[#222] pt-2">
                 <textarea id="wall-input-${p.id}" rows="2" class="w-full bg-black border border-[#ff0066] text-[10.5px] p-1 text-white" placeholder="sign ${esc(p.name.split(' ')[0])}'s wall... be nice or be funny"></textarea>
                 <div class="flex items-center justify-between mt-1 gap-2">
@@ -3815,7 +4189,7 @@
         const pics = p.pics || [];
         const cells = pics.map(function (cap, i) {
             const svg = emoPhoto(cap, pal, p.id + '-' + i);
-            return `<button class="photo" onclick="openPhoto(this)" data-cap="${esc(cap)}">${svg}<span class="cap">${esc(cap)}</span></button>`;
+            return `<button class="photo" onclick="openPhoto(this)" data-cap="${esc(cap)}" data-owner="${p.id}" data-key="${p.id}-${i}">${svg}<span class="cap">${esc(cap)}</span></button>`;
         }).join('');
         return mod(esc(p.name.split(' ')[0]) + "'s Pics", `
             <div class="photos${wide ? ' wide' : ''}">${cells}</div>
@@ -3826,10 +4200,23 @@
     function openPhoto(el) {
         const inner = el.querySelector('svg');
         const cap = el.getAttribute('data-cap') || '';
+        const key = el.getAttribute('data-key') || cap;
+        const owner = el.getAttribute('data-owner') || '';
+        const comments = (window.MSX && window.MSX.photoThread) ? window.MSX.photoThread(key) : '';
+        const rating = (window.MSX && window.MSX.photoRatingText) ? window.MSX.photoRatingText(key) : 'Not rated';
         $('lightbox-inner').innerHTML = `<div class="mod">
             <div class="mod-head"><span>${esc(cap)}</span><button class="text-[10px]" onclick="closePhoto()">X</button></div>
             <div class="mod-body bg-black">${inner ? inner.outerHTML : ''}
-                <div class="text-[9px] text-[#777] mt-1">Posted Jan 2008 &middot; 0 comments &middot; 0 tags</div>
+                <div class="text-[9px] text-[#777] mt-1">Posted Jan 2008 · <span id="photo-rating">${esc(rating)}</span></div>
+                <div class="flex gap-1 my-1">${[1, 2, 3, 4, 5].map(function (n) {
+                    return `<button class="myspace-btn" onclick="ratePhoto('${key}',${n})">${n}★</button>`;
+                }).join('')}</div>
+                <div id="photo-comments">${comments}</div>
+                <div class="flex gap-1 mt-1">
+                    <input id="photo-comment" class="forum-input" maxlength="160" placeholder="comment on this pic">
+                    <button class="myspace-btn" onclick="postPhotoComment('${key}')">Post</button>
+                </div>
+                <div class="text-[8.5px] text-[#666] mt-1">${owner ? 'album owner: ' + esc(owner) : ''}</div>
             </div></div>`;
         $('lightbox').classList.add('open');
     }
@@ -3841,10 +4228,10 @@
     function friendSpace(p, isMe) {
         const ids = p.top8 || [];
         return mod(esc(p.name.split(' ')[0]) + "'s Friend Space", `
-            <div class="text-[10px] mb-1.5">${esc(p.screenName)} has <span class="text-[#39ff14] font-bold">${(isMe ? 214 + state.requests.size : 96 + ids.length)}</span> friends.</div>
+            <div class="text-[10px] mb-1.5">${esc(p.screenName)} has <span id="friend-count" class="text-[#39ff14] font-bold">${(isMe ? (214 + state.requests.size + ((window.MSX && window.MSX.acceptedCount) ? window.MSX.acceptedCount() : 0)) : 96 + ids.length)}</span> friends.</div>
             <div class="friend-grid">${ids.map(friendTile).join('')}</div>
             <div class="mt-2 text-center"><a href="#/friends" class="text-[10px] font-bold">View All of ${esc(p.name.split(' ')[0])}'s Friends</a></div>
-        `, { color: '#ff6600', right: 'Top 8' });
+        `, { color: '#ff6600', right: isMe ? '<a href="#/edit">edit Top 8</a>' : 'Top 8' });
     }
 
     function blurbs(p) {
@@ -3871,8 +4258,17 @@
             </div></section>`;
     }
 
+    // Rippy has his own portrait; he is not one of the existing friend profiles.
+    function rippyAvatar() {
+        return emoAvatar({ skin: '#e4bcae', hair: '#080808', stripe: '#9d00ff', hoodie: '#101018', eye: '#00ffff', bg1: '#17001e', bg2: '#001320', style: 'bangs', piercings: ['snakebites'], accessory: 'headphones' });
+    }
+    function imInvite() {
+        return mod('Your BFF is online!', `<div class="profile-hero"><a href="#/im" class="im-avatar" aria-label="Chat with XxxRippyRazorXxx">${rippyAvatar()}</a><div><b class="text-[#39ff14]">XxxRippyRazorXxx</b><br><span class="text-[#aaa]">away: probably crying in the eyeliner aisle xD</span><br><a href="#/im">✉ Open instant messenger »</a></div></div>`, { color: '#00ffff', right: '● online' });
+    }
+
     function ownRight() {
-        return friendSpace(ME, true) + blurbs(ME) + commentsModule(ME, true) + adModule(0) +
+        const extra = (window.MSX && window.MSX.ownExtras) ? window.MSX.ownExtras() : '';
+        return imInvite() + friendSpace(ME, true) + extra + blurbs(ME) + commentsModule(ME, true) + adModule(0) +
             `<div class="text-center"><span class="blinkie">xX profile coded by hand Xx</span></div>`;
     }
 
@@ -3880,6 +4276,7 @@
        FRIEND PROFILE VIEW
        ----------------------------------------------------------------- */
     function friendCenter(f) {
+        normalizePerson(f);
         const hero = mod(esc(f.screenName) + "'s Profile", `
             <div class="profile-hero">
                 <div class="hero-avatar">${emoAvatar(f.avatar, '', true)}</div>
@@ -3890,9 +4287,9 @@
                     <div class="statline ${f.online ? 'online' : 'offline'}">${f.online ? '● Online Now!' : 'Last Login: ' + esc(f.lastLogin)}</div>
                     <div class="tagline mt-1">“${esc(f.headline)}”</div>
                     <div class="mt-2 flex flex-wrap gap-1">
-                        <button class="myspace-btn" onclick="addFriend('${f.id}')">${friendState(f) ? '✔ Request Sent' : '➕ Add to Friends'}</button>
+                        ${contactAddButton(f.id, 'hero') || `<button class="myspace-btn" onclick="addFriend('${f.id}')">${friendState(f) ? '✔ Request Sent' : '➕ Add to Friends'}</button>`}
                         <button class="myspace-btn" onclick="openCompose('${f.id}')">✉️ Send Message</button>
-                        <button class="myspace-btn" onclick="showToast('Added to Top 8. Check your profile.')">⭐ Add to Top 8</button>
+<button class="myspace-btn" onclick="addToTop8('${f.id}')">${(ME.top8 || []).indexOf(f.id) !== -1 ? '★ In Your Top 8' : '⭐ Add to Top 8'}</button>
                     </div>
                 </div>
             </div>
@@ -3911,7 +4308,8 @@
                     <div class="text-[8.5px] text-[#39ff14] font-pixel">AUTOPLAY (sorry):</div>
                     <div class="text-[10.5px] text-white font-bold truncate">${esc(f.song.artist)} &ndash; ${esc(f.song.title)}</div>
                 </div>
-                <button class="myspace-btn" onclick="showToast('This player only works on your own profile (and in your heart)')">▶ Play</button>
+                <button class="myspace-btn" onclick="previewFriendSong('${f.id}')">▶ Play</button>
+                <button class="myspace-btn" onclick="stealSong('${f.id}')">Make mine</button>
             </div>
         `, { color: '#39ff14', right: '128kbps' });
 
@@ -3941,8 +4339,8 @@
     }
 
     function friendRight(f) {
-        // The center column already carries the friend's blurbs, so the rail starts at the friend space.
-        return friendSpace(f, false) + commentsModule(f, false) + adModule(f.id.length);
+        const banner = (window.MSX && window.MSX.friendBanner) ? window.MSX.friendBanner(f.id) : '';
+        return banner + friendSpace(f, false) + commentsModule(f, false) + adModule(f.id.length);
     }
 
     /* -----------------------------------------------------------------
@@ -4030,11 +4428,14 @@
                     <div class="mb-2"><a href="#/bulletins">“${esc(q)}” &mdash; a bulletin someone reposted 12 times</a></div>
                     <div><a href="#/">“${esc(q)}” &mdash; a bingo board on my profile</a></div>
                 </div></section>
-        `, { sub: 'searched 15 friends, 30 bands, and the entire 2008 internet.' });
+            ${(window.MSX && window.MSX.searchExtra) ? window.MSX.searchExtra(query) : ''}
+        `, { sub: 'searched friends, bands, events, classifieds, and the entire 2008 internet.' });
     }
 
     function pageBlog() {
-        const posts = BLOG.map(function (p) {
+        const extra = (window.MSX && window.MSX.extraBlogPosts) ? window.MSX.extraBlogPosts() : [];
+        const composer = (window.MSX && window.MSX.blogComposer) ? window.MSX.blogComposer() : '';
+        const posts = extra.concat(BLOG).map(function (p) {
             const author = BY_ID[p.by];
             return `<section class="mod"><div class="mod-head"><span>${esc(p.title)}</span><span class="text-[9px]">${esc(p.date)}</span></div>
                 <div class="mod-body">
@@ -4043,33 +4444,186 @@
                         <div class="text-[9.5px]">posted by <a href="${p.by === 'me' ? '#/' : '#/friend/' + p.by}" class="font-bold">${esc(author.screenName)}</a><br><span class="text-[#777]">${esc(p.date)} &middot; 12 comments &middot; 3 kudos</span></div>
                     </div>
                     <p class="whitespace-pre-line text-[10.5px] leading-6">${esc(p.body)}</p>
-                    <div class="mt-2 text-[9px] text-[#777]">Filed under: feelings, nothing, 2008</div>
+                    ${(window.MSX && window.MSX.blogComments) ? window.MSX.blogComments(p) : '<div class="mt-2 text-[9px] text-[#777]">Filed under: feelings, nothing, 2008</div>'}
                 </div></section>`;
         }).join('');
-        return pageWrap('Blog', posts, { sub: 'personal blog &middot; 6 entries &middot; updated whenever something happens (never)' });
+        return pageWrap('Blog', composer + posts, { sub: 'personal blog &middot; updated whenever something happens (or you post)' });
     }
 
+    function pageEdit() {
+        const options = FRIENDS.map(f => `<option value="${esc(f.id)}">${esc(f.screenName)}</option>`).join('');
+        return pageWrap('Edit My Profile', `
+            <section class="mod profile-editor"><div class="mod-head"><span>✎ Make it yours</span><span>HTML off, personality on</span></div>
+            <form class="mod-body" onsubmit="saveSimpleProfile(event)">
+                <label for="edit-headline">Headline</label><input id="edit-headline" maxlength="120" value="${esc(ME.headline)}">
+                <label for="edit-mood">Current mood</label><input id="edit-mood" maxlength="80" value="${esc(world.mood || MOODS[0])}">
+                <label for="edit-about">About me</label><textarea id="edit-about" rows="5" maxlength="1200">${esc(ME.aboutMe)}</textarea>
+                <label for="edit-layout">Profile background</label><select id="edit-layout"><option value="classic" ${world.layout === 'classic' ? 'selected' : ''}>Classic pink dots</option><option value="neon" ${world.layout === 'neon' ? 'selected' : ''}>Midnight stripes</option><option value="blue" ${world.layout === 'blue' ? 'selected' : ''}>Electric blue</option></select>
+                <div class="mini-head mt-3">Your Top 8 (no duplicates!)</div>
+                <div class="top8-editor">${ME.top8.map((id, i) => `<div><label for="top8-${i}">#${i + 1}</label><select id="top8-${i}">${options.replace('value="' + id + '"', 'value="' + id + '" selected')}</select></div>`).join('')}</div>
+                <p class="forum-note mt-2">To swap friends, change both slots before saving. Your edits stay in this browser only.</p>
+                <button class="myspace-btn mt-2" type="submit">💾 Save Profile</button> <a href="#/">cancel</a>
+            </form></section>`, { sub: 'Your corner of the simulated internet. Saved on this device, not shared online.' });
+    }
+    window.saveSimpleProfile = function (event) {
+        event.preventDefault();
+        const top8 = Array.from({length: 8}, (_, i) => $('top8-' + i).value);
+        if (new Set(top8).size !== 8) { showToast('Each Top 8 friend needs their own spot!'); return; }
+        ME.headline = $('edit-headline').value.trim(); ME.aboutMe = $('edit-about').value.trim();
+        world.mood = $('edit-mood').value.trim() || MOODS[0]; world.layout = $('edit-layout').value; ME.top8 = top8;
+        document.body.classList.toggle('layout-neon', world.layout === 'neon');
+        document.body.classList.toggle('layout-blue', world.layout === 'blue');
+        if (window.MSX && window.MSX.adoptProfile) window.MSX.adoptProfile();
+        if (saveWorld()) showToast('Profile saved!');
+        location.hash = '#/';
+    };
+    if (!window.saveProfile) window.saveProfile = window.saveSimpleProfile;
+    window.putInTop8 = function (id) {
+        if (!BY_ID[id] || id === 'me') return;
+        if (ME.top8.includes(id)) { showToast('Already in your Top 8!'); return; }
+        ME.top8[7] = id;
+        if (window.MSX && window.MSX.adoptProfile) window.MSX.adoptProfile();
+        if (saveWorld()) showToast('Added to spot #8! Edit your profile to rearrange.');
+        render();
+    };
+
     function pageBulletins() {
-        const items = BULLETINS.map(function (b) {
-            const author = BY_ID[b.by];
+        const extra = (window.MSX && window.MSX.extraBulletins) ? window.MSX.extraBulletins() : [];
+        const items = (world.bulletins || []).concat(extra).concat(BULLETINS).map(function (b) {
+            const author = BY_ID[b.by] || BY_ID.me;
+            const authorHref = b.by === 'me' ? '#/' : '#/friend/' + author.id;
             return `<section class="mod"><div class="mod-head" style="background:#ff6600;"><span>${esc(b.title)}</span><span class="text-[9px]">${esc(b.date)}</span></div>
                 <div class="mod-body">
                     <div class="flex items-center gap-2 mb-1.5">
-                        <a href="#/friend/${author.id}" class="w-6 h-6 border border-[#39ff14] block overflow-hidden">${emoAvatar(author.avatar)}</a>
-                        <div class="text-[9.5px]">from <a href="#/friend/${author.id}" class="font-bold">${esc(author.screenName)}</a> &middot; to all friends</div>
+                        <a href="${authorHref}" class="w-6 h-6 border border-[#39ff14] block overflow-hidden">${emoAvatar(author.avatar)}</a>
+                        <div class="text-[9.5px]">from <a href="${authorHref}" class="font-bold">${esc(author.screenName)}</a> &middot; to all friends</div>
                     </div>
                     <p class="whitespace-pre-line text-[10.5px] leading-6">${esc(b.body)}</p>
-                    <div class="mt-2 flex gap-2 text-[9px]"><span class="pill">repost</span><span class="pill">reply</span><span class="pill">delete (not yours)</span></div>
+                    ${b.localId ? `<button class="forum-link mt-2" onclick="deleteBulletin('${b.localId}')">delete my bulletin</button>` : ((window.MSX && window.MSX.bulletinActions) ? window.MSX.bulletinActions(b) : '')}
                 </div></section>`;
         }).join('');
-        return pageWrap('Bulletins', items, { sub: 'everyone’s bulletins, in one place, unfortunately' });
+        return pageWrap('Bulletins', `<section class="mod profile-editor"><div class="mod-head"><span>Post a bulletin</span><span>to all your imaginary friends</span></div><form class="mod-body" onsubmit="postBulletin(event)"><label for="bulletin-title">Subject</label><input id="bulletin-title" maxlength="100" required><label for="bulletin-body">Message</label><textarea id="bulletin-body" rows="3" maxlength="2000" required></textarea><button class="myspace-btn mt-2">Post Bulletin</button><p class="forum-note mt-1">Simulation only: posts are saved in this browser, not sent to anyone.</p></form></section>` + items, { sub: 'everyone’s bulletins, in one place, unfortunately' });
     }
 
+    function visibleMail() {
+        return MAIL.filter(function (m) {
+            if (world.deletedMail && world.deletedMail.includes(m.id)) return false;
+            if (window.MSX && window.MSX.mailHidden && window.MSX.mailHidden(m)) return false;
+            return true;
+        });
+    }
+
+    function mailUnreadFlag(m) {
+        return (m.unread || (world.forcedUnread || []).includes(m.id)) && !(world.readMail || []).includes(m.id);
+    }
+
+    window.postBulletin = function (event) {
+        event.preventDefault();
+        const title = $('bulletin-title').value.trim(), body = $('bulletin-body').value.trim();
+        if (!title || !body) { showToast('A bulletin needs a subject and a message.'); return; }
+        world.bulletins.unshift({ by:'me', title, body, date:'Just now', localId: Date.now().toString(36) + Math.random().toString(36).slice(2) });
+        if (saveWorld()) showToast('Bulletin posted locally!'); render();
+    };
+    window.deleteBulletin = function (id) {
+        world.bulletins = world.bulletins.filter(b => b.localId !== id); saveWorld(); render();
+    };
+
+    /* Local, rule-based instant messenger: no network or AI service. */
+    // Start a separate conversation for Rippy without overwriting the old chat.
+    const IM_KEY = 'mybingo.rippyChat.v1';
+    const IM_HELLO = "omggg u made it!! :3 it's Rippy, ur emo BFF and professional eyeliner catastrophe. what is happening in ur life today?? xD";
+    let imMessages = [{ role: 'bff', text: IM_HELLO }];
+    let imName = '';
+    let imTopic = '';
+    let imPending = false;
+    let imTimer = null;
+    try {
+        const saved = JSON.parse(localStorage.getItem(IM_KEY) || 'null');
+        if (saved && Array.isArray(saved.messages)) {
+            const valid = saved.messages.filter(m => m && (m.role === 'user' || m.role === 'bff') && typeof m.text === 'string').slice(-100);
+            if (valid.length) imMessages = valid;
+            if (typeof saved.name === 'string') imName = saved.name.slice(0, 30);
+            if (typeof saved.topic === 'string') imTopic = saved.topic.slice(0, 40);
+        }
+    } catch (err) { /* storage disabled or corrupted: start a fresh conversation */ }
+    function saveIM() {
+        try { localStorage.setItem(IM_KEY, JSON.stringify({ messages: imMessages.slice(-100), name: imName, topic: imTopic })); }
+        catch (err) { showToast('Chat could not be saved in this browser.'); }
+    }
+    function pageIM() {
+        return pageWrap('Instant Messenger', `<section class="im-window" aria-label="Chat with XxxRippyRazorXxx">
+            <div class="im-title"><span>☠ XxxRippyRazorXxx - Instant Message</span><span>_ □ ×</span></div>
+            <div class="im-person"><div class="im-avatar">${rippyAvatar()}</div><div><b class="text-[#39ff14]">Rippy / XxxRippyRazorXxx</b><br><span class="text-[#aaa]">● online &middot; listening to Paramore &middot; probably wearing too much eyeliner</span><br><span class="forum-note">A fictional BFF with locally scripted replies, not a live person or AI. Chat stays in this browser.</span></div></div>
+            <div id="im-log" class="im-log" role="log" aria-label="Conversation" aria-live="polite"></div>
+            <div id="im-typing" class="im-typing" role="status" aria-live="polite"></div>
+            <form class="im-compose" onsubmit="sendIM(event)">
+                <label for="im-input" class="mini-head">Message Rippy</label>
+                <textarea id="im-input" maxlength="600" placeholder="tell me everything... xD" aria-describedby="im-help"></textarea>
+                <div class="im-actions"><span id="im-help" class="forum-note">Enter to send &middot; Shift+Enter for a new line &middot; 600 characters max</span><div><button type="button" class="myspace-btn" onclick="clearIM()">Clear chat</button> <button id="im-send" class="myspace-btn" type="submit">Send ♥</button></div></div>
+            </form>
+        </section>`, {sub:'your personal corner of the 2008 internet &middot; simulated conversation'});
+    }
+    function drawIM() {
+        const log = $('im-log');
+        if (!log) return;
+        log.innerHTML = imMessages.map(m => `<div class="im-message${m.role === 'user' ? ' mine' : ''}"><div class="im-name">${m.role === 'user' ? 'you' : 'XxxRippyRazorXxx'}</div><div class="im-bubble">${esc(m.text)}</div></div>`).join('');
+        $('im-typing').textContent = imPending ? 'XxxRippyRazorXxx is typing...' : '● connected (simulation)';
+        $('im-send').disabled = imPending;
+        log.scrollTop = log.scrollHeight;
+    }
+    function imPick(list) { return list[Math.floor(Math.random() * list.length)]; }
+    function imReply(text) {
+        const t = text.toLowerCase();
+        // Keep crisis replies serious and supportive rather than making a joke.
+        if (/\b(suicid(?:e|al)|kill myself|end my life|hurt myself|self[ -]?harm|want to die)\b/.test(t)) return "i'm really sorry you're hurting. you deserve support from a real person right now. please reach out to someone you trust and tell them what's going on. if you're in immediate danger, call emergency services. in the U.S. or Canada, call or text 988; elsewhere, contact a local crisis line. are you safe right now?";
+        const named = text.match(/\b(?:my name is|call me|i am called)\s+([a-z][a-z'-]{0,29})/i);
+        if (named) { imName = named[1]; return `omg ${imName}!! noted in my glitter-covered brain notebook :3 what should we talk about?`; }
+        if (/\b(what(?:'s| is) my name|do you (?:remember|know) my name)\b/.test(t)) return imName ? `of course!! it's ${imName} :3 my memory is better than my eyeliner application xD` : "i don't think u told me yet!! tell me 'my name is ...' so i can remember :3";
+        if (/\b(bye|goodbye|good night|gn|gotta go)\b/.test(t)) return imPick(["byeee BFF!! don't let the dial-up monsters bite xD <3", "gn!! may ur dreams have good hair and zero math homework :3"]);
+        if (/\b(thank(?:s| you)|ty|ily|love you)\b/.test(t)) return imPick(["awww ily too BFF <333 my cold dead scene heart has feelings apparently xD", "anytime!! i would share my last eyeliner pencil with u. THAT is friendship :3"]);
+        if (/\b(bingo|card|square|stamp)\b/.test(t)) { imTopic='bingo'; return imPick(["BINGO TIME!! xD i've stamped so many squares my wrist has its own away message. which square is calling u out the hardest?", "the bingo card knows too much about us :') are u going for a full line or just exposing urself one square at a time?"]); }
+        if (/\b(music|song|band|album|mcr|chemical romance|paramore|fall out boy|concert|show|playlist)\b/.test(t)) { imTopic='music'; return imPick(["YESSS music talk!! my headphones are basically emotional support equipment xD what song have u had on repeat?", "omg scene music is my entire personality and at least three of my problems :3 tell me more, what's ur favorite track?"]); }
+        if (/\b(school|homework|class|teacher|exam|test|college|work|job|boss)\b/.test(t)) { imTopic='school'; return imPick(["ugh the obligations arc >:( i am one assignment away from becoming a decorative skeleton xD what's going on?", "that sounds like a LOT. wanna tell me the worst part? i brought imaginary snacks and zero useful math skills :3"]); }
+        if (/\b(friend|bff|crush|boyfriend|girlfriend|partner|date|dating|breakup|broke up|relationship)\b/.test(t)) { imTopic='relationships'; return imPick(["ooo relationship lore!! i'm listening <3 my own love life is a deleted myspace profile so i will not pretend to be an expert xD what happened?", "aw BFF, people can be confusing. like algebra but with worse communication :') how are u feeling about them?"]); }
+        if (/\b(sad|lonely|depressed|anxious|anxiety|stressed|upset|crying|cry|bad day|awful|terrible|hate myself)\b/.test(t)) { imTopic='feelings'; return imPick(["aw no :( i'm sorry things feel heavy. u don't have to make it funny for me. wanna tell me what happened? <3", "that sounds really hard, BFF. i'm here to listen, and a real person u trust can be there for u too <3 what's been weighing on u?"]); }
+        if (/\b(happy|excited|great|amazing|good news|awesome|yay|won)\b/.test(t)) { imTopic='good news'; return imPick(["AHHH YAY!!! *throws virtual glitter everywhere* xD tell me all the details!!", "that's amazing!! :3 my mascara is running but this time it's celebratory. what happened next?"]); }
+        if (/\b(hi|hey|hello|sup|howdy|yo)\b/.test(t)) return imPick([`heyyy${imName ? ' ' + imName : ' BFF'}!! xD what's the latest episode of ur dramatic teen sitcom?`, "RAWR means hello in dinosaur probably :3 what's on ur mind?"]);
+        if (/\b(how are you|how r u|how're you|hru)\b/.test(t)) return "running on caffeine, eyeliner and approximately one working brain cell xD but i'm here!! how are YOU?";
+        if (/\b(who are you|are you (?:a bot|real|ai))\b/.test(t)) return "i'm Rippy, ur fictional emo guy BFF!! :3 my replies are scripted in this browser, not a real person or an AI. still here for the emo vibes tho xD";
+        if (/\b(yes|yeah|yep|yup|sure|okay|ok)\b/.test(t) && t.length < 40) return imTopic ? `yesss :3 tell me more about ${imTopic === 'school' ? 'what happened' : 'that'}! i am listening with both of my (heavily lined) eyes xD` : "yesss :3 tell me more!! i'm listening (and definitely not refreshing my top 8) xD";
+        if (/\b(no|nope|nah)\b/.test(t) && t.length < 40) return "fair enough!! no pressure, BFF <3 wanna change the subject? music, bingo, drama, or literally anything else?";
+        if (/\?/.test(text)) return imPick(["hmm that's a good question :3 my crystal ball is just a scratched Fall Out Boy CD, so i might not know. what do u think?", "honestly i wish i had a perfect answer xD tell me a little more about what u mean?"]);
+        return imTopic ? imPick([`i hear u <3 tell me more about that${imTopic === 'music' ? ' music' : ''}? my attention span is surprisingly loyal xD`, "oof, i get u :') what happened next? i'm listening, not just pretending to be away :3"]) : imPick(["omg tell me more!! :3 i'm listening, with only a small amount of glitter in my ears xD", "wait i'm invested now. what happened next? my eyeliner and i are seated <3"]);
+    }
+    window.sendIM = function (event) {
+        event.preventDefault();
+        const input = $('im-input');
+        if (!input || imPending) return;
+        const text = input.value.trim();
+        if (!text) { input.focus(); return; }
+        imMessages.push({role:'user', text}); input.value = ''; imPending = true; saveIM(); drawIM();
+        imTimer = setTimeout(function () {
+            imMessages.push({role:'bff', text:imReply(text)}); imPending = false; imTimer = null; saveIM(); drawIM();
+        }, 700);
+    };
+    window.clearIM = function () {
+        if (!confirm('Clear this chat and Rippy’s remembered name? This cannot be undone.')) return;
+        clearTimeout(imTimer); imTimer = null; imPending = false; imName = ''; imTopic = '';
+        imMessages = [{role:'bff', text:IM_HELLO}]; saveIM(); drawIM();
+        const input = $('im-input'); if (input) { input.value = ''; input.focus(); }
+    };
+    document.addEventListener('keydown', function (event) {
+        if (event.target.id === 'im-input' && event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+            event.preventDefault(); event.target.form.requestSubmit();
+        }
+    });
+
     function pageMail() {
+        const inbox = visibleMail();
         if (state.openMail) {
-            const m = MAIL.filter(function (x) { return x.id === state.openMail; })[0];
+            const m = inbox.filter(function (x) { return x.id === state.openMail; })[0];
             if (m) {
-                const author = BY_ID[m.from];
+                const author = BY_ID[m.from] || BY_ID.me;
                 return pageWrap('Mail &raquo; ' + esc(m.subject), `
                     <section class="mod"><div class="mod-head"><span>${esc(m.subject)}</span><span class="text-[9px]">${esc(m.when)}</span></div>
                         <div class="mod-body">
@@ -4080,24 +4634,26 @@
                             <div class="mail-body">${esc(m.body)}</div>
                             <div class="flex gap-1.5">
                                 <button class="myspace-btn" onclick="openCompose('${author.id}')">↩ Reply</button>
-                                <button class="myspace-btn" onclick="showToast('Marked as unread. It is still read.')">✉ Mark Unread</button>
-                                <button class="myspace-btn" onclick="showToast('Deleted. (Not really.)')">🗑 Delete</button>
+<button class="myspace-btn" onclick="markMailUnread('${m.id}')">✉ Mark Unread</button>
+                                <button class="myspace-btn" onclick="deleteMail('${m.id}')">🗑 Delete</button>
                             </div>
-                            <div class="mt-2"><a href="#/mail" class="text-[10px]">&laquo; back to inbox</a></div>
+                            <div class="mt-2"><button class="forum-link" onclick="backToInbox()">&laquo; back to inbox</button></div>
                         </div></section>
                 `);
             }
         }
 
-        const rows = MAIL.map(function (m) {
-            const author = BY_ID[m.from];
-            return `<div class="mail-row${m.unread ? ' unread' : ''}" onclick="toggleMail('${m.id}')">
+const unreadN = inbox.filter(mailUnreadFlag).length;
+        const rows = inbox.map(function (m) {
+            const author = BY_ID[m.from] || BY_ID.me;
+            const unread = mailUnreadFlag(m);
+            return `<div class="mail-row${unread ? ' unread' : ''}" role="button" tabindex="0" onclick="toggleMail('${m.id}')" onkeydown="if(event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggleMail('${m.id}'); }">
                 <div class="av">${emoAvatar(author.avatar)}</div>
-                <div class="from">${m.unread ? '● ' : ''}${esc(author.screenName)}</div>
+                <div class="from">${unread ? '● ' : ''}${esc(author.screenName)}</div>
                 <div class="truncate">${esc(m.subject)}</div>
                 <div class="when">${esc(m.when)}</div>
             </div>`;
-        }).join('');
+        }).join('') || '<div class="mod-body">Your inbox is empty.</div>';
 
         const sent = state.sent.length ? `<section class="mod"><div class="mod-head" style="background:#39ff14;"><span>Sent Mail</span></div>
             <div class="mod-body">${state.sent.map(function (s) {
@@ -4105,37 +4661,62 @@
             }).join('')}</div></section>` : '';
 
         return pageWrap('Mail', `
-            <section class="mod"><div class="mod-head"><span>Inbox (${MAIL.length})</span><span class="text-[9px]">6 unread &middot; 0 spam (suspicious)</span></div>
+<section class="mod"><div class="mod-head"><span>Inbox (${inbox.length})</span><span class="text-[9px]">${unreadN} unread &middot; 0 spam (suspicious)</span></div>
                 <div class="mod-body p-0">${rows}</div>
             </section>${sent}
             <section class="mod"><div class="mod-head" style="background:#00ffff;"><span>New Message</span></div>
                 <div class="mod-body flex flex-wrap gap-1.5 items-center">
                     <button class="myspace-btn" onclick="openCompose('kait')">✉️ Compose</button>
-                    <span class="text-[9px] text-[#777]">messages are stored in this tab only, like all good 2008 data</span>
+                    <span class="text-[9px] text-[#777]">messages are simulated and saved in this browser only</span>
                 </div>
             </section>
         `, { sub: 'your inbox. no, the messages are not real. yes, they are real to me.' });
     }
 
-    function toggleMail(id) { state.openMail = id; render(); }
+function toggleMail(id) {
+        state.openMail = id;
+        if (!world.readMail.includes(id)) world.readMail.push(id);
+        if (window.MSX && window.MSX.markMailRead) window.MSX.markMailRead(id);
+        saveWorld();
+        render();
+    }
+    window.backToInbox = function () { state.openMail = null; render(); };
+    window.markMailUnread = function (id) {
+        if (!world.forcedUnread.includes(id)) world.forcedUnread.push(id);
+        world.readMail = world.readMail.filter(function (x) { return x !== id; });
+        const m = MAIL.filter(function (x) { return x.id === id; })[0];
+        if (m) m.unread = true;
+        state.openMail = null;
+        saveWorld();
+        render();
+    };
+    window.deleteMail = function (id) {
+        if (!world.deletedMail.includes(id)) world.deletedMail.push(id);
+        const idx = MAIL.findIndex(function (m) { return m.id === id; });
+        if (idx !== -1 && String(id).indexOf('mail') === 0) MAIL.splice(idx, 1);
+        state.openMail = null;
+        saveWorld();
+        render();
+    };
 
     function pageGroups() {
         const cards = GROUPS.map(function (g) {
+            const joined = window.MSX && window.MSX.isJoined && window.MSX.isJoined(g.id);
             return `<div class="group-card">
                 <div class="group-badge">${g.emoji}</div>
                 <div class="min-w-0">
-                    <div class="font-bold text-[11px] text-[#ffd0e3]">${esc(g.name)}</div>
-                    <div class="text-[9px] text-[#8a8a8a]">${g.members.toLocaleString()} members &middot; 12 new posts today</div>
+                    <a href="#/groups/${g.id}" class="font-bold text-[11px] text-[#ffd0e3]">${esc(g.name)}</a>
+                    <div class="text-[9px] text-[#8a8a8a]">${g.members.toLocaleString()} members${joined ? ' · you are in this' : ''}</div>
                     <p class="text-[10px] mt-1 text-[#cfcfcf]">${esc(g.desc)}</p>
                     <div class="mt-1.5 flex gap-1">
-                        <button class="myspace-btn" onclick="showToast('Joined ${esc(g.name).replace(/'/g, '')}!')">Join Group</button>
-                        <button class="myspace-btn" onclick="showToast('You are now the group leader. Congratulations.')">Be Leader</button>
+                        <a class="myspace-btn" href="#/groups/${g.id}">View</a>
+                        <button class="myspace-btn" onclick="joinGroup('${g.id}')">${joined ? '✔ Joined' : 'Join Group'}</button>
                     </div>
                 </div>
             </div>`;
         }).join('');
         return pageWrap('Groups', `<div class="grid sm:grid-cols-2 gap-3">${cards}</div>`,
-            { sub: 'groups I am in (or should be in) — 8 groups &middot; 3,000+ friends between them' });
+            { sub: 'click a group for the bulletin board. joining is a lifestyle.' });
     }
 
     function pagePhotos() {
@@ -4153,7 +4734,8 @@
                     <a href="#/friend/${f.id}" class="font-bold text-[10.5px]">${esc(f.screenName)}</a>
                     <div class="text-[9.5px] text-[#c9c9c9] truncate">${esc(f.song.artist)} &ndash; ${esc(f.song.title)}</div>
                 </div>
-                <button class="myspace-btn flex-none" onclick="showToast('Autoplay is a lifestyle, not a button.')">▶</button>
+                <button class="myspace-btn flex-none" onclick="previewFriendSong('${f.id}')">▶</button>
+                <button class="myspace-btn flex-none" onclick="stealSong('${f.id}')">mine</button>
             </div>`;
         }).join('');
         return pageWrap('Music', `
@@ -4812,6 +5394,10 @@
     }
 
     function pageSoon(name) {
+        if (window.MSX && window.MSX.soon) {
+            const custom = window.MSX.soon(name);
+            if (custom) return custom;
+        }
         return pageWrap(esc(name), `
             <section class="mod"><div class="mod-head" style="background:#ff6600;"><span>${esc(name)}</span><span class="text-[9px]">coming soon</span></div>
                 <div class="mod-body soon-box">
@@ -4834,7 +5420,8 @@
         return { path: path, params: params };
     }
 
-    function render() {
+    function render(opts) {
+        opts = (opts && opts.keepScroll === true) ? opts : {};
         const route = parseHash();
         const kind = route.path[0] || 'home';
         const own = $('own-view'), fv = $('friend-view'), pv = $('page-view');
@@ -4850,6 +5437,8 @@
         $('music-slot').style.display = 'none';
 
         let nav = 'home';
+        const mailBadge = $('mail-badge');
+        if (mailBadge) mailBadge.textContent = unreadCount();
 
         if (kind === 'home' || kind === 'profile') {
             own.classList.remove('hidden');
@@ -4869,6 +5458,27 @@
             $('music-slot').style.display = 'none';
             document.title = f.screenName + ' // MySpace';
             nav = 'friends';
+            if (window.MSX && window.MSX.onVisit) window.MSX.onVisit(f.id);
+
+        } else if (window.MSX && window.MSX.pages && typeof window.MSX.pages[kind] === 'function') {
+            document.body.classList.add('page-mode');
+            pv.classList.remove('hidden');
+            try {
+                const page = window.MSX.pages[kind](route) || { html: '', title: 'MySpace', nav: kind };
+                pv.innerHTML = page.html || '';
+                document.title = page.title || 'MySpace';
+                nav = page.nav || kind;
+            } catch (err) {
+                console.error(err);
+                pv.innerHTML = pageSoon('This page hit a snag');
+                document.title = 'Error // MySpace';
+                nav = kind;
+            }
+
+        } else if (kind === 'edit') {
+            document.body.classList.add('page-mode'); pv.classList.remove('hidden');
+            pv.innerHTML = pageEdit(); document.title = 'Edit Profile // MySpace';
+            nav = 'home';
 
         } else if (kind === 'friends') {
             document.body.classList.add('page-mode');
@@ -4898,6 +5508,14 @@
             document.title = 'Bulletins // MySpace';
             nav = 'bulletins';
 
+        } else if (kind === 'im') {
+            document.body.classList.add('page-mode');
+            pv.classList.remove('hidden');
+            pv.innerHTML = pageIM();
+            drawIM();
+            document.title = 'BFF Chat // MySpace';
+            nav = 'im';
+
         } else if (kind === 'mail') {
             document.body.classList.add('page-mode');
             pv.classList.remove('hidden');
@@ -4908,8 +5526,14 @@
         } else if (kind === 'groups') {
             document.body.classList.add('page-mode');
             pv.classList.remove('hidden');
-            pv.innerHTML = pageGroups();
-            document.title = 'Groups // MySpace';
+            if (route.path[1] && window.MSX && window.MSX.groupPage) {
+                const groupHtml = window.MSX.groupPage(route.path[1]);
+                pv.innerHTML = typeof groupHtml === 'string' ? groupHtml : (groupHtml && groupHtml.html) || '';
+                document.title = (typeof groupHtml === 'object' && groupHtml && groupHtml.title) || 'Group // MySpace';
+            } else {
+                pv.innerHTML = pageGroups();
+                document.title = 'Groups // MySpace';
+            }
             nav = 'groups';
 
         } else if (kind === 'photos') {
@@ -4965,7 +5589,8 @@
             a.classList.toggle('active', a.getAttribute('data-nav') === nav);
         });
 
-        window.scrollTo(0, 0);
+        if (!opts.keepScroll) window.scrollTo(0, 0);
+        if (window.MSX && window.MSX.syncChrome) window.MSX.syncChrome();
     }
 
     /* -----------------------------------------------------------------
@@ -4981,7 +5606,7 @@
             state.requests.add(id);
             showToast('Friend request sent to ' + f.name.split(' ')[0] + '! (they will accept in 2009)');
         }
-        render();
+        saveWorld(); render();
     };
 
     window.signWall = function (id) {
@@ -4991,7 +5616,7 @@
         if (!text) { showToast('type something first, lurker'); return; }
         if (!state.extraComments[id]) state.extraComments[id] = [];
         state.extraComments[id].unshift({ by: 'me', date: 'Posted Just Now', text: text });
-        render();
+        saveWorld(); render();
         showToast('Comment posted! ' + (id === 'me' ? 'You signed your own wall. Bold.' : 'They will see it. They will overthink it.'));
     };
 
@@ -5008,6 +5633,7 @@
         const body = ($('compose-text').value || '').trim();
         if (!body) { showToast('write something!!'); return; }
         state.sent.unshift({ to: to, subject: subject, body: body, when: 'Just Now' });
+        saveWorld();
         $('compose-text').value = '';
         closeCompose();
         showToast('Message sent to ' + BY_ID[to].name.split(' ')[0] + '! (it went nowhere, beautifully)');
@@ -5120,7 +5746,7 @@
         const wall = $('comments-wall');
         const p = parseHash();
         if (wall && (p.path[0] === undefined || p.path[0] === 'home' || p.path[0] === 'profile')) {
-            wall.innerHTML = wallComments(ME).map(commentRow).join('');
+            wall.innerHTML = wallComments(ME).map(function (c) { return commentRow(c, 'me'); }).join('');
             const count = $('comment-count');
             if (count) count.textContent = wallComments(ME).length;
         }
@@ -5132,7 +5758,19 @@
         city: 'The Internet', state: '', avatar: { skin: '#cfcfcf', hair: '#111', stripe: '#39ff14', hoodie: '#000', eye: '#00ffff', bg1: '#001400', bg2: '#000', style: 'bangs', stripped: false }
     };
 
-    window.addEventListener('hashchange', render);
+window.MSWorld = world;
+    window.saveWorld = saveWorld;
+    window.unreadCount = unreadCount;
+    window.MSAPI = {
+        $: $, esc: esc, mod: mod, emoAvatar: emoAvatar, emoPhoto: emoPhoto, pageWrap: pageWrap,
+        ME: ME, FRIENDS: FRIENDS, BY_ID: BY_ID, BANDS: BANDS, BLOG: BLOG, MAIL: MAIL,
+        BULLETINS: BULLETINS, GROUPS: GROUPS, state: state, render: render,
+        commentRow: commentRow, wallComments: wallComments, friendTile: friendTile,
+        FORUM_BOARDS: FORUM_BOARDS, FORUM_POST_COUNTS: FORUM_POST_COUNTS
+    };
+    if (window.MSX && window.MSX.init) window.MSX.init(window.MSAPI);
+
+    window.addEventListener('hashchange', function () { state.openMail = null; render(); });
     render();
 })();
 </script>
