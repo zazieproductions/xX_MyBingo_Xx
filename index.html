@@ -1,9 +1,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#00132b">
     <title>xX_EmoBingo_2007_Xx // A Place For Boards</title>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <script src="assets/mobile.js"></script>
     <script src="assets/tailwind.js"></script>
     <link href="assets/fonts.css" rel="stylesheet">
     <style>
@@ -137,12 +139,14 @@
             transition: all 0.1s;
             text-shadow: 1px 1px 0px #000;
         }
-        .myspace-btn:hover {
-            background: var(--emo-pink);
-            color: #000;
-            text-shadow: none;
-            border-style: inset;
-            box-shadow: 0 0 8px var(--emo-pink);
+        @media (hover: hover) {
+            .myspace-btn:hover {
+                background: var(--emo-pink);
+                color: #000;
+                text-shadow: none;
+                border-style: inset;
+                box-shadow: 0 0 8px var(--emo-pink);
+            }
         }
         .myspace-btn:active {
             transform: translateY(1px);
@@ -188,7 +192,7 @@
             box-shadow: 0 0 20px rgba(0,0,0,0.9);
             border: 3px dashed #333;
             max-width: 100%;
-            touch-action: none;
+            touch-action: manipulation; /* a finger on the card can still scroll and pinch */
         }
 
         canvas {
@@ -308,7 +312,7 @@
             padding: 3px 5px;
             cursor: pointer;
         }
-        .cbtn:hover { background: var(--emo-pink); border-color: #fff; color: #000; }
+        @media (hover: hover) { .cbtn:hover { background: var(--emo-pink); border-color: #fff; color: #000; } }
         .cbtn.done { background: #153515; border-color: #39ff14; color: #39ff14; }
 
         .profile-hero { display: flex; gap: 10px; align-items: flex-start; }
@@ -833,6 +837,7 @@
         }
 
     </style>
+    <link href="assets/mobile.css" rel="stylesheet">
 </head>
 <body class="min-h-screen pb-10 selection:bg-[#ff0066] selection:text-black">
 
@@ -846,11 +851,11 @@
                     <span id="ms-clock" class="ms-clock">Mon Jan 14, 2008</span>
                 </div>
                 <form id="search-form" class="flex items-center gap-1" onsubmit="return doSearch(event)">
-                    <span class="text-[9.5px] text-[#cfe1ff]">Search</span>
-                    <input id="site-search" type="text" placeholder="friends, bands, drama..." class="w-36 sm:w-44 bg-white text-black px-1 py-[1px] text-[10px] border border-[#5b8ac9]">
+                    <span class="d-only text-[9.5px] text-[#cfe1ff]">Search</span>
+                    <input id="site-search" type="text" aria-label="Search" enterkeyhint="search" placeholder="friends, bands, drama..." class="w-36 sm:w-44 bg-white text-black px-1 py-[1px] text-[10px] border border-[#5b8ac9]">
                     <button type="submit" class="bg-[#ff6600] text-black font-bold px-1.5 text-[10px] border border-white">Go</button>
                 </form>
-<div class="flex items-center gap-1.5 text-[10px] text-[#cfe1ff] flex-wrap justify-end">
+<div class="top-links flex items-center gap-1.5 text-[10px] text-[#cfe1ff] flex-wrap justify-end">
                     <a href="#/dash" class="navlink">My Home</a>
                     <span class="opacity-30">|</span>
                     <a href="#/mail" class="navlink">Mail <span class="nav-badge" id="mail-badge">6</span></a>
@@ -858,7 +863,7 @@
                     <a href="#/requests" class="navlink">Requests <span class="nav-badge" id="req-badge">3</span></a>
                     <span class="opacity-30">|</span>
                     <span class="notif-wrap" id="notif-wrap">
-                        <button type="button" class="notif-btn" onclick="toggleNotifs(event)">Alerts <span class="nav-badge" id="notif-badge">4</span></button>
+                        <button type="button" class="notif-btn" onclick="toggleNotifs(event)" aria-label="Alerts"><span class="d-only">Alerts</span><span class="m-only" aria-hidden="true">🔔</span> <span class="nav-badge" id="notif-badge">4</span></button>
                         <div id="notif-panel" class="notif-panel hidden" onclick="event.stopPropagation()">
                             <div class="mod-head"><span>Alerts</span><span class="text-[9px]">just now-ish</span></div>
                             <div id="notif-list"></div>
@@ -894,12 +899,12 @@
                 <a href="#/classifieds" data-nav="class">Classifieds</a>
             </div>
         </nav>
-        <div class="bg-emo-stripes h-2.5 w-full border-y border-white"></div>
-        <div class="wrap mt-2">
+        <div class="site-stripes bg-emo-stripes h-2.5 w-full border-y border-white"></div>
+        <div class="notice-wrap wrap mt-2">
             <div class="notice flex items-center gap-2">
                 <span class="bg-[#ff0066] text-black font-bold px-1 text-[9px] blink">BULLETIN</span>
                 <marquee class="font-pixel text-sm text-[#39ff14]" scrollamount="5">
-                    ★ AIM buddy list is live (yellow tab) · BFF chat with Rippy is in the nav · events, classifieds, videos, and edit profile are open · friend requests waiting · rawr XD ★
+                    ★ AIM buddy list is live (<span class="d-only">yellow tab</span><span class="m-only">tap Chat</span>) · BFF chat with Rippy is in the <span class="d-only">nav</span><span class="m-only">menu</span> · events, classifieds, videos, and edit profile are open · friend requests waiting · rawr XD ★
                 </marquee>
             </div>
         </div>
@@ -1212,12 +1217,15 @@
             <div id="own-view" class="space-y-3">
                 <div class="glitter-banner">
                     <span class="glitter-strip" aria-hidden="true">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧</span>
-                    <span class="glitter-banner-title">★ Click Any Square To Circle It! ★</span>
-                    <div class="glitter-banner-sub">
+                    <span class="glitter-banner-title">★ <span class="d-only">Click</span><span class="m-only">Tap</span> Any Square To Circle It! ★</span>
+                    <div class="glitter-banner-sub m-only">
+                        Upload a card and the scanner finds the squares. Swipe on the card to scroll, pinch to zoom in.
+                    </div>
+                    <div class="glitter-banner-sub d-only">
                         Upload a bingo card from your device or the internet &mdash; the scanner finds the squares and the rings fit them exactly.
                         <span class="whitespace-nowrap">⌨️ No mouse? Tab to the card, arrows move, Enter marks.</span>
                     </div>
-                    <div class="intro-links">
+                    <div class="intro-links d-only">
                         <a href="#/dash">My Home</a> ·
                         <a href="#/events">Events</a> ·
                         <a href="#/classifieds">Classifieds</a> ·
@@ -1229,7 +1237,7 @@
                 </div>
 
                 <!-- Main Bingo Board Stage -->
-            <div class="myspace-box">
+            <div id="board-box" class="myspace-box">
                 <div class="myspace-box-header">
                     <span id="board-title">xX_Active_Bingo_Card.jpg_Xx</span>
                     <div class="flex items-center space-x-2">
@@ -1238,27 +1246,30 @@
                 </div>
 
                 <!-- Action Toolbar Above Canvas -->
-                <div class="bg-[#161616] border-b border-gray-800 px-3 py-2 flex flex-wrap gap-2 justify-between items-center">
+                <div id="board-toolbar" class="bg-[#161616] border-b border-gray-800 px-3 py-2 flex flex-wrap gap-2 justify-between items-center">
                     <div class="flex flex-wrap items-center gap-1.5">
                         <button onclick="undoLastMark()" class="myspace-btn" title="Undo last mark">↩️ Undo</button>
-                        <button onclick="clearAllMarks()" class="myspace-btn" title="Remove all circles">🗑️ Clear Marks</button>
+                        <button onclick="clearAllMarks()" class="myspace-btn" title="Remove all circles">🗑️ Clear<span class="d-only"> Marks</span></button>
                         <button onclick="toggleCalibrationHandles()" id="btn-calibrate" class="myspace-btn border-[#39ff14] text-[#39ff14]">
                             📐 Adjust Grid Corners: ON
                         </button>
                     </div>
                     <div class="flex flex-wrap items-center gap-1.5">
-                        <a href="#/cards" class="myspace-btn inline-block" title="Every card saved in this browser">🗂️ My Cards</a>
+                        <a href="#/cards" class="myspace-btn inline-block d-only" title="Every card saved in this browser">🗂️ My Cards</a>
                         <button onclick="copyBingoToClipboard()" class="myspace-btn border-[#00ffff] text-[#00ffff]">
-                            📋 Copy Image
+                            📋 Copy<span class="d-only"> Image</span>
+                        </button>
+                        <button type="button" onclick="shareBingo()" class="myspace-btn share-only border-[#39ff14] text-[#39ff14]">
+                            📤 Share
                         </button>
                         <button onclick="downloadBingo()" class="myspace-btn bg-[#ff0066] text-black font-extrabold border-white">
-                            💾 Download Completed Bingo
+                            💾 <span class="d-only">Download Completed Bingo</span><span class="m-only">Save</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Canvas Container -->
-                <div class="p-3 sm:p-6 bg-checkerboard flex flex-col items-center justify-center relative min-h-[420px]">
+                <div id="board-stage" class="p-3 sm:p-6 bg-checkerboard flex flex-col items-center justify-center relative min-h-[420px]">
                     <div id="canvas-wrapper">
                         <canvas id="bingo-canvas" width="700" height="820" tabindex="0" role="application"
                                 aria-roledescription="bingo card"
@@ -1276,7 +1287,7 @@
                         <div id="hover-square-info" class="font-pixel text-sm text-[#00ffff]">
                             Hover or tap any square to stamp it!
                         </div>
-                        <div class="text-[10px]">
+                        <div class="d-only text-[10px]">
                             Auto-Detection Engine: <span class="text-[#39ff14]">Contrast Projection + Line Finder v2.07</span>
                         </div>
                     </div>
@@ -1285,21 +1296,33 @@
 
             
 
-                <div id="bingo-tools" class="space-y-3">
+                <div id="bingo-tools" class="space-y-3" data-tool="stamp">
+                    <!-- Phones show one tool at a time, right under the card -->
+                    <div class="m-tabs m-only" role="tablist" aria-label="Bingo tools">
+                        <button type="button" role="tab" id="tool-tab-stamp" data-tool-tab="stamp" aria-controls="tool-stamp" aria-selected="true">🖍️ Stamp</button>
+                        <button type="button" role="tab" id="tool-tab-picture" data-tool-tab="picture" aria-controls="tool-picture" aria-selected="false">🖼️ Picture</button>
+                        <button type="button" role="tab" id="tool-tab-grid" data-tool-tab="grid" aria-controls="tool-grid" aria-selected="false">🕸️ Grid</button>
+                    </div>
                     <!-- STEP 1: Upload / Choose Template -->
-            <div class="myspace-box">
+            <div id="tool-picture" class="tool-box myspace-box">
                 <div class="myspace-box-header">
                     <span>1. Add Bingo Picture</span>
                     <span class="text-xs">☠️</span>
                 </div>
                 <div class="p-3 space-y-2.5">
                     <input type="file" id="file-upload" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
+                    <input type="file" id="camera-upload" accept="image/*" capture="environment" class="hidden" onchange="handleFileUpload(event)">
                     
                     <div id="dropzone" onclick="document.getElementById('file-upload').click()" 
                          class="border-2 border-dashed border-[#ff0066] hover:border-[#39ff14] bg-black/70 p-3 text-center cursor-pointer transition group">
                         <div class="text-2xl mb-1 group-hover:scale-110 transition">📁 + 🖼️</div>
-                        <div class="font-bold text-[#ff0066] group-hover:text-[#39ff14]">Click or Drop ANY Bingo Image Here!</div>
-                        <div class="text-[10px] text-gray-400 mt-0.5">You can also press <span class="text-white font-bold">CTRL+V</span> anywhere to paste an image from clipboard!</div>
+                        <div class="font-bold text-[#ff0066] group-hover:text-[#39ff14]"><span class="d-only">Click or Drop ANY Bingo Image Here!</span><span class="m-only">Tap To Pick ANY Bingo Picture!</span></div>
+                        <div class="d-only text-[10px] text-gray-400 mt-0.5">You can also press <span class="text-white font-bold">CTRL+V</span> anywhere to paste an image from clipboard!</div>
+                        <div class="m-only text-[10px] text-gray-400 mt-0.5">from ur photos or files</div>
+                    </div>
+                    <div class="m-pair m-only">
+                        <button type="button" class="myspace-btn" onclick="document.getElementById('camera-upload').click()">📷 Take A Photo</button>
+                        <button type="button" class="myspace-btn" onclick="pasteBingoFromClipboard()">📋 Paste Picture</button>
                     </div>
 
                     <div class="text-[10px] text-gray-300 font-bold uppercase tracking-wider pt-1 border-t border-gray-800">
@@ -1315,14 +1338,14 @@
 
             
                     <!-- STEP 2: Stamp / Marker Style -->
-            <div class="myspace-box">
+            <div id="tool-stamp" class="tool-box myspace-box">
                 <div class="myspace-box-header" style="background-color: var(--emo-lime);">
                     <span>2. Choose Your Stamp</span>
                     <span>🖍️</span>
                 </div>
                 <div class="p-3 space-y-3">
                     <div>
-                        <label class="block text-[10px] uppercase text-gray-400 mb-1 font-bold">Stamp Shape (Click squares to toggle):</label>
+                        <label class="block text-[10px] uppercase text-gray-400 mb-1 font-bold">Stamp Shape (<span class="d-only">Click</span><span class="m-only">tap</span> squares to toggle):</label>
                         <div class="grid grid-cols-3 gap-1.5" id="stamp-shape-btns">
                             <button onclick="setStampType('circle')" data-type="circle" class="myspace-btn active-tool">⭕ Circle</button>
                             <button onclick="setStampType('highlight')" data-type="highlight" class="myspace-btn">🖍️ Highlighter</button>
@@ -1343,12 +1366,12 @@
                         <div>
                             <label class="block text-[10px] uppercase text-gray-400 mb-1 font-bold">Ink Color:</label>
                             <div class="flex gap-1.5" id="color-swatches">
-                                <button onclick="setStampColor('#ff0066')" class="w-6 h-6 rounded-none border-2 border-white bg-[#ff0066] shadow-[0_0_6px_#ff0066]"></button>
-                                <button onclick="setStampColor('#39ff14')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#39ff14]"></button>
-                                <button onclick="setStampColor('#00ffff')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#00ffff]"></button>
-                                <button onclick="setStampColor('#ff0000')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#ff0000]"></button>
-                                <button onclick="setStampColor('#9d00ff')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#9d00ff]"></button>
-                                <button onclick="setStampColor('#000000')" class="w-6 h-6 rounded-none border border-white bg-[#000000]"></button>
+                                <button aria-label="pink ink" onclick="setStampColor('#ff0066')" class="w-6 h-6 rounded-none border-2 border-white bg-[#ff0066] shadow-[0_0_6px_#ff0066]"></button>
+                                <button aria-label="lime ink" onclick="setStampColor('#39ff14')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#39ff14]"></button>
+                                <button aria-label="cyan ink" onclick="setStampColor('#00ffff')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#00ffff]"></button>
+                                <button aria-label="red ink" onclick="setStampColor('#ff0000')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#ff0000]"></button>
+                                <button aria-label="purple ink" onclick="setStampColor('#9d00ff')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#9d00ff]"></button>
+                                <button aria-label="black ink" onclick="setStampColor('#000000')" class="w-6 h-6 rounded-none border border-white bg-[#000000]"></button>
                             </div>
                         </div>
                         <div class="flex-1 pl-2">
@@ -1361,7 +1384,7 @@
 
             
                     <!-- STEP 3: Auto-Grid Scanner & Fine Tuning -->
-            <div class="myspace-box">
+            <div id="tool-grid" class="tool-box myspace-box">
                 <div class="myspace-box-header" style="background-color: var(--emo-cyan);">
                     <span>3. Auto-Grid Scanner</span>
                     <span>🕸️</span>
@@ -1406,7 +1429,7 @@
                             ⚙️ Fine-Tune Grid Alignment (If Needed)
                         </summary>
                         <div class="mt-2 space-y-2 text-[10px]">
-                            <p class="text-gray-400 italic">Drag the corner handles directly on the image OR use these sliders to match custom headers/borders:</p>
+                            <p class="text-gray-400 italic"><span class="d-only">Drag the corner handles directly on the image</span><span class="m-only">Turn on 📐 Corners and drag the green handles on the card</span> OR use these sliders to match custom headers/borders:</p>
                             <div>
                                 <div class="flex justify-between"><span>Top Header Offset (Y1):</span><span id="val-top">18%</span></div>
                                 <input type="range" id="slider-top" min="0" max="60" step="0.5" value="18" class="w-full" oninput="onSliderAdjust()">
@@ -1509,18 +1532,67 @@
         </button>
         <div id="aim-panel" class="aim-panel hidden">
             <div class="aim-head">
-                <span>Buddy List</span>
+                <span class="d-only">Buddy List</span>
                 <select id="aim-status" aria-label="AIM status" onchange="setAimStatus(this.value)">
                     <option value="online">Available</option>
                     <option value="away">Away</option>
                     <option value="invisible">Invisible</option>
                 </select>
+                <button type="button" class="m-close m-only" onclick="toggleAim(false)" aria-label="Close buddy list">✕</button>
             </div>
             <div class="aim-away">
                 <input id="aim-away-input" maxlength="80" placeholder="away message..." aria-label="Away message" onchange="setAwayMessage(this.value)">
             </div>
+            <a href="#/im" class="aim-bff m-only">♥ BFF Chat with Rippy</a>
             <div id="aim-buddies" class="aim-buddies"></div>
             <div class="aim-foot"><span>XxSebastianSavagexX</span><button type="button" class="forum-link" style="color:#003399;" onclick="signOffAim()">sign off</button></div>
+        </div>
+    </div>
+
+    <!-- PHONE SHELL: bottom tabs + menu (assets/mobile.css shows it, assets/mobile.js runs it) -->
+    <div id="m-scrim" class="m-scrim m-only"></div>
+    <nav id="m-tabbar" class="m-tabbar m-only" aria-label="Main">
+        <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg><span>Bingo</span></a>
+        <a href="#/cards" data-nav="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7V4h13v13h-3M4 7h13v13H4z"/></svg><span>My Cards</span></a>
+        <button type="button" id="m-chat" aria-controls="aim-panel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4 4v-4H4z"/></svg><span>Chat</span><b class="nav-badge hidden" data-badge="aim-unread"></b></button>
+        <a href="#/mail" data-nav="mail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 6l9 7 9-7"/></svg><span>Mail</span><b class="nav-badge hidden" data-badge="mail-badge"></b></a>
+        <button type="button" id="m-more" aria-controls="m-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span><b class="nav-badge hidden" data-badge="req-badge"></b></button>
+    </nav>
+    <div id="m-menu" class="m-menu m-only hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="mod-head"><span>Everything on ur space</span><button type="button" class="m-close" id="m-menu-close" aria-label="Close menu">✕</button></div>
+        <div class="m-menu-body">
+            <div class="mini-head">Me</div>
+            <div class="m-links">
+                <a href="#/dash" data-nav="dash">🏠 My Home</a>
+                <a href="#/" data-nav="home">💗 Profile</a>
+                <a href="#/edit" data-nav="edit">✏️ Edit Profile</a>
+                <a href="#/requests" data-nav="requests">👋 Requests <b class="nav-badge hidden" data-badge="req-badge"></b></a>
+                <a href="#/favorites" data-nav="favorites">⭐ Favorites</a>
+                <a href="#/blog" data-nav="blog">📓 Blog</a>
+            </div>
+            <div class="mini-head">People</div>
+            <div class="m-links">
+                <a href="#/friends" data-nav="friends">👯 Browse</a>
+                <a href="#/im" data-nav="im">♥ BFF Chat</a>
+                <a href="#/bulletins" data-nav="bulletins">📌 Bulletins</a>
+                <a href="#/groups" data-nav="groups">🖤 Groups</a>
+                <a href="#/forum" data-nav="forum">💬 Forum</a>
+                <a href="#/schools" data-nav="schools">🏫 Schools</a>
+            </div>
+            <div class="mini-head">Stuff</div>
+            <div class="m-links">
+                <a href="#/photos" data-nav="photos">📸 Photos</a>
+                <a href="#/music" data-nav="music">🎵 Music</a>
+                <a href="#/videos" data-nav="videos">📼 Videos</a>
+                <a href="#/events" data-nav="events">📅 Events</a>
+                <a href="#/classifieds" data-nav="class">📰 Classifieds</a>
+            </div>
+            <div class="mini-head">Do a thing</div>
+            <div class="m-links">
+                <button type="button" id="m-mood">🎭 Change Mood</button>
+                <button type="button" id="m-sparkle">✨ Sparkle</button>
+            </div>
+            <div class="m-fine"><a href="#/faq">FAQ</a><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="#/safety">Safety Tips</a></div>
         </div>
     </div>
 
@@ -1531,6 +1603,10 @@
          **************************************************************/
         const canvas = document.getElementById('bingo-canvas');
         const ctx = canvas.getContext('2d');
+
+        // assets/mobile.js decides these; without it the page is simply the desktop one
+        function isPhoneLayout() { return !!(window.Mobile && window.Mobile.isPhone()); }
+        function isTouchScreen() { return !!(window.Mobile && window.Mobile.isTouch()); }
 
         let baseImage = new Image();
         let isImageLoaded = false;
@@ -1557,7 +1633,8 @@
         };
 
         // Interaction State
-        let showCalibrationHandles = true;
+        // Phones start with the corner handles off: they are too easy to grab while scrolling
+        let showCalibrationHandles = !isPhoneLayout();
         let activeDragHandle = null; // 'tl', 'br', 'tr', 'bl'
         let hoveredCell = null; // { col, row }
         let keyboardCell = null; // square chosen with the arrow keys
@@ -1682,11 +1759,23 @@
             }
         };
 
+        // A phone shows the card at about half size, so its templates trade margins for
+        // bigger squares and size each square's text to fill it.
+        const PRESET_LAYOUTS = {
+            desktop: { w: 750, h: 880, head: { x: 25, y: 20, h: 115 }, title: 72, subtitle: 105, subtitleSize: 16, grid: { x1: 30, y1: 155, x2: 720, y2: 850 } },
+            phone: { w: 750, h: 900, head: { x: 10, y: 10, h: 98 }, title: 54, subtitle: 90, subtitleSize: 22, grid: { x1: 10, y1: 120, x2: 740, y2: 890 } }
+        };
+
+        function presetLayout() {
+            return isPhoneLayout() ? PRESET_LAYOUTS.phone : PRESET_LAYOUTS.desktop;
+        }
+
         function generatePresetBingoImage(presetKey) {
             const p = PRESET_TEMPLATES[presetKey] || PRESET_TEMPLATES.emo;
+            const layout = presetLayout();
             const offCanvas = document.createElement('canvas');
-            const W = 750;
-            const H = 880;
+            const W = layout.w;
+            const H = layout.h;
             offCanvas.width = W;
             offCanvas.height = H;
             const octx = offCanvas.getContext('2d');
@@ -1696,28 +1785,24 @@
             octx.fillRect(0, 0, W, H);
 
             // Header Banner
-            const headerH = 135;
             octx.fillStyle = p.headerBg;
-            octx.fillRect(25, 20, W - 50, headerH - 20);
+            octx.fillRect(layout.head.x, layout.head.y, W - layout.head.x * 2, layout.head.h);
             octx.strokeStyle = p.accentColor;
             octx.lineWidth = 4;
-            octx.strokeRect(25, 20, W - 50, headerH - 20);
+            octx.strokeRect(layout.head.x, layout.head.y, W - layout.head.x * 2, layout.head.h);
 
             // Title Text
             octx.fillStyle = p.headerColor;
             octx.font = "900 34px 'Verdana', sans-serif";
             octx.textAlign = "center";
-            octx.fillText(p.title, W / 2, 72);
+            octx.fillText(p.title, W / 2, layout.title);
 
             octx.fillStyle = "#ffffff";
-            octx.font = "italic 16px 'Courier New', monospace";
-            octx.fillText(p.subtitle, W / 2, 105);
+            octx.font = `italic ${layout.subtitleSize}px 'Courier New', monospace`;
+            octx.fillText(p.subtitle, W / 2, layout.subtitle);
 
             // 5x5 Grid Box
-            const gx1 = 30;
-            const gy1 = 155;
-            const gx2 = W - 30;
-            const gy2 = H - 30;
+            const { x1: gx1, y1: gy1, x2: gx2, y2: gy2 } = layout.grid;
             const gw = gx2 - gx1;
             const gh = gy2 - gy1;
             const cellW = gw / 5;
@@ -1749,15 +1834,33 @@
 
                     // Wrapped Text
                     octx.fillStyle = (idx === 12) ? p.accentColor : p.textColor;
-                    octx.font = (idx === 12) ? "bold 15px Verdana" : "bold 13px Verdana";
-                    wrapText(octx, p.items[idx], cx + cellW / 2, cy + cellH / 2, cellW - 16, 17);
+                    if (layout === PRESET_LAYOUTS.phone) {
+                        const size = fitTextSize(octx, p.items[idx], cellW - 10, cellH - 14);
+                        wrapText(octx, p.items[idx], cx + cellW / 2, cy + cellH / 2, cellW - 10, size * 1.18);
+                    } else {
+                        octx.font = (idx === 12) ? "bold 15px Verdana" : "bold 13px Verdana";
+                        wrapText(octx, p.items[idx], cx + cellW / 2, cy + cellH / 2, cellW - 16, 17);
+                    }
                 }
             }
 
             return offCanvas.toDataURL('image/png');
         }
 
-        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+        // Largest type that fits the square without cutting a word; leaves that font set
+        function fitTextSize(context, text, maxWidth, maxHeight) {
+            let size = 27;
+            for (; size > 13; size--) {
+                context.font = `bold ${size}px Arial, Helvetica, sans-serif`;
+                const lines = wrapLines(context, text, maxWidth);
+                const widest = Math.max(...lines.map(line => context.measureText(line).width));
+                if (widest <= maxWidth && lines.length * size * 1.18 <= maxHeight) break;
+            }
+            context.font = `bold ${size}px Arial, Helvetica, sans-serif`;
+            return size;
+        }
+
+        function wrapLines(context, text, maxWidth) {
             const words = text.split(' ');
             let line = '';
             let lines = [];
@@ -1773,7 +1876,11 @@
                 }
             }
             lines.push(line.trim());
+            return lines;
+        }
 
+        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+            const lines = wrapLines(context, text, maxWidth);
             const totalHeight = lines.length * lineHeight;
             let startY = y - (totalHeight / 2) + (lineHeight / 2);
 
@@ -2217,7 +2324,7 @@
             ctx.fillStyle = "#39ff14";
             ctx.strokeStyle = "#000000";
             ctx.lineWidth = 2;
-            const size = 14;
+            const size = isTouchScreen() ? 20 * canvasScale() : 14; // finger-sized, whatever the card is scaled to
             ctx.fillRect(x - size / 2, y - size / 2, size, size);
             ctx.strokeRect(x - size / 2, y - size / 2, size, size);
             ctx.restore();
@@ -2373,6 +2480,12 @@
         /**************************************************************
          * MOUSE / TOUCH INTERACTION ON BINGO CANVAS
          **************************************************************/
+        // Card pixels per screen pixel
+        function canvasScale() {
+            const rect = canvas.getBoundingClientRect();
+            return rect.width ? canvas.width / rect.width : 1;
+        }
+
         function getCanvasPointerPos(evt) {
             const rect = canvas.getBoundingClientRect();
             const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
@@ -2385,19 +2498,32 @@
             };
         }
 
-        function checkHandleHit(px, py) {
-            if (!showCalibrationHandles) return null;
-            const gx1 = gridConfig.x1 * canvas.width;
-            const gy1 = gridConfig.y1 * canvas.height;
-            const gx2 = gridConfig.x2 * canvas.width;
-            const gy2 = gridConfig.y2 * canvas.height;
-            const hitRadius = 24;
+        function gridCorners() {
+            const x1 = gridConfig.x1 * canvas.width;
+            const y1 = gridConfig.y1 * canvas.height;
+            const x2 = gridConfig.x2 * canvas.width;
+            const y2 = gridConfig.y2 * canvas.height;
+            return { tl: { x: x1, y: y1 }, br: { x: x2, y: y2 }, tr: { x: x2, y: y1 }, bl: { x: x1, y: y2 } };
+        }
 
-            if (Math.hypot(px - gx1, py - gy1) < hitRadius) return 'tl';
-            if (Math.hypot(px - gx2, py - gy2) < hitRadius) return 'br';
-            if (Math.hypot(px - gx2, py - gy1) < hitRadius) return 'tr';
-            if (Math.hypot(px - gx1, py - gy2) < hitRadius) return 'bl';
-            return null;
+        function checkHandleHit(px, py, hitRadius = 24) {
+            if (!showCalibrationHandles) return null;
+            let nearest = null;
+            let best = hitRadius;
+            Object.entries(gridCorners()).forEach(([handle, corner]) => {
+                const distance = Math.hypot(px - corner.x, py - corner.y);
+                if (distance < best) { best = distance; nearest = handle; }
+            });
+            return nearest;
+        }
+
+        // Fingers get a target of about 44 screen pixels
+        function handleRadius(isTouch) {
+            return isTouch ? Math.max(24, 22 * canvasScale()) : 24;
+        }
+
+        function squareHint() {
+            return isPhoneLayout() ? "Tap any square to stamp it!" : "Hover or tap any square to stamp it!";
         }
 
         function getCellAtPoint(px, py) {
@@ -2418,29 +2544,54 @@
         }
 
         let pointerDownPos = null;
-        let wasDraggingHandle = false;
+        let touchHandle = null; // corner under a finger that has not moved yet: { handle, dx, dy }
+        let handleOffset = { dx: 0, dy: 0 };
+
+        // The card scrolls like the rest of the page, except when a finger lands on a corner handle
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            const pos = getCanvasPointerPos(e);
+            if (checkHandleHit(pos.x, pos.y, handleRadius(true))) e.preventDefault();
+        }, { passive: false });
 
         canvas.addEventListener('pointerdown', (e) => {
+            touchHandle = null;
+            if (!e.isPrimary) { // a second finger means pinch, not a stamp
+                pointerDownPos = null;
+                return;
+            }
             const pos = getCanvasPointerPos(e);
             pointerDownPos = pos;
             keyboardCell = null; // mouse or touch takes over from the arrow-key square
-            const handle = checkHandleHit(pos.x, pos.y);
-            if (handle) {
-                activeDragHandle = handle;
-                wasDraggingHandle = true;
-                canvas.setPointerCapture(e.pointerId);
-                e.preventDefault();
+            const isTouch = e.pointerType === 'touch';
+            const handle = checkHandleHit(pos.x, pos.y, handleRadius(isTouch));
+            if (!handle) return;
+            canvas.setPointerCapture(e.pointerId);
+            e.preventDefault();
+            if (isTouch) {
+                // Wait for movement: a tap near a corner is still a tap on that square
+                const corner = gridCorners()[handle];
+                touchHandle = { handle: handle, dx: corner.x - pos.x, dy: corner.y - pos.y };
             } else {
-                wasDraggingHandle = false;
+                activeDragHandle = handle;
+                handleOffset = { dx: 0, dy: 0 };
             }
         });
 
         canvas.addEventListener('pointermove', (e) => {
+            if (!e.isPrimary) return;
             const pos = getCanvasPointerPos(e);
 
+            if (touchHandle && pointerDownPos &&
+                Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) > 6 * canvasScale()) {
+                activeDragHandle = touchHandle.handle;
+                handleOffset = touchHandle; // keeps the corner from jumping under the finger
+                touchHandle = null;
+            }
+
             if (activeDragHandle) {
-                const normX = Math.max(0.01, Math.min(0.99, pos.x / canvas.width));
-                const normY = Math.max(0.01, Math.min(0.99, pos.y / canvas.height));
+                const normX = Math.max(0.01, Math.min(0.99, (pos.x + handleOffset.dx) / canvas.width));
+                const normY = Math.max(0.01, Math.min(0.99, (pos.y + handleOffset.dy) / canvas.height));
 
                 if (activeDragHandle === 'tl') {
                     gridConfig.x1 = Math.min(normX, gridConfig.x2 - 0.15);
@@ -2460,7 +2611,8 @@
                 return;
             }
 
-            // Hover feedback
+            // Hover feedback (a finger has no hover)
+            if (e.pointerType === 'touch') return;
             const handleHover = checkHandleHit(pos.x, pos.y);
             canvas.style.cursor = handleHover ? 'move' : 'crosshair';
 
@@ -2473,27 +2625,51 @@
                     const isMarked = marks.has(key);
                     infoEl.textContent = `Square [Col ${cell.col + 1}, Row ${cell.row + 1}] — Click to ${isMarked ? 'REMOVE' : 'STAMP'}!`;
                 } else {
-                    infoEl.textContent = "Hover or tap any square to stamp it!";
+                    infoEl.textContent = squareHint();
                 }
                 renderCanvas();
             }
         });
 
         canvas.addEventListener('pointerup', (e) => {
+            touchHandle = null;
             if (activeDragHandle) {
                 activeDragHandle = null;
+                renderCanvas();
+                saveState();
                 return;
             }
 
+            const isTouch = e.pointerType === 'touch';
             const pos = getCanvasPointerPos(e);
-            if (pointerDownPos && Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) > 20) {
+            const start = pointerDownPos;
+            pointerDownPos = null;
+            if (!start) return; // the press began somewhere else, or turned into a pinch
+            // Fingers wobble, and a card pixel is about half a screen pixel on a phone
+            const slop = isTouch ? Math.max(20, 12 * canvasScale()) : 20;
+            if (Math.hypot(pos.x - start.x, pos.y - start.y) > slop) {
                 return; // Ignore long swipes/scrolls
             }
 
             const cell = getCellAtPoint(pos.x, pos.y);
             if (cell) {
                 toggleSquareMark(cell.col, cell.row);
+                if (isTouch) {
+                    const stamped = marks.has(`${cell.col},${cell.row}`);
+                    document.getElementById('hover-square-info').textContent =
+                        `${cellLabel(cell)} ${stamped ? 'stamped' : 'unstamped'} — ${bingoStatusText()}`;
+                }
             }
+        });
+
+        // The browser took the gesture over for a scroll or pinch
+        canvas.addEventListener('pointercancel', () => {
+            if (activeDragHandle) saveState();
+            activeDragHandle = null;
+            touchHandle = null;
+            pointerDownPos = null;
+            hoveredCell = null;
+            renderCanvas();
         });
 
         canvas.addEventListener('pointerleave', () => {
@@ -2623,7 +2799,7 @@
             keyboardCell = null;
             renderCanvas();
             const infoEl = document.getElementById('hover-square-info');
-            if (infoEl) infoEl.textContent = "Hover or tap any square to stamp it!";
+            if (infoEl) infoEl.textContent = squareHint();
         });
 
         // marked: anything with has('col,row')
@@ -2737,16 +2913,26 @@
             playRetroBeep(200, 0.1, 'sawtooth');
         }
 
+        function syncCalibrationButton() {
+            const btn = document.getElementById('btn-calibrate');
+            const label = isPhoneLayout() ? 'Corners' : 'Adjust Grid Corners';
+            btn.textContent = `📐 ${label}: ${showCalibrationHandles ? 'ON' : 'OFF'}`;
+            btn.className = showCalibrationHandles
+                ? "myspace-btn border-[#39ff14] text-[#39ff14]"
+                : "myspace-btn text-gray-400";
+        }
+
+        // Rotating or resizing across the phone breakpoint
+        window.addEventListener('mobile:layout', () => {
+            syncCalibrationButton();
+            const infoEl = document.getElementById('hover-square-info');
+            if (infoEl) infoEl.textContent = squareHint();
+            renderCanvas(); // handle size follows the card's size on screen
+        });
+
         function toggleCalibrationHandles() {
             showCalibrationHandles = !showCalibrationHandles;
-            const btn = document.getElementById('btn-calibrate');
-            if (showCalibrationHandles) {
-                btn.textContent = "📐 Adjust Grid Corners: ON";
-                btn.className = "myspace-btn border-[#39ff14] text-[#39ff14]";
-            } else {
-                btn.textContent = "📐 Adjust Grid Corners: OFF";
-                btn.className = "myspace-btn text-gray-400";
-            }
+            syncCalibrationButton();
             renderCanvas();
         }
 
@@ -2821,7 +3007,10 @@
             };
             img.onerror = () => {
                 // A saved picture we can't decode would leave the board blank forever
-                if (!pendingRestore) return;
+                if (!pendingRestore) {
+                    if (source === 'upload') showToast("Can't open that picture. Try a JPG or PNG!");
+                    return;
+                }
                 pendingRestore = null;
                 if (isImageLoaded) {
                     showToast("Couldn't open that card. Its picture is damaged.");
@@ -2836,13 +3025,15 @@
         function loadPreset(presetKey) {
             const dataUrl = generatePresetBingoImage(presetKey);
             // Every preset is drawn here, so the grid box is known exactly
-            exactGridPending = { x1: 30 / 750, y1: 155 / 880, x2: 720 / 750, y2: 850 / 880, cols: 5, rows: 5 };
+            const { w, h, grid } = presetLayout();
+            exactGridPending = { x1: grid.x1 / w, y1: grid.y1 / h, x2: grid.x2 / w, y2: grid.y2 / h, cols: 5, rows: 5 };
             loadBingoImageFromSrc(dataUrl, `${presetKey}_bingo_2007.png`, 'template');
             playRetroBeep(700, 0.06, 'square');
         }
 
         function handleFileUpload(event) {
             const file = event.target.files[0];
+            event.target.value = ''; // picking the same picture again should still load it
             if (!file) return;
             readImageFile(file);
         }
@@ -2881,6 +3072,22 @@
                 }
             }
         });
+
+        // Same thing as Ctrl+V, for devices without a Ctrl or a V
+        async function pasteBingoFromClipboard() {
+            try {
+                for (const item of await navigator.clipboard.read()) {
+                    const type = item.types.find((t) => t.startsWith('image/'));
+                    if (!type) continue;
+                    const blob = await item.getType(type);
+                    readImageFile(new File([blob], 'pasted_bingo.' + type.split('/')[1].split('+')[0], { type: type }));
+                    return;
+                }
+                showToast('No picture on ur clipboard. Copy one first!');
+            } catch (err) {
+                showToast("This browser won't share the clipboard. Save the picture, then pick it from ur photos.");
+            }
+        }
 
         function showToast(message) {
             let toast = document.getElementById('save-toast');
@@ -2940,17 +3147,40 @@
             showToast('💾 Saved to your device: ' + fileName);
         }
 
+        // Phone share sheet: Messages, Instagram, "Save to Photos"...
+        async function shareImage(dataUrl, fileName) {
+            const bytes = Uint8Array.from(atob(dataUrl.split(',')[1]), (c) => c.charCodeAt(0));
+            const file = new File([bytes], fileName, { type: 'image/png' });
+            try {
+                await navigator.share({ files: [file] });
+            } catch (err) {
+                if (err && err.name === 'AbortError') return; // they closed the sheet
+                saveUrlAs(dataUrl, fileName);
+                showToast("Couldn't open sharing, so it was saved instead: " + fileName);
+            }
+        }
+
+        function shareBingo() {
+            if (!isImageLoaded) {
+                showToast("Upload or pick a bingo card first!");
+                return;
+            }
+            const card = renderFinishedCard(baseImage, gridConfig, marks, document.getElementById('perfect-symmetry').checked);
+            shareImage(card.toDataURL('image/png'), 'XxSebastianSavagexX_Bingo.png');
+        }
+
         async function copyBingoToClipboard() {
             isExporting = true;
             renderCanvas();
             try {
-                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                // Safari only allows this if the write starts inside the tap, so hand it the promise
+                const blob = new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
                 await navigator.clipboard.write([
                     new ClipboardItem({ 'image/png': blob })
                 ]);
                 alert("Copied completed bingo card to your clipboard! Paste it anywhere (Discord, Twitter, group chat) <3");
             } catch (e) {
-                alert("Click 'Download Completed Bingo' to save the image directly!");
+                alert(isPhoneLayout() ? "This browser won't copy pictures. Tap Save to keep the image instead!" : "Click 'Download Completed Bingo' to save the image directly!");
             }
             isExporting = false;
             renderCanvas();
@@ -3217,19 +3447,36 @@
             location.hash = '#/';
         }
 
-        async function downloadSavedCard(id) {
+        async function finishedSavedCard(id) {
             flushSave();
+            const card = await CardHistory.get(id);
+            const img = new Image();
+            img.src = card.image;
+            await img.decode();
+            return {
+                fileName: String(card.fileName).replace(/\.[^.]*$/, '').replace(/[^\w-]+/g, '_') + '_filled.png',
+                dataUrl: renderFinishedCard(img, card.grid, card.marks, card.symmetric).toDataURL('image/png')
+            };
+        }
+
+        async function downloadSavedCard(id) {
             try {
-                const card = await CardHistory.get(id);
-                const img = new Image();
-                img.src = card.image;
-                await img.decode();
-                const fileName = String(card.fileName).replace(/\.[^.]*$/, '').replace(/[^\w-]+/g, '_') + '_filled.png';
-                saveUrlAs(renderFinishedCard(img, card.grid, card.marks, card.symmetric).toDataURL('image/png'), fileName);
+                const { fileName, dataUrl } = await finishedSavedCard(id);
+                saveUrlAs(dataUrl, fileName);
                 showToast('💾 Saved to your device: ' + fileName);
             } catch (err) {
                 console.warn('Saved card download failed:', err);
                 showToast("Couldn't download that card.");
+            }
+        }
+
+        async function shareSavedCard(id) {
+            try {
+                const { fileName, dataUrl } = await finishedSavedCard(id);
+                await shareImage(dataUrl, fileName);
+            } catch (err) {
+                console.warn('Saved card share failed:', err);
+                showToast("Couldn't share that card.");
             }
         }
 
@@ -3373,6 +3620,8 @@
         // Always open on the 2007 Emo template; restoreState() only
         // resurrects a previously saved emo board (see the gate above).
         window.addEventListener('DOMContentLoaded', () => {
+            syncCalibrationButton();
+            document.getElementById('hover-square-info').textContent = squareHint();
             if (!restoreState()) loadPreset('emo');
         });
 
@@ -5077,7 +5326,7 @@
             <form class="im-compose" onsubmit="sendIM(event)">
                 <label for="im-input" class="mini-head">Message Rippy</label>
                 <textarea id="im-input" maxlength="600" placeholder="tell me everything... xD" aria-describedby="im-help"></textarea>
-                <div class="im-actions"><span id="im-help" class="forum-note">Enter to send &middot; Shift+Enter for a new line &middot; 600 characters max</span><div><button type="button" class="myspace-btn" onclick="clearIM()">Clear chat</button> <button id="im-send" class="myspace-btn" type="submit">Send ♥</button></div></div>
+                <div class="im-actions"><span id="im-help" class="forum-note"><span class="d-only">Enter to send &middot; Shift+Enter for a new line &middot; </span>600 characters max</span><div><button type="button" class="myspace-btn" onclick="clearIM()">Clear chat</button> <button id="im-send" class="myspace-btn" type="submit">Send ♥</button></div></div>
             </form>
         </section>`, {sub:'your personal corner of the 2008 internet &middot; simulated conversation'});
     }
@@ -5250,6 +5499,7 @@ function toggleMail(id) {
                 <div class="text-[10px] ${bingos ? 'text-[#39ff14] font-bold' : 'text-[#cfcfcf]'}">${c.marks.length} of ${Number(c.grid.cols) * Number(c.grid.rows)} squares &middot; ${bingos} bingo${bingos === 1 ? '' : 's'}</div>
                 <div class="flex flex-wrap gap-1 justify-center mt-1.5">
                     <button type="button" class="myspace-btn" onclick="downloadSavedCard('${c.id}')" aria-label="Download ${name}">💾 Download</button>
+                    <button type="button" class="myspace-btn share-only" onclick="shareSavedCard('${c.id}')" aria-label="Share ${name}">📤 Share</button>
                     <button type="button" class="myspace-btn" onclick="openSavedCard('${c.id}')" aria-label="Keep playing ${name}">Keep Playing</button>
                     <button type="button" class="myspace-btn" onclick="deleteSavedCard('${c.id}')" aria-label="Delete ${name}">🗑️ Delete</button>
                 </div>

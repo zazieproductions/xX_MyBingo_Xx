@@ -48,6 +48,7 @@ Browser
 | --- | --- |
 | `index.html` | The entire application: markup, design system, bingo engine, router, page templates, forum/mail/IM logic (~5.8k lines) |
 | `assets/myspace-plus.js` | `window.MSX` extension: layout skins, world state (`myspace.world.v1`), extra pages (dash, events, classifieds, videos, schools, FAQ/terms/privacy/safety), comment moderation hooks |
+| `assets/mobile.js`, `assets/mobile.css` | Phone and touch layout: bottom tabs, menu sheet, tool tabs, back button, keyboard tracking (§13) |
 | `assets/tailwind.js` | Vendored Tailwind CDN build so runtime never touches a third-party origin |
 | `assets/fonts.css` + `assets/fonts/*.woff2` | Creepster, Special Elite, VT323 — bundled subsets, `font-display: swap` |
 | `assets/glitter-bg.gif`, `glitter-still.png` | Original glitter assets |
@@ -60,7 +61,8 @@ Browser
 
 ## 3. Boot sequence
 
-Scripts execute strictly in this order:
+Scripts execute strictly in this order (`assets/mobile.js` runs before all of them, to put
+`phone` / `touch` on `<html>` before the first paint; see §13):
 
 1. **`assets/tailwind.js`** — browser build of Tailwind; generates utility CSS by scanning
    the DOM after it loads. Must come first so markup is styled on first paint.
@@ -308,3 +310,32 @@ All sound is synthesized with the **Web Audio API** — zero audio files:
 | Canvas export failure | Caught, toast suggests the file-picker path |
 | Missing extension | Shell guards all `window.MSX` access; app runs with core pages only |
 | Unknown route | `pageSoon()` — always a graceful page, never a blank screen |
+
+---
+
+## 13. Phone layout
+
+There is one page and one set of data. Phones get a different arrangement of the same
+markup, not a second site, so a new page or feature shows up on both.
+
+**Two classes on `<html>`**, kept current by `assets/mobile.js` (also on rotation):
+
+| Class | When | Effect |
+| --- | --- | --- |
+| `phone` | up to 767px wide, or a touch screen up to 500px tall and 1023px wide (a phone held sideways) | bottom tabs, menu, one bingo tool at a time, full-screen chat |
+| `touch` | `(pointer: coarse)`, so tablets too | bigger targets; 16px inputs, which stops iOS zooming in on focus |
+
+`assets/mobile.css` is linked last and scopes its rules to those classes, so desktop is
+untouched. Helper classes: `.m-only`, `.d-only`, and `.share-only` (the browser can share files).
+Script #1 asks `isPhoneLayout()` / `isTouchScreen()`, and a `mobile:layout` event fires on change.
+
+- **Navigation:** the header links are hidden; `#m-tabbar` and `#m-menu` replace them. **A new
+  page needs a link in `#m-menu` too.** `MSX.syncChrome()` calls `Mobile.sync()`, which copies the
+  badges (`data-badge="<source id>"`) and marks the current tab.
+- **Back button:** while a chat, pop-up, photo, or the menu is open there is one extra history
+  entry. Going back closes the top one. Add new overlays to `OVERLAYS` in `mobile.js`.
+- **Canvas:** `touch-action: manipulation` leaves scrolling and pinching to the browser.
+  Corner handles start off on phones and are finger-sized.
+- **Templates:** `PRESET_LAYOUTS` has a phone version with less margin and larger text.
+- **Keyboard:** `--view-h` / `--view-top` follow `visualViewport`, so chats and pop-ups stay
+  above the on-screen keyboard.

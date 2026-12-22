@@ -714,6 +714,9 @@
         document.body.classList.toggle('glitter-on', !!world.glitter);
     }
 
+    // Phones show one chat at a time, over the whole screen (see assets/mobile.js)
+    function isPhone() { return !!(window.Mobile && window.Mobile.isPhone()); }
+
     function applySkin(id, silent) {
         const root = document.documentElement;
         if (!id || id === 'emo' || !SKINS[id]) {
@@ -823,6 +826,7 @@
         if (awayEl) awayEl.textContent = world.away;
         paintNotifs();
         paintBuddies();
+        if (window.Mobile) window.Mobile.sync();
     }
 
     function paintNotifs() {
@@ -1510,19 +1514,19 @@
             win.id = 'aim-win-' + id;
             win.className = 'aim-win';
             win.innerHTML =
-                '<div class="aim-win-head"><span class="truncate">' + api.esc(p.screenName) + '</span><span class="aim-win-btns"><button type="button" onclick="closeAimChat(\'' + id + '\')">✕</button></span></div>' +
+                '<div class="aim-win-head"><span class="truncate">' + api.esc(p.screenName) + '</span><span class="aim-win-btns"><button type="button" aria-label="Close chat" onclick="closeAimChat(\'' + id + '\')">✕</button></span></div>' +
                 '<div class="aim-log" id="aim-log-' + id + '"></div>' +
-                '<form class="aim-form" onsubmit="return sendAim(event, \'' + id + '\')"><input id="aim-input-' + id + '" maxlength="240" autocomplete="off" placeholder="type + enter" aria-label="Message ' + api.esc(p.screenName) + '"></form>';
+                '<form class="aim-form" onsubmit="return sendAim(event, \'' + id + '\')"><input id="aim-input-' + id + '" maxlength="240" autocomplete="off" enterkeyhint="send" placeholder="' + (isPhone() ? 'say something...' : 'type + enter') + '" aria-label="Message ' + api.esc(p.screenName) + '"><button type="submit" class="myspace-btn m-only">Send</button></form>';
             host.appendChild(win);
         }
         win.classList.remove('hidden');
         paintChat(id);
         const input = $('aim-input-' + id);
-        if (input) input.focus();
+        if (input && !isPhone()) input.focus(); // the keyboard would cover what they just said
         syncChrome();
         const open = world.openChats.filter(function (x) { return x !== id; });
         open.push(id);
-        while (open.length > 2) {
+        while (open.length > (isPhone() ? 1 : 2)) {
             const old = open.shift();
             const oldWin = $('aim-win-' + old);
             if (oldWin) oldWin.classList.add('hidden');
@@ -1853,6 +1857,9 @@
             if (window.MSWorld && window.MSWorld.layout) applySceneLayout(window.MSWorld.layout);
 
             document.addEventListener('mousemove', onGlitterMove);
+            document.addEventListener('touchmove', function (e) {
+                if (e.touches[0]) onGlitterMove(e.touches[0]);
+            }, { passive: true });
             document.addEventListener('keydown', function (e) {
                 if (e.key !== 'Escape') return;
                 const splash = $('splash');
@@ -1874,7 +1881,7 @@
             paintBuddies();
             paintNotifs();
             const aimPanel = $('aim-panel');
-            if (aimPanel) aimPanel.classList.toggle('hidden', !world.aimOpen);
+            if (aimPanel) aimPanel.classList.toggle('hidden', !world.aimOpen || isPhone());
             setupSplash();
             syncChrome();
         }
@@ -1888,7 +1895,7 @@
         beep(523, 0.06, 'square');
         setTimeout(function () { beep(659, 0.06, 'square'); }, 90);
         setTimeout(function () { beep(784, 0.1, 'square'); }, 180);
-        if (!world.aimOpen) {
+        if (!world.aimOpen && !isPhone()) {
             world.aimOpen = true;
             const panel = $('aim-panel');
             if (panel) panel.classList.remove('hidden');
