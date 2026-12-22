@@ -178,3 +178,21 @@ test('Sebastian\'s lists: Billy Joe Armstrong, no Chiodos/Underoath/Invader Zim/
   assert.match(meBlock, /tv: 'Gilmore Girls \(do not tell anyone\)'/);
   assert.match(meBlock, /heroes: 'Gerard Way, Pete Wentz, Billy Joe Armstrong, my mom/);
 });
+
+// ----------------------------------------------------- default template ----
+
+test('page opens on the 2007 emo template, not a saved non-emo board', () => {
+  // Boot falls back to the emo preset...
+  assert.match(indexHtml, /if\s*\(\s*!restoreState\(\)\s*\)\s*loadPreset\(['"]emo['"]\)/,
+    'DOMContentLoaded boot must fall back to loadPreset(\'emo\')');
+  // ...and restoreState() only resurrects a saved emo board, so a saved
+  // Net Addict / Scene Kid / uploaded card cannot take over on open.
+  const restoreFn = indexHtml.slice(
+    indexHtml.indexOf('function restoreState('),
+    indexHtml.indexOf('function syncStampUI('),
+  );
+  assert.ok(restoreFn.includes('emo_bingo_2007.png'),
+    'restoreState() must only restore the emo template board');
+  assert.match(restoreFn, /snap\.fileName\s*!==\s*['"]emo_bingo_2007\.png['"]\s*\)\s*return false/,
+    'restoreState() must reject saved non-emo boards so boot defaults to emo');
+});
