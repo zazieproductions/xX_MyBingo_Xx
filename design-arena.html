@@ -325,7 +325,7 @@
             width: 100%;
             aspect-ratio: 1;
             border: 1px solid #39ff14;
-            background: #000;
+            background: linear-gradient(135deg, #1a0011, #001a2a);
             overflow: hidden;
             display: block;
             margin-bottom: 2px;
@@ -489,6 +489,24 @@
         .forum-poll-bar { background: #1c1c1c; height: 8px; border: 1px solid #333; }
         .forum-poll-bar span { display: block; height: 100%; background: linear-gradient(90deg, #ff0066, #9d00ff); }
         .forum-legend { display: flex; flex-wrap: wrap; gap: 10px; font-size: 9px; color: #8a8a8a; align-items: center; }
+        .forum-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; border: 1px solid #262626; background: #0c0c0c; padding: 4px 7px; font-size: 9px; color: #8a8a8a; }
+        .forum-toolbar .forum-link { font-size: 9px; }
+        .forum-toolbar .sep { color: #333; }
+        .forum-announce { border: 1px dashed #ff6600; background: #170c00; padding: 5px 8px; font-size: 9.5px; color: #ffd7b0; line-height: 1.6; }
+        .forum-announce b { color: #ff6600; }
+        .forum-ico { font-size: 11px; display: inline-block; margin-right: 3px; }
+        .forum-post.unread { box-shadow: inset 3px 0 0 #00ffff; }
+        .forum-tags { font-size: 8.5px; color: #7d7d7d; }
+        .forum-tags .tag { color: #8fb4e8; border: 1px solid #2a2a2a; padding: 0 3px; margin-right: 3px; display: inline-block; }
+        .forum-tags .tag:hover { border-color: #39ff14; }
+        .forum-smilies { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; }
+        .forum-smilies button { background: #111; border: 1px solid #2c2c2c; color: #cfcfcf; font-size: 10px; line-height: 1.5; padding: 0 4px; cursor: pointer; font-family: inherit; }
+        .forum-smilies button:hover { border-color: #39ff14; color: #39ff14; }
+        .forum-subforums { font-size: 8.5px; color: #7d7d7d; margin-top: 2px; }
+        .forum-subforums .forum-link { font-size: 8.5px; }
+        .forum-load { text-align: center; font-size: 8px; color: #4d4d4d; letter-spacing: .4px; }
+        .forum-stars { color: #ffcc00; letter-spacing: 1px; font-size: 11px; background: none; border: 0; cursor: pointer; padding: 0; }
+        .forum-stars .off { color: #2a2a2a; }
 
         @media (max-width: 640px) {
             .forum-thread-head { display: none; }
@@ -2582,12 +2600,16 @@
        PROCEDURAL EMO AVATARS
        ----------------------------------------------------------------- */
     let avatarUid = 0;
-    function emoAvatar(c, cls) {
+    function emoAvatar(c, cls, eager) {
         c = c || {};
         // Real 2007 profile pic when this person has one, drawn avatar otherwise
         if (c.photo) {
             const extra = cls ? cls + ' ' : '';
-            return `<img src="${c.photo}" alt="" loading="lazy" decoding="async" class="${extra}w-full h-full object-cover">`;
+            // Small 192px copy when we have one: the full pic is 1024px and loads too slowly
+            const src = c.thumb || c.photo;
+            // Friend Space pics load right away: lazy ones showed up as empty boxes
+            const load = eager ? ' decoding="sync" fetchpriority="high"' : ' loading="lazy" decoding="async"';
+            return `<img src="${src}" alt=""${load} class="${extra}w-full h-full object-cover">`;
         }
         const id = 'av' + (++avatarUid);
         const skin = c.skin || '#f2d5c4';
@@ -3287,8 +3309,10 @@
        ----------------------------------------------------------------- */
     const FORUM_PER_PAGE = 5;
 
-    // Profile pictures shot for the board: 2007 selfie energy, harsh flash, jpeg mush.
-    // These are also the profile pics everywhere else on the site.
+    // Profile pictures: real emo / scene selfies found on Wikimedia Commons, each under a
+    // free license (CC BY, CC BY-SA or public domain). Cropped square and resized to 512px.
+    // Credit and source links are in PHOTO_CREDITS below and in assets/forum/CREDITS.md.
+    // tom.jpg (and the drawn fallback avatars) are original art, not a real person.
     const PROFILE_PHOTOS = {
         me: 'assets/forum/me.jpg',
         kait: 'assets/forum/kait.jpg',
@@ -3308,9 +3332,35 @@
         ethan: 'assets/forum/ethan.jpg'
     };
 
+    // Where each real photo came from. Also listed in assets/forum/CREDITS.md.
+    const PHOTO_CREDITS = [
+        { id: 'me', title: 'Emo boy.jpg', author: 'extreon', lic: 'Public domain', licUrl: '', src: 'https://commons.wikimedia.org/wiki/File:Emo_boy.jpg' },
+        { id: 'kait', title: '-Emo- (3505239856).jpg', author: 'Vít Hassan', lic: 'CC BY-SA 2.0', licUrl: 'https://creativecommons.org/licenses/by-sa/2.0', src: 'https://commons.wikimedia.org/wiki/File:-Emo-_(3505239856).jpg' },
+        { id: 'devin', title: 'Blady7.jpg', author: 'Bladysek', lic: 'CC BY-SA 3.0', licUrl: 'https://creativecommons.org/licenses/by-sa/3.0', src: 'https://commons.wikimedia.org/wiki/File:Blady7.jpg' },
+        { id: 'mari', title: 'Scene emo girl (3602594414).jpg', author: '_xRawwR_', lic: 'CC BY-SA 2.0', licUrl: 'https://creativecommons.org/licenses/by-sa/2.0', src: 'https://commons.wikimedia.org/wiki/File:Scene_emo_girl_(3602594414).jpg' },
+        { id: 'jared', title: 'Emo boy 03 in rage.jpg', author: 'José Serrano', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_boy_03_in_rage.jpg' },
+        { id: 'noelle', title: 'Emo girl 02.jpg', author: 'José Serrano', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_girl_02.jpg' },
+        { id: 'blake', title: 'Emo boy 18-01.jpg', author: 'Dan Foy', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_boy_18-01.jpg' },
+        { id: 'riley', title: 'Emo girl.jpg', author: 'Miyoko Schmez', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_girl.jpg' },
+        { id: 'kayla', title: 'Emo girl 05.jpg', author: 'Sarah Jones', lic: 'CC BY-SA 2.0', licUrl: 'https://creativecommons.org/licenses/by-sa/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_girl_05.jpg' },
+        { id: 'skylar', title: 'Emo girl4.jpg', author: 'shira gal', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_girl4.jpg' },
+        { id: 'ethan', title: 'Emo Kid with sideways cap and jewellery.jpg', author: 'mendhak', lic: 'CC BY-SA 2.0', licUrl: 'https://creativecommons.org/licenses/by-sa/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_Kid_with_sideways_cap_and_jewellery.jpg' },
+        { id: 'brittany', title: 'Emo girl 01.jpg', author: 'José Serrano', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_girl_01.jpg' },
+        { id: 'chase', title: 'Emo hair.jpg', author: 'Steevven1 (English Wikipedia)', lic: 'CC BY 2.5', licUrl: 'https://creativecommons.org/licenses/by/2.5', src: 'https://commons.wikimedia.org/wiki/File:Emo_hair.jpg' },
+        { id: 'amara', title: 'Emo.jpg', author: 'Bri B.', lic: 'Public domain', licUrl: '', src: 'https://commons.wikimedia.org/wiki/File:Emo.jpg' },
+        { id: 'toby', title: 'Emo Boy 02 posing 01.jpg', author: 'José Miguel Serrano', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_Boy_02_posing_01.jpg' }
+    ];
+
+    // Small 192px copies for the little picture slots all over the site
+    const PROFILE_THUMBS = {};
+    Object.keys(PROFILE_PHOTOS).forEach(function (id) {
+        PROFILE_THUMBS[id] = PROFILE_PHOTOS[id].replace('assets/forum/', 'assets/forum/thumbs/');
+    });
+
     // Hand the pictures to the people once, before anything renders
     [ME].concat(FRIENDS).forEach(function (p) {
         if (PROFILE_PHOTOS[p.id]) p.avatar.photo = PROFILE_PHOTOS[p.id];
+        if (PROFILE_THUMBS[p.id]) p.avatar.thumb = PROFILE_THUMBS[p.id];
     });
 
     // Forum account details. rep is out of 10 little blocks, like the old boards had.
@@ -3584,7 +3634,7 @@
         sent: [],
         composeTo: 'kait',
         searchQuery: '',
-        forum: { views: {}, votes: {}, seq: 0 }
+        forum: { views: {}, votes: {}, seq: 0, seen: {} }
     };
 
     function friendState(f) {
@@ -3619,7 +3669,7 @@
         const f = BY_ID[id];
         if (!f) return '';
         return `<div class="friend-tile">
-            <a href="#/friend/${f.id}" class="av" title="${esc(f.screenName)}">${emoAvatar(f.avatar)}</a>
+            <a href="#/friend/${f.id}" class="av" title="${esc(f.screenName)}">${emoAvatar(f.avatar, '', true)}</a>
             <a href="#/friend/${f.id}">${esc(f.screenName)}</a>
             <div class="text-[#777]">${f.online ? '<span class="online">online</span>' : 'offline'}</div>
         </div>`;
@@ -3660,7 +3710,7 @@
 
         const profile = mod('Contacting ' + esc(p.screenName) + (isMe ? ' (you)' : ''), `
             <div class="profile-hero">
-                <a href="${isMe ? '#/' : '#/friend/' + p.id}" class="hero-avatar med">${emoAvatar(p.avatar)}</a>
+                <a href="${isMe ? '#/' : '#/friend/' + p.id}" class="hero-avatar med">${emoAvatar(p.avatar, '', true)}</a>
                 <div class="min-w-0">
                     <div class="text-[11px] font-bold text-white truncate">${esc(p.name)}</div>
                     <div class="statline">${esc(p.gender)} / ${p.age} / ${esc(p.city)}, ${esc(p.state)}</div>
@@ -3832,7 +3882,7 @@
     function friendCenter(f) {
         const hero = mod(esc(f.screenName) + "'s Profile", `
             <div class="profile-hero">
-                <div class="hero-avatar">${emoAvatar(f.avatar)}</div>
+                <div class="hero-avatar">${emoAvatar(f.avatar, '', true)}</div>
                 <div class="min-w-0">
                     <div class="screenname">${esc(f.screenName)}</div>
                     <div class="realname">${esc(f.name)} &middot; ${esc(f.gender)} &middot; ${f.age}</div>
@@ -4120,6 +4170,154 @@
     /* -----------------------------------------------------------------
        FORUM PAGES
        ----------------------------------------------------------------- */
+    // Little things every 2008 board had and nobody asked for.
+    const FORUM_SUBFORUMS = {
+        scene: ['Introductions (read the sticky first)', 'Kandi Trades & Swaps', 'Bumps & Shoutouts'],
+        html: ['Layout Help', 'Blinkie Requests (closed 4 now)', 'Free Graphics'],
+        top8: ['Top 8 Screenshots', 'Revenge Threads (mod approval)'],
+        bands: ['Show Listings', 'Basement Demos & PureVolume'],
+        off: ['School & Parents', 'Hot Topic Hauls', 'Pet Pictures']
+    };
+
+    const FORUM_BOARD_TAGS = {
+        scene: ['general'], html: ['html'], top8: ['top 8'], bands: ['local bands'], off: ['off topic']
+    };
+
+    const FORUM_TAGS = {
+        'scene-rules': ['rules', 'sticky', 'read it'],
+        'scene-3am': ['3am', 'no sleep', 'who is up'],
+        'scene-bingo': ['bingo', 'the app', 'results'],
+        'scene-top8-locked': ['top 8', 'locked', 'mod note'],
+        'scene-eyeliner': ['eyeliner', 'poll', 'serious answers'],
+        'html-center': ['css', 'margin auto', 'help'],
+        'html-blinkies': ['blinkies', 'tutorial', 'free graphics'],
+        'bands-vfw': ['vfw', 'show', 'drummer needed'],
+        'off-mom': ['parents', 'privacy', 'myspace'],
+        'off-hottopic': ['hot topic', 'receipts', 'haul']
+    };
+
+    const FORUM_ANNOUNCEMENTS = [
+        '<b>Announcement:</b> the board was down 4 about 20 mins. it was not hacked, kait was editing the css again.',
+        '<b>Announcement:</b> do NOT post screenshots of other people top 8. we have a whole board 4 that.',
+        '<b>Announcement:</b> signatures r limited 2 500px wide. yes we are measuring. yes chase has a ruler.',
+        '<b>Announcement:</b> new members: post an intro thread or u will be ignored forever. that is just how it works.',
+        '<b>Announcement:</b> the poll about the school dance ends friday. vote or dont, it is not binding.',
+        '<b>Announcement:</b> stop reporting each other 2 tom. tom is 1 man. tom is tired.'
+    ];
+
+    function forumSeed(str) {
+        return String(str).split('').reduce(function (n, c) { return n + c.charCodeAt(0); }, 0);
+    }
+
+    // A clock, because every board had one and every board was wrong
+    function forumTime(minsAgo) {
+        const d = new Date(Date.now() - (minsAgo || 0) * 60000);
+        let h = d.getHours();
+        const m = d.getMinutes();
+        const ap = h >= 12 ? 'PM' : 'AM';
+        h = h % 12 || 12;
+        return h + ':' + (m < 10 ? '0' + m : m) + ' ' + ap;
+    }
+
+    function forumAnnouncement(thread) {
+        return FORUM_ANNOUNCEMENTS[forumSeed(thread.id) % FORUM_ANNOUNCEMENTS.length];
+    }
+
+    function forumWelcomeBar() {
+        const online = FRIENDS.filter(function (f) { return f.online; }).length + 1;
+        return `<div class="forum-toolbar">
+            <span>Welcome back, <b class="text-[#ffd0e3]">${esc(ME.screenName)}</b>. You last visited: today at ${forumTime(14)}</span>
+            <span class="sep">|</span>
+            <span>The time now is ${forumTime(0)}</span>
+            <span class="sep">|</span>
+            <span>${online} members online</span>
+            <span class="sep">|</span>
+            <button class="forum-link" onclick="showToast('Logged out. Nothing changed. U r still here.')">log out</button>
+        </div>`;
+    }
+
+    function forumSubforums(board) {
+        const list = FORUM_SUBFORUMS[board.id] || [];
+        if (!list.length) return '';
+        return `<div class="forum-subforums">Subforums: ${list.map(function (name) {
+            return `<button class="forum-link" onclick="showToast('That subforum was merged in 2007. People r still mad about it.')">${esc(name)}</button>`;
+        }).join(' &middot; ')}</div>`;
+    }
+
+    function forumTagLine(thread) {
+        const board = forumBoardOf(thread);
+        const tags = FORUM_TAGS[thread.id] || (board ? FORUM_BOARD_TAGS[board.id] : null) || [];
+        if (!tags.length) return '';
+        return `<div class="forum-tags">Tags: ${tags.map(function (t) { return `<span class="tag">${esc(t)}</span>`; }).join('')}<span class="text-[#555]">tagging is new, nobody uses it yet</span></div>`;
+    }
+
+    function forumWarnLevel(id) {
+        const m = forumMember(id);
+        if (m.role === 'banned') return 80;
+        return (m.num % 3) * 10;
+    }
+
+    function forumFooter() {
+        return `<div class="forum-load">Powered by MyBoard 2.3.1 &middot; 11 queries &middot; page generated in 0.0412 seconds &middot; best viewed at 1024&times;768 in Firefox 2 &middot; &copy; 2003&ndash;2008 nobody</div>`;
+    }
+
+    function forumJump() {
+        const opts = FORUM_BOARDS.map(function (b) {
+            return `<option value="${b.id}">${esc(b.name)}</option>`;
+        }).join('');
+        return `<div class="flex items-center gap-2 text-[9px] text-[#8a8a8a]"><span>Forum jump:</span>
+            <select class="bg-black border border-[#333] text-[9px] text-[#c9c9c9] p-0.5" onchange="forumJumpTo(this.value)">
+                <option value="">-- pick a board --</option>${opts}
+            </select>
+            <span class="forum-note">it is a dropdown. in 2008 that was enough.</span></div>`;
+    }
+
+    function forumBirthdays() {
+        return `${forumPersonLink('kait')} (18) &middot; ${forumPersonLink('toby')} (20) &middot; and 3 people nobody remembered`;
+    }
+
+    function forumRateStars(thread) {
+        const stars = 3 + (forumSeed(thread.id) % 3);
+        return '★'.repeat(stars) + '<span class="off">' + '★'.repeat(5 - stars) + '</span>';
+    }
+
+    function forumRateBox(thread) {
+        const votes = 6 + (forumSeed(thread.id) % 14);
+        return `<section class="mod"><div class="mod-head" style="background:#ffcc00;"><span>Rate This Thread</span><span class="text-[9px]">${votes} votes</span></div>
+            <div class="mod-body">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button class="forum-stars" onclick="showToast('Rated 5 stars. The thread did not improve.')">${forumRateStars(thread)}</button>
+                    <button class="forum-link" onclick="showToast('U already voted. U voted twice. Classic.')">vote</button>
+                </div>
+                <div class="forum-note mt-1">rating closes when somebody remembers 2 close it</div>
+            </div></section>`;
+    }
+
+    function forumWhoPosted(thread) {
+        const counts = {};
+        thread.posts.forEach(function (p) { counts[p.by] = (counts[p.by] || 0) + 1; });
+        const rows = Object.keys(counts).sort(function (a, b) { return counts[b] - counts[a]; }).map(function (id) {
+            return `<div class="flex items-center justify-between gap-2 border-b border-[#1c1c1c] py-0.5 text-[9.5px]">
+                <span>${forumPersonLink(id)}</span><span class="text-[#8a8a8a]">${counts[id]} post${counts[id] === 1 ? '' : 's'}</span></div>`;
+        }).join('');
+        return `<section class="mod"><div class="mod-head" style="background:#9d00ff;"><span>Who Posted In This Thread</span><span class="text-[9px]">${Object.keys(counts).length} people</span></div>
+            <div class="mod-body p-0">${rows}</div></section>`;
+    }
+
+    function forumSimilar(thread) {
+        const board = forumBoardOf(thread);
+        if (!board) return '';
+        const list = board.threads.filter(function (t) { return t.id !== thread.id; }).slice(0, 4);
+        if (!list.length) return '';
+        return `<section class="mod"><div class="mod-head" style="background:#333;color:#fff;"><span>Similar Threads</span><span class="text-[9px]">automatic &middot; mostly wrong</span></div>
+            <div class="mod-body p-0">${list.map(function (t) {
+                return `<div class="forum-thread-row" style="grid-template-columns:minmax(0,1fr) 74px">
+                    <div class="min-w-0"><a href="#/forum/t/${t.id}" class="text-[#ffd0e3]">${esc(t.title)}</a><div class="text-[9px] text-[#8a8a8a]">by ${esc(forumAuthor(t.author).screenName)} &middot; ${esc(t.when)}</div></div>
+                    <div class="counts">${forumReplies(t)} replies<br>${forumViews(t).toLocaleString()} views</div>
+                </div>`;
+            }).join('')}</div></section>`;
+    }
+
     function forumBoardById(id) {
         return FORUM_BOARDS.filter(function (b) { return b.id === id; })[0] || null;
     }
@@ -4247,7 +4445,7 @@
         const lastAuthor = forumAuthor(last.by);
         return `<div class="forum-thread-row">
             <div class="min-w-0">
-                ${forumBadges(thread)}
+                <span class="forum-ico">${thread.fresh ? '🔥' : '💬'}</span>${forumBadges(thread)}
                 <a href="#/forum/t/${thread.id}" class="font-bold text-[#ffd0e3] hover:underline">${esc(thread.title)}</a>
                 <div class="text-[9px] text-[#8a8a8a]">started by ${forumPersonLink(thread.author)} &middot; ${esc(thread.when)}</div>
             </div>
@@ -4272,44 +4470,50 @@
         return `<div class="forum-pager">${bits.join('')}</div>`;
     }
 
-    function forumPostHtml(post, index, thread) {
+    function forumPostHtml(post, index, thread, firstUnseen) {
         const author = forumAuthor(post.by);
         const member = forumMember(post.by);
         const count = (FORUM_POST_COUNTS[post.by] || 42).toLocaleString();
         const sig = FORUM_SIGS[post.by] || ('-- ' + author.screenName + ' -- myspace.com/' + String(author.screenName).toLowerCase());
         const rep = Math.max(0, Math.min(10, member.rep));
+        const unread = index >= (firstUnseen === undefined ? 0 : firstUnseen);
+        const warn = forumWarnLevel(post.by);
         const edited = post.edited
-            ? `<div class="forum-note italic mt-1">last edited by ${esc(author.screenName)} on ${esc(post.edited)}</div>`
+            ? `<div class="forum-note italic mt-1">last edited by ${esc(author.screenName)} on ${esc(post.edited)}<br>reason: spelling. i am emo not educated.</div>`
             : '';
-        return `<article class="forum-post" id="post-${index + 1}">
+        return `<article class="forum-post${unread ? ' unread' : ''}" id="post-${index + 1}">
             <div class="forum-post-author">
                 <a href="${post.by === 'me' ? '#/' : '#/friend/' + post.by}" class="forum-av">${forumPhoto(post.by)}</a>
                 <div class="min-w-0">
                     <div class="author-name">${forumPersonLink(post.by)}</div>
                     ${forumRoleBadge(post.by)}
                     <div class="author-meta">
-                        ${author.online ? '<span class="online">● online</span>' : 'offline'}<br>
+                        ${author.online ? '<span class="online">● online</span>' : '○ offline'}<br>
                         Joined ${esc(member.joined)} &middot; #${member.num}<br>
                         Posts: ${count}<br>
-                        <span class="forum-rep">${'■'.repeat(rep)}<span class="dim">${'□'.repeat(10 - rep)}</span></span><br>
-                        ${esc(author.city || 'the internet')}<br>
-                        <span class="forum-note">aim: ${esc(member.aim || '—')}</span>
+                        <span class="forum-rep">${'■'.repeat(rep)}<span class="dim">${'□'.repeat(10 - rep)}</span></span> rep<br>
+                        ${esc(author.city || 'the internet')} &middot; ${author.age || '?'}<br>
+                        <span class="forum-note">aim: ${esc(member.aim || '—')}</span><br>
+                        <span class="forum-note">local: ${forumTime((member.num + index) % 180)} &middot; warn ${warn}%</span>
                     </div>
                 </div>
             </div>
             <div class="forum-post-body">
                 <div class="forum-post-meta">
-                    <a href="#post-${index + 1}" class="forum-link">#${index + 1}</a>
-                    <span>${esc(post.when)}</span>
+                    <span>Posted: ${esc(post.when)} &middot; <a href="#post-${index + 1}" class="forum-link">#${index + 1}</a>${unread ? ' <span class="forum-badge new">unread</span>' : ''}${post.by === thread.author ? ' <span class="forum-note">(started the thread)</span>' : ''}</span>
+                    <span>post ${index + 1} of ${thread.posts.length}</span>
                 </div>
                 ${forumQuotes(post)}
                 <p class="whitespace-pre-line text-[10.5px] leading-6">${esc(post.body)}</p>
                 ${forumAttachments(post)}
                 ${edited}
-                <div class="forum-sig">--<br>${esc(sig)}</div>
+                <div class="forum-sig"><span class="forum-note">signature</span><br>${esc(sig)}</div>
                 <div class="forum-post-actions">
                     <button class="forum-link" onclick="quoteForumPost('${thread.id}',${index})">❝ quote</button>
+                    <button class="forum-link" onclick="showToast('Added 2 ur multi-quote. Now find the other 2 posts u forgot.')">＋ multi-quote</button>
                     <button class="forum-link" onclick="showToast('Reported 2 the mods. The mods r 17 and one of them is involved.')">⚑ report</button>
+                    <button class="forum-link" onclick="showToast('Rep given. It does nothing. It means everything.')">☆ +rep</button>
+                    <button class="forum-link" onclick="showToast('Bumped! Nobody was waiting.')">↑ bump</button>
                     <a href="#post-1" class="forum-link">↑ top</a>
                 </div>
             </div>
@@ -4325,12 +4529,14 @@
             b.threads.forEach(function (t) { posts += t.posts.length; });
             const latest = b.threads.filter(function (t) { return !t.sticky; })[0] || b.threads[0];
             const last = forumLastPost(latest);
+            const fresh = b.threads.some(function (t) { return t.fresh; });
             return `<div class="forum-board-row">
                 <div class="forum-board-icon">${b.icon}</div>
                 <div class="min-w-0">
                     <a href="#/forum/b/${b.id}" class="font-bold text-[11.5px] text-[#ffd0e3] hover:underline">${esc(b.name)}</a>
                     <div class="text-[9.5px] text-[#9a9a9a]">${esc(b.desc)}</div>
-                    <div class="forum-board-meta mt-0.5">Moderated by ${b.mods.map(forumPersonLink).join(', ')} &middot; ${b.threads.length} threads &middot; ${posts} posts</div>
+                    ${forumSubforums(b)}
+                    <div class="forum-board-meta mt-0.5"><span class="${fresh ? 'text-[#ff0066]' : 'text-[#555]'}">${fresh ? '● new posts' : '○ no new posts'}</span> &middot; Moderated by ${b.mods.map(forumPersonLink).join(', ')} &middot; ${b.threads.length} threads &middot; ${posts} posts</div>
                 </div>
                 <div class="forum-board-last">last post<br><a href="${forumThreadHref(latest)}" class="text-[#ff9cc2]">${esc(latest.title)}</a><br>by ${esc(forumAuthor(last.by).screenName)} &middot; ${esc(last.when)}</div>
             </div>`;
@@ -4361,6 +4567,7 @@
 
         return pageWrap('Forum', `
             ${filterBar}
+            ${forumWelcomeBar()}
             <div class="forum-crumbs"><a href="#/forum">Sebastian's Forum</a> &raquo; index</div>
             ${body}
             <div class="grid sm:grid-cols-2 gap-3">
@@ -4372,6 +4579,7 @@
                             }).join('')}
                         </div>
                         <div class="forum-note mt-1.5">plus 7 guests and one person who is definitely at school right now</div>
+                        <div class="forum-note mt-1 border-t border-[#1c1c1c] pt-1">Today's birthdays: ${forumBirthdays()}</div>
                     </div>
                 </section>
                 <section class="mod"><div class="mod-head" style="background:#ff6600;"><span>Forum Rules (short version)</span></div>
@@ -4383,6 +4591,13 @@
                         5. be nice to the new kid, you were the new kid
                     </div>
                 </section>
+            </div>
+            <div class="forum-legend">
+                <span><span class="forum-ico">🔥</span> new posts</span>
+                <span><span class="forum-ico">💬</span> no new posts</span>
+                <span><span class="forum-ico">📌</span> sticky</span>
+                <span><span class="forum-ico">🔒</span> locked</span>
+                <span><span class="forum-ico">▫</span> unread post (cyan line)</span>
             </div>
             <div class="forum-legend">
                 <span class="forum-role admin">admin</span> can lock anything
@@ -4398,6 +4613,7 @@
                 </div>
                 <div class="forum-note">Forum statistics: ${stats.threads} threads &middot; ${stats.posts} posts &middot; ${stats.members} members &middot; newest member: <b class="text-[#ff9cc2]">xX_Bingo_Bandit_Xx</b></div>
             </div>
+            ${forumFooter()}
         `, { sub: 'the boards &middot; sign my guestbook &middot; no i will not add a shoutbox' });
     }
 
@@ -4415,6 +4631,18 @@
         return pageWrap(esc(board.name), `
             <div class="forum-crumbs"><a href="#/forum">Forum</a> &raquo; <a href="#/forum/b/${board.id}">${esc(board.name)}</a></div>
             <div class="text-[10px] text-[#9a9a9a]">${esc(board.desc)}</div>
+            ${forumSubforums(board)}
+            <div class="forum-toolbar">
+                <span>Threads 1&ndash;${threads.length} of ${threads.length}</span><span class="sep">|</span>
+                <span>Sort by:</span>
+                <button class="forum-link" onclick="showToast('Sorted by last post. It was already sorted by last post.')">last post</button>
+                <button class="forum-link" onclick="showToast('Sorting by views is a mistake and u know it.')">views</button>
+                <button class="forum-link" onclick="showToast('Sorted by starter. U will not like the order.')">starter</button>
+                <span class="sep">|</span>
+                <button class="forum-link" onclick="showToast('Forum marked read. It will be unread in 3 minutes.')">mark this forum read</button>
+                <span class="sep">|</span>
+                <button class="forum-link" onclick="showToast('Search this forum: 0 results. Try the exact words of the thread u want.')">search this forum</button>
+            </div>
             <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="text-[9.5px] text-[#8a8a8a]">Moderated by ${board.mods.map(forumPersonLink).join(', ')} &middot; ${views.toLocaleString()} views</div>
                 <a href="#/forum/new/${board.id}" class="myspace-btn bg-[#ff0066] text-black font-extrabold border-white">✎ Post New Thread</a>
@@ -4431,6 +4659,8 @@
                 <div class="forum-note">You may post new threads &middot; you may post replies &middot; HTML is off &middot; smilies are on</div>
             </div>
             <div><a href="#/forum" class="text-[10px]">&laquo; forum index</a></div>
+            ${forumJump()}
+            ${forumFooter()}
         `, { sub: 'board &middot; sorted by sticky, then by whatever i typed first' });
     }
 
@@ -4446,8 +4676,33 @@
         const current = Math.min(Math.max(1, page || 1), pages);
         const start = (current - 1) * FORUM_PER_PAGE;
         const slice = thread.posts.slice(start, start + FORUM_PER_PAGE);
-        const postsHtml = slice.map(function (p, i) { return forumPostHtml(p, start + i, thread); }).join('');
+        const seenBefore = state.forum.seen[thread.id];
+        const firstUnseen = seenBefore === undefined
+            ? Math.max(0, thread.fresh ? total - 2 : total)
+            : Math.min(seenBefore, total);
+        const unreadCount = Math.max(0, total - firstUnseen);
+        const postsHtml = slice.map(function (p, i) { return forumPostHtml(p, start + i, thread, firstUnseen); }).join('');
+        state.forum.seen[thread.id] = total;
         const pager = forumPager(thread.id, current, pages);
+        const reading = FRIENDS.filter(function (f) { return f.online; }).slice(0, 2);
+
+        const header = `<div class="forum-announce">${forumAnnouncement(thread)}</div>
+            <div class="forum-toolbar">
+                <span>Page ${current} of ${pages}</span><span class="sep">|</span>
+                <button class="forum-link" onclick="showToast('Subscribed. Check ur email in 2009.')">subscribe 2 this thread</button>
+                <span class="sep">|</span>
+                <button class="forum-link" onclick="showToast('Emailed 2 a friend that does not exist.')">email this page</button>
+                <span class="sep">|</span>
+                <button class="forum-link" onclick="showToast('Printable version: it is the same page but worse.')">printable version</button>
+                <span class="sep">|</span>
+                <button class="forum-link" onclick="showToast('Thread marked read. U will be back in 4 mins.')">mark thread read</button>
+            </div>`;
+
+        const extras = `<div class="grid sm:grid-cols-2 gap-3">
+                ${forumRateBox(thread)}
+                ${forumWhoPosted(thread)}
+            </div>
+            ${forumSimilar(thread)}`;
 
         const composer = thread.locked
             ? `<section class="mod"><div class="mod-head" style="background:#ff6600;"><span>🔒 Thread Locked</span><span class="text-[9px]">no replies allowed</span></div>
@@ -4455,28 +4710,49 @@
             : `<section class="mod" id="forum-reply"><div class="mod-head" style="background:#39ff14;"><span>Quick Reply</span><span class="text-[9px]">posting as ${esc(ME.screenName)}</span></div>
                 <div class="mod-body">
                     <div class="forum-note mb-1">Replying to: <b class="text-[#ffd0e3]">${esc(thread.title)}</b> &middot; plain text only &middot; your signature gets attached whether you like it or not</div>
-                    <textarea id="forum-reply-${thread.id}" class="forum-textarea" placeholder="say something u will regret in 2019..."></textarea>
+                    <div class="forum-smilies mb-1">
+                        ${[':)', ':(', ';)', ':D', 'xD', ':P', '^^', '*~*'].map(function (s) {
+                            return `<button type="button" onclick="insertForumSmiley('${thread.id}','${s}')">${esc(s)}</button>`;
+                        }).join('')}
+                        <span class="text-[#333] mx-1">|</span>
+                        ${['[b]', '[i]', '[u]', '[img]', '[url]'].map(function (t) {
+                            return `<button type="button" onclick="insertForumSmiley('${thread.id}','${t}')">${esc(t)}</button>`;
+                        }).join('')}
+                    </div>
+                    <textarea id="forum-reply-${thread.id}" class="forum-textarea" oninput="countForumReply('${thread.id}')" placeholder="say something u will regret in 2019..."></textarea>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mt-1">
+                        <div class="flex flex-wrap items-center gap-2 text-[9px] text-[#9a9a9a]">
+                            <label class="flex items-center gap-1"><input type="checkbox" class="accent-[#ff0066]" onclick="showToast('Quote box added. Now edit the quote until it says the opposite.')"> quote last post</label>
+                            <label class="flex items-center gap-1"><input type="checkbox" checked class="accent-[#ff0066]" onclick="showToast('Signature stays on. It was never optional.')"> attach signature</label>
+                            <label class="flex items-center gap-1"><input type="checkbox" class="accent-[#ff0066]" onclick="showToast('Email notification on. The email is imaginary.')"> notify me</label>
+                        </div>
+                        <span class="forum-note" id="forum-reply-count-${thread.id}">0 characters</span>
+                    </div>
                     <div class="flex flex-wrap items-center gap-2 mt-1.5">
                         <button class="myspace-btn bg-[#ff0066] text-black border-white font-extrabold" onclick="postForumReply('${thread.id}')">Post Reply</button>
                         <button class="myspace-btn" onclick="showToast('Preview: it says what you typed. That is the preview.')">Preview</button>
                         <button class="myspace-btn" onclick="showToast('Draft saved to a folder that does not exist.')">Save Draft</button>
-                        <span class="forum-note">HTML off &middot; smilies on &middot; be nice, kait is watching</span>
+                        <span class="forum-note">HTML off &middot; [IMG] on &middot; 4 characters minimum &middot; kait is watching</span>
                     </div>
                 </div>
             </section>`;
 
         return pageWrap(esc(thread.title), `
             <div class="forum-crumbs"><a href="#/forum">Forum</a> &raquo; <a href="#/forum/b/${board.id}">${esc(board.name)}</a> &raquo; ${esc(thread.title)}</div>
+            ${header}
+            ${forumTagLine(thread)}
             ${current === 1 ? forumPollHtml(thread) : ''}
             <section class="mod">
                 <div class="mod-head"><span>${forumBadges(thread)}${esc(thread.title)}</span><span class="text-[9px]">${total} posts &middot; ${forumViews(thread).toLocaleString()} views</span></div>
                 <div class="mod-body p-0">${postsHtml}</div>
             </section>
             <div class="flex flex-wrap items-center justify-between gap-2 text-[9.5px] text-[#8a8a8a]">
-                <div>Showing posts ${start + 1}&ndash;${start + slice.length} of ${total} &middot; page ${current} of ${pages}</div>
+                <div>Showing posts ${start + 1}&ndash;${start + slice.length} of ${total} &middot; page ${current} of ${pages}${unreadCount ? ` &middot; <b class="text-[#00ffff]">${unreadCount} new</b>` : ''}${total > 1 ? ` &middot; <a href="#/forum/t/${thread.id}?page=${Math.min(pages, Math.ceil((firstUnseen + 1) / FORUM_PER_PAGE))}" class="forum-link">view first unread</a>` : ''}</div>
                 ${pager}
             </div>
+            <div class="text-[9px] text-[#8a8a8a]">${reading.length + 1} users reading this topic: ${reading.map(function (f) { return forumPersonLink(f.id); }).join(', ')} and ${4 + (total % 4)} guests (2 of them r bots)</div>
             ${composer}
+            ${extras}
             <section class="mod"><div class="mod-head" style="background:#333;color:#fff;"><span>Permissions</span></div>
                 <div class="mod-body text-[9px] text-[#9a9a9a] leading-5">
                     You <b>may</b> post new threads &middot; you <b>may</b> post replies &middot; you <b>may not</b> edit your posts (nobody can, it is 2008) &middot; smilies are <b>on</b> &middot; [IMG] code is <b>on</b> &middot; HTML is <b>off</b>
@@ -4487,6 +4763,8 @@
                 <a href="#/forum">forum index</a>
                 <a href="#/forum/new/${board.id}">start a new thread instead</a>
             </div>
+            ${forumJump()}
+            ${forumFooter()}
         `, { sub: 'started by ' + esc(forumAuthor(thread.author).screenName) + ' &middot; ' + esc(thread.when) + ' &middot; ' + forumReplies(thread) + ' replies' });
     }
 
@@ -4498,20 +4776,38 @@
             <section class="mod"><div class="mod-head" style="background:#00ffff;"><span>New Thread</span><span class="text-[9px]">board: ${esc(board.name)}</span></div>
                 <div class="mod-body space-y-2">
                     <div>
+                        <div class="text-[9px] uppercase text-gray-400 font-bold mb-0.5">Topic icon</div>
+                        <div class="flex flex-wrap gap-3 text-[9px] text-[#c9c9c9]">
+                            ${['📌 normal', '🔥 hot', '❓ question', '⚠ read this', '💔 sad'].map(function (ic, i) {
+                                return `<label class="flex items-center gap-1"><input type="radio" name="topic-icon" ${i === 0 ? 'checked' : ''} class="accent-[#ff0066]" onclick="showToast('Topic icon picked. It shows up nowhere. That is the joke.')">${ic}</label>`;
+                            }).join('')}
+                        </div>
+                    </div>
+                    <div>
                         <label class="block text-[9px] uppercase text-gray-400 font-bold mb-0.5" for="forum-new-title">Subject</label>
                         <input id="forum-new-title" type="text" maxlength="90" class="forum-input" placeholder="be dramatic but be specific">
+                        <div class="forum-note mt-0.5">90 characters max. yes it counts spaces. no i do not know who wrote that rule.</div>
                     </div>
                     <div>
                         <label class="block text-[9px] uppercase text-gray-400 font-bold mb-0.5" for="forum-new-body">Message</label>
                         <textarea id="forum-new-body" class="forum-textarea" placeholder="do not type in all caps unless it is important. it is probably not important."></textarea>
                     </div>
+                    <div class="flex flex-wrap items-center gap-3 text-[9px] text-[#9a9a9a]">
+                        <label class="flex items-center gap-1"><input type="checkbox" checked class="accent-[#ff0066]" onclick="showToast('Subscribed. U will never be emailed.')"> subscribe 2 this thread</label>
+                        <label class="flex items-center gap-1"><input type="checkbox" checked class="accent-[#ff0066]"> attach signature</label>
+                        <label class="flex items-center gap-1"><input type="checkbox" class="accent-[#ff0066]" onclick="showToast('Poll added. The poll is imaginary. So is the interest.')"> add a poll</label>
+                        <label class="flex items-center gap-1"><input type="checkbox" class="accent-[#ff0066]" onclick="showToast('Emailed every member. All 214. They r not happy.')"> email this thread 2 my friends</label>
+                    </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <button class="myspace-btn bg-[#ff0066] text-black font-extrabold border-white" onclick="postForumThread('${board.id}')">Post New Thread</button>
+                        <button class="myspace-btn" onclick="showToast('Spell check: 7 words flagged. All of them r slang. Spell check can stay where it is.')">Spell Check</button>
+                        <button class="myspace-btn" onclick="showToast('Preview: u wrote it. It looks like u wrote it.')">Preview</button>
                         <a href="#/forum/b/${board.id}" class="forum-link">cancel</a>
                         <span class="forum-note">HTML off &middot; smilies on &middot; 1 signature per post &middot; no bumping more than twice</span>
                     </div>
                 </div>
             </section>
+            ${forumFooter()}
         `, { sub: 'posting as ' + ME.screenName + ' &middot; board: ' + esc(board.name) });
     }
 
@@ -4738,6 +5034,27 @@
         showToast('Vote counted! democracy but make it scene.');
     };
 
+    window.insertForumSmiley = function (threadId, text) {
+        const box = $('forum-reply-' + threadId);
+        if (!box) return;
+        const pad = box.value && !/\s$/.test(box.value) ? ' ' : '';
+        box.value += pad + text;
+        box.focus();
+        countForumReply(threadId);
+    };
+
+    window.countForumReply = function (threadId) {
+        const box = $('forum-reply-' + threadId);
+        const out = $('forum-reply-count-' + threadId);
+        if (!box || !out) return;
+        out.textContent = box.value.length + ' characters' + (box.value.length > 900 ? ' (too long, probably fine)' : '');
+    };
+
+    window.forumJumpTo = function (boardId) {
+        if (!boardId) return;
+        location.hash = '#/forum/b/' + boardId;
+    };
+
     window.quoteForumPost = function (threadId, index) {
         const thread = forumThreadById(threadId);
         if (!thread) return;
@@ -4762,6 +5079,7 @@
         if (!text) { showToast('type something first, lurker'); return; }
         thread.posts.push({ by: 'me', when: 'Posted Just Now', body: text });
         FORUM_POST_COUNTS.me += 1;
+        state.forum.seen[threadId] = thread.posts.length;
         if (box) box.value = '';
         const pages = Math.max(1, Math.ceil(thread.posts.length / FORUM_PER_PAGE));
         const target = '#/forum/t/' + threadId + '?page=' + pages;
