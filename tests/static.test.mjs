@@ -17,6 +17,7 @@ const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
 
 const indexHtml = read('index.html');
 const myspacePlus = read('assets/myspace-plus.js');
+const cardHistory = read('assets/card-history.js');
 const fontsCss = read('assets/fonts.css');
 const appCode = indexHtml + '\n' + myspacePlus;
 
@@ -25,6 +26,7 @@ const appCode = indexHtml + '\n' + myspacePlus;
 const REQUIRED_FILES = [
   'index.html',
   'assets/myspace-plus.js',
+  'assets/card-history.js',
   'assets/tailwind.js',
   'assets/fonts.css',
   'assets/forum/CREDITS.md',
@@ -48,7 +50,7 @@ test('all required project files exist', () => {
 
 test('no external src/href anywhere in app markup or scripts', () => {
   const offenders = [];
-  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus]]) {
+  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus], ['assets/card-history.js', cardHistory]]) {
     const re = /(?:src|href)\s*=\s*"([^"]*)"/g;
     let m;
     while ((m = re.exec(code)) !== null) {
@@ -67,7 +69,7 @@ test('no network APIs are used at runtime', () => {
     [/\bsendBeacon\s*\(/, 'navigator.sendBeacon'],
     [/\bnew\s+EventSource\b/, 'EventSource'],
   ];
-  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus]]) {
+  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus], ['assets/card-history.js', cardHistory]]) {
     for (const [re, label] of patterns) {
       assert.ok(!re.test(code), `${name} must not use ${label} (offline guarantee)`);
     }
@@ -81,16 +83,23 @@ test('vendored third-party runtime files are present (no CDN needed)', () => {
 
 // ------------------------------------------------------- persistence ------
 
-test('versioned localStorage keys are declared', () => {
+test('versioned storage keys are declared', () => {
   const keys = [
     ['mybingo.savedBoard.v1', indexHtml],
     ['mybingo.world.v1', indexHtml],
     ['mybingo.rippyChat.v1', indexHtml],
     ['myspace.world.v1', myspacePlus],
+    ['mybingo.cards.v1', cardHistory],
   ];
   for (const [key, code] of keys) {
-    assert.ok(code.includes(key), `localStorage key ${key} must be declared`);
+    assert.ok(code.includes(key), `storage key ${key} must be declared`);
     assert.match(key, /\.v\d+$/, `${key} must be versioned`);
+  }
+});
+
+test('debounced saves are flushed when the page goes away', () => {
+  for (const code of [indexHtml, myspacePlus]) {
+    assert.match(code, /addEventListener\('pagehide', flushSave\)/, 'a pending save must not die with the tab');
   }
 });
 
@@ -141,7 +150,7 @@ test('nav routes are well-formed and cover the core sections', () => {
     assert.match(r, /^[a-z0-9]/i, `route must start with a segment: #/${r}`);
   }
   const firstSegments = new Set(routes.map((r) => r.split('/')[0].split('?')[0]));
-  for (const must of ['forum', 'im', 'mail', 'friends', 'edit', 'faq', 'privacy', 'terms', 'safety']) {
+  for (const must of ['forum', 'cards', 'im', 'mail', 'friends', 'edit', 'faq', 'privacy', 'terms', 'safety']) {
     assert.ok(firstSegments.has(must), `core route #/${must} must be linked`);
   }
 });

@@ -12,7 +12,7 @@
 ![Tests](https://img.shields.io/badge/tests-node--test-00ffff?style=flat-square&labelColor=000000)
 ![CI](https://img.shields.io/github/actions/workflow/status/zazieproductions/xX_MyBingo_Xx/ci.yml?branch=main&label=CI&style=flat-square&color=9d00ff)
 ![Build step](https://img.shields.io/badge/build-none-ff6600?style=flat-square&labelColor=000000)
-![Storage](https://img.shields.io/badge/data-localStorage_only-003399?style=flat-square&labelColor=000000)
+![Storage](https://img.shields.io/badge/data-this_browser_only-003399?style=flat-square&labelColor=000000)
 
 <br/>
 
@@ -55,7 +55,7 @@ Everything runs **entirely in your browser**. There is no server, no account, no
 and not a single network request at runtime — it just works, offline, forever.
 
 - **Live site:** [zazieproductions.github.io/xX_MyBingo_Xx](https://zazieproductions.github.io/xX_MyBingo_Xx/)
-- **Stack:** vanilla HTML + CSS + JavaScript, Tailwind (vendored), `<canvas>`, Web Audio, `localStorage`
+- **Stack:** vanilla HTML + CSS + JavaScript, Tailwind (vendored), `<canvas>`, Web Audio, `localStorage`, IndexedDB
 - **License:** [MIT](LICENSE) · photo credits in [`assets/forum/CREDITS.md`](assets/forum/CREDITS.md)
 
 ---
@@ -105,6 +105,8 @@ php -S localhost:8080              # PHP
    plays, and your wall gets a comment. **↩️ Undo** and **🗑️ Clear Marks** are always there.
 6. **Share it** — **📋 Copy Image** puts the finished card on your clipboard, **💾 Download
    Completed Bingo** saves a PNG. Your board auto-saves to this browser between visits.
+7. **Come back later** — **🗂️ My Cards** keeps every card you uploaded or stamped in this browser.
+   Download any of them with its marks, keep playing, or delete it.
 
 ### 🧭 Find your way around
 
@@ -113,6 +115,7 @@ The whole site is hash-routed — everything is one click from the home page:
 | Where | What |
 | --- | --- |
 | `#/dash` | My Home — profile dashboard |
+| `#/cards` | My Cards — every saved card, ready to download or keep playing |
 | `#/edit` | Edit Profile, Top 8, mood, layout skins |
 | `#/forum` | The full forum: boards, threads, polls, replies |
 | `#/im` | Instant messenger with Rippy (100% scripted, 100% local) |
@@ -146,6 +149,7 @@ xX_MyBingo_Xx/
 ├── index.html                 # The entire app: markup + bingo engine + router + pages
 ├── assets/
 │   ├── myspace-plus.js        # MSX world extension: skins, groups, dash, extra pages
+│   ├── card-history.js        # My Cards storage (IndexedDB)
 │   ├── tailwind.js            # Vendored Tailwind (no CDN at runtime)
 │   ├── fonts.css + fonts/     # Self-hosted Creepster / Special Elite / VT323 (woff2)
 │   ├── glitter-bg.gif, …      # Original glitter assets
@@ -231,16 +235,17 @@ This project treats privacy as a feature. Full details: **[docs/SECURITY.md](doc
   `fetch`/`XMLHttpRequest` call ever sneaks in.
 - **No accounts, no server** — there is no backend to breach. Nothing you type ever leaves
   your device.
-- **All data lives in `localStorage`**, in this browser only:
+- **All data lives in `localStorage` and IndexedDB**, in this browser only:
 
   | Key | Holds |
   | --- | --- |
-  | `mybingo.savedBoard.v1` | Your bingo card image, grid, marks, stamp |
+  | `mybingo.savedBoard.v1` | The card on the board now: image, grid, marks, stamp |
+  | `mybingo.cards.v1` (IndexedDB) | My Cards: every card you uploaded or stamped, with its marks |
   | `mybingo.world.v1` | Profile edits, Top 8, bulletins, mail read-state, favorites |
   | `mybingo.rippyChat.v1` | The Rippy conversation (last 100 messages) |
-  | `myspace.world.v1` | Skins, groups, view count, away message, photo comments |
+  | `myspace.world.v1` | Full profile, all comments, AIM chats, forum posts and votes, mail, blogs, skins, groups, away message |
 
-- **Wipe it anytime** — use **🗑️ Clear Marks**, clear the chat, or simply
+- **Wipe it anytime** — delete cards in **🗂️ My Cards**, clear the chat, or simply
   *Clear site data* in your browser for this origin. Delete everything in one click.
 - **XSS-hardened rendering** — all interpolated text passes through `esc()`; stored JSON is
   schema-validated on load and corrupted data falls back safely.
@@ -267,7 +272,7 @@ The suite is pure static analysis (no browser automation needed) and asserts:
   `WebSocket` / `sendBeacon` anywhere in app code.
 - ✅ **Asset integrity** — every asset referenced by `index.html` and `assets/fonts.css`
   actually exists on disk (no broken red X's, this is 2007).
-- ✅ **Persistence contract** — the four versioned `localStorage` keys are declared.
+- ✅ **Persistence contract** — the versioned `localStorage` keys and card database are declared.
 - ✅ **Routing** — hash router present, nav routes well-formed.
 - ✅ **Docs & scaffolding** — README sections (including the GitHub Pages link), `LICENSE`,
   `CONTRIBUTING`, issue/PR templates and CI workflow stay in place.

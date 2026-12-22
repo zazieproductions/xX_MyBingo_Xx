@@ -180,6 +180,9 @@ stores pixels, only ratios.
 ```jsonc
 {
   "v": 1,
+  "cardId": "card-…",                   // this card's entry in mybingo.cards.v1
+  "source": "upload",                   // or "template"
+  "updatedAt": 1200000000000,           // last real change, not last write
   "fileName": "my_card_FINAL_v2.jpg",
   "image": "data:image/png;base64,…",   // the full card, data URL
   "grid": { "x1": 0.04, "y1": 0.18, "x2": 0.96, "y2": 0.96, "cols": 5, "rows": 5 },
@@ -193,15 +196,21 @@ stores pixels, only ratios.
 
 ## 7. Persistence
 
-Four versioned keys, all written and read with `try/catch` (storage disabled, quota full,
+Four versioned `localStorage` keys and one IndexedDB database, all written and read with `try/catch` (storage disabled, quota full,
 or corrupted JSON ⇒ fall back to a safe fresh state):
 
 | Key | Owner | Contents | Reset |
 | --- | --- | --- | --- |
-| `mybingo.savedBoard.v1` | script #1 | Saved card image, grid box, marks, stamp (schema above) | `localStorage.removeItem(STORAGE_KEY)` (Clear Marks path) |
+| `mybingo.savedBoard.v1` | script #1 | Saved card image, grid box, marks, stamp (schema above) | Deleting that card in My Cards |
+| `mybingo.cards.v1` (IndexedDB) | `assets/card-history.js` | `cards` store (marks, grid, stamp, 320px preview, timestamps) and `images` store (`id → data URL`) | **Delete** on `#/cards` |
 | `mybingo.world.v1` | script #2 (`saveWorld`) | Headline, about-me, mood, layout skin, Top 8, bulletins, extra wall comments, friend requests, sent/accepted, mail read/unread/deleted state | Re-save with defaults; browser site-data clear |
 | `mybingo.rippyChat.v1` | IM | `{ messages: [...≤100], name, topic }` | **Clear chat** button (`clearIM()`) |
-| `myspace.world.v1` | `myspace-plus.js` | Skins, joined groups, view count, away text, favorites, blocked ids, photo comments, blog/bulletin extras | Extension-level defaults on parse failure |
+| `myspace.world.v1` | `myspace-plus.js` | Full profile, wall/photo/blog comments, AIM chats, forum posts and votes, sent mail, blogs, skins, groups, away text, favorites, blocked ids. Writes are debounced 180 ms and flushed on `pagehide` / tab hide | Extension-level defaults on parse failure |
+
+`writeState()` writes both the single `savedBoard` slot (synchronous, so it survives `pagehide`) and
+the card's history entry. On the next boot the slot is written back to history, which repairs an
+IndexedDB write cut off by closing the tab and imports boards saved before My Cards existed.
+Templates are only added to history once a square is stamped; uploads are added immediately.
 
 Validation on load is explicit (e.g. `restoreState()` checks `v === 1` and types;
 IM messages are filtered to `role ∈ {user, bff}` and capped at the last 100).

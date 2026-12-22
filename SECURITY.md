@@ -40,7 +40,7 @@ characters (they are extremely gullible but they do not exist).
 
 The short version — the app has **no backend, no accounts, no cookies, no
 analytics, and zero runtime network requests** (enforced by the test suite).
-All state lives in versioned `localStorage` keys on the user's device.
+All state lives in versioned `localStorage` keys and one IndexedDB database on the user's device.
 The full model, data inventory, and content-safety rules live in
 [docs/SECURITY.md](docs/SECURITY.md).
 

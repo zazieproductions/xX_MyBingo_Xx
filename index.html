@@ -879,6 +879,7 @@
             <div class="wrap flex flex-wrap gap-x-3 gap-y-1 justify-center py-1 text-[10.5px] font-bold">
                 <a href="#/dash" data-nav="dash">My Home</a><span class="text-[#333]">|</span>
                 <a href="#/" data-nav="home">Profile</a><span class="text-[#333]">|</span>
+                <a href="#/cards" data-nav="cards">My Cards</a><span class="text-[#333]">|</span>
                 <a href="#/friends" data-nav="friends">Browse</a><span class="text-[#333]">|</span>
                 <a href="#/blog" data-nav="blog">Blog</a><span class="text-[#333]">|</span>
                 <a href="#/bulletins" data-nav="bulletins">Bulletins</a><span class="text-[#333]">|</span>
@@ -977,7 +978,8 @@
                             📐 Adjust Grid Corners: ON
                         </button>
                     </div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <a href="#/cards" class="myspace-btn inline-block" title="Every card saved in this browser">🗂️ My Cards</a>
                         <button onclick="copyBingoToClipboard()" class="myspace-btn border-[#00ffff] text-[#00ffff]">
                             📋 Copy Image
                         </button>
@@ -1254,6 +1256,7 @@
         </div>
     </div>
 
+<script src="assets/card-history.js"></script>
 <script>
         /**************************************************************
          * STATE & CONFIGURATION
@@ -1888,14 +1891,7 @@
             }
 
             // 3. Draw all stamped circles/marks
-            const symmetric = document.getElementById('perfect-symmetry').checked;
-            marks.forEach((mark) => {
-                const cx = gx1 + (mark.col + 0.5) * cellW + (symmetric ? 0 : mark.jitterX * cellW);
-                const cy = gy1 + (mark.row + 0.5) * cellH + (symmetric ? 0 : mark.jitterY * cellH);
-                const radius = Math.min(cellW, cellH) * (symmetric ? 0.44 : 0.43);
-
-                drawEmoStamp(ctx, cx, cy, radius, mark, symmetric, cellW, cellH);
-            });
+            drawMarks(canvas, gridConfig, marks, document.getElementById('perfect-symmetry').checked);
 
             // 3b. Keyboard selection ring, drawn above the grid overlay so arrows are always visible
             if (!isExporting && keyboardCell && document.activeElement === canvas &&
@@ -1920,6 +1916,32 @@
                 drawCornerHandle(gx2, gy1, "TR");
                 drawCornerHandle(gx1, gy2, "BL");
             }
+        }
+
+        function drawMarks(target, grid, markList, symmetric) {
+            const gx1 = grid.x1 * target.width;
+            const gy1 = grid.y1 * target.height;
+            const cellW = (grid.x2 - grid.x1) * target.width / grid.cols;
+            const cellH = (grid.y2 - grid.y1) * target.height / grid.rows;
+            const targetCtx = target.getContext('2d');
+            markList.forEach((mark) => {
+                const cx = gx1 + (mark.col + 0.5) * cellW + (symmetric ? 0 : mark.jitterX * cellW);
+                const cy = gy1 + (mark.row + 0.5) * cellH + (symmetric ? 0 : mark.jitterY * cellH);
+                const radius = Math.min(cellW, cellH) * (symmetric ? 0.44 : 0.43);
+
+                drawEmoStamp(targetCtx, cx, cy, radius, mark, symmetric, cellW, cellH);
+            });
+        }
+
+        // Card + marks on a canvas of their own: no grid lines, handles or selection
+        function renderFinishedCard(img, grid, markList, symmetric) {
+            const off = document.createElement('canvas');
+            const size = boardSize(img);
+            off.width = size.w;
+            off.height = size.h;
+            off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+            drawMarks(off, grid, markList, symmetric);
+            return off;
         }
 
         function drawCornerHandle(x, y, label) {
@@ -2460,31 +2482,39 @@
         /**************************************************************
          * FILE UPLOAD, DRAG-DROP, CLIPBOARD PASTE & EXPORT
          **************************************************************/
-        function loadBingoImageFromSrc(src, fileName = "Custom_Bingo_Template.jpg") {
+        // Scale the board neatly while preserving crisp aspect ratio
+        function boardSize(img) {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                    h = Math.round((h / w) * maxDim);
+                    w = maxDim;
+                } else {
+                    w = Math.round((w / h) * maxDim);
+                    h = maxDim;
+                }
+            } else if (w < 500) {
+                h = Math.round((h / w) * 650);
+                w = 650;
+            }
+            return { w, h };
+        }
+
+        function loadBingoImageFromSrc(src, fileName = "Custom_Bingo_Template.jpg", source = 'upload') {
             const img = new Image();
             img.crossOrigin = "anonymous";
             img.onload = () => {
+                flushSave(); // the last tap on the outgoing card may still be waiting to be written
                 baseImage = img;
                 isImageLoaded = true;
                 boardFileName = fileName;
+                boardSource = source;
+                boardCardId = (pendingRestore && pendingRestore.cardId) || newCardId();
+                boardUpdatedAt = (pendingRestore && pendingRestore.updatedAt) || Date.now();
 
-                // Scale canvas neatly while preserving crisp aspect ratio
-                const maxDim = 900;
-                let w = img.width;
-                let h = img.height;
-                if (w > maxDim || h > maxDim) {
-                    if (w > h) {
-                        h = Math.round((h / w) * maxDim);
-                        w = maxDim;
-                    } else {
-                        w = Math.round((w / h) * maxDim);
-                        h = maxDim;
-                    }
-                } else if (w < 500) {
-                    h = Math.round((h / w) * 650);
-                    w = 650;
-                }
-
+                const { w, h } = boardSize(img);
                 canvas.width = w;
                 canvas.height = h;
 
@@ -2515,12 +2545,17 @@
                     autoDetectGrid(false);
                 }
 
+                boardSignature = currentBoardSignature();
                 saveState();
             };
             img.onerror = () => {
                 // A saved picture we can't decode would leave the board blank forever
                 if (!pendingRestore) return;
                 pendingRestore = null;
+                if (isImageLoaded) {
+                    showToast("Couldn't open that card. Its picture is damaged.");
+                    return;
+                }
                 try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
                 loadPreset('emo');
             };
@@ -2531,7 +2566,7 @@
             const dataUrl = generatePresetBingoImage(presetKey);
             // Every preset is drawn here, so the grid box is known exactly
             exactGridPending = { x1: 30 / 750, y1: 155 / 880, x2: 720 / 750, y2: 850 / 880, cols: 5, rows: 5 };
-            loadBingoImageFromSrc(dataUrl, `${presetKey}_bingo_2007.png`);
+            loadBingoImageFromSrc(dataUrl, `${presetKey}_bingo_2007.png`, 'template');
             playRetroBeep(700, 0.06, 'square');
         }
 
@@ -2596,6 +2631,16 @@
             }, 2600);
         }
 
+        function saveUrlAs(dataUrl, fileName) {
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = dataUrl;
+            link.rel = 'noopener';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+        }
+
         function downloadBingo() {
             if (!isImageLoaded) {
                 showToast("Upload or pick a bingo card first!");
@@ -2616,13 +2661,7 @@
                 return;
             }
 
-            const link = document.createElement('a');
-            link.download = fileName;
-            link.href = dataUrl;
-            link.rel = 'noopener';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
+            saveUrlAs(dataUrl, fileName);
 
             isExporting = false;
             renderCanvas();
@@ -2789,8 +2828,9 @@
         /**************************************************************
          * SAVED BOARD (localStorage)
          * The uploaded card, its grid calibration, every circle and the
-         * stamp settings survive a reload. Opening a new card replaces
-         * what was saved.
+         * stamp settings survive a reload. This slot only holds the card
+         * on the board right now; every card also goes to CardHistory
+         * (assets/card-history.js), which is what "My Cards" shows.
          **************************************************************/
         const STORAGE_KEY = 'mybingo.savedBoard.v1';
         let boardFileName = 'emo_bingo_2007.png';
@@ -2798,6 +2838,19 @@
         let cachedBoardImage = null;    // serialized card, reused between saves
         let cachedBoardImageFor = null;
         let saveTimer = null;
+        let boardCardId = '';           // this card's entry in CardHistory
+        let boardSource = 'template';   // 'template' or 'upload'
+        let boardUpdatedAt = 0;         // last real change, not last write
+        let boardSignature = '';
+        let historyWarned = false;
+
+        function newCardId() {
+            return `card-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        function currentBoardSignature() {
+            return JSON.stringify([gridConfig, Array.from(marks.values()), document.getElementById('perfect-symmetry').checked]);
+        }
 
         function boardImageForStorage() {
             if (cachedBoardImageFor === baseImage && cachedBoardImage) return cachedBoardImage;
@@ -2839,24 +2892,113 @@
             }, 120);
         }
 
+        function flushSave() {
+            if (!saveTimer) return;
+            clearTimeout(saveTimer);
+            saveTimer = null;
+            writeState();
+        }
+
         function writeState() {
             if (!isImageLoaded) return;
             const image = boardImageForStorage();
             if (!image) return; // a board is only worth restoring together with its picture
 
+            const signature = currentBoardSignature();
+            if (signature !== boardSignature) {
+                boardSignature = signature;
+                boardUpdatedAt = Date.now();
+            }
+            const board = {
+                v: 1,
+                fileName: boardFileName,
+                source: boardSource,
+                updatedAt: boardUpdatedAt,
+                grid: { x1: gridConfig.x1, y1: gridConfig.y1, x2: gridConfig.x2, y2: gridConfig.y2, cols: gridConfig.cols, rows: gridConfig.rows },
+                marks: Array.from(marks.values()),
+                stamp: { type: currentStamp.type, color: currentStamp.color, opacity: currentStamp.opacity },
+                symmetric: !!document.getElementById('perfect-symmetry').checked
+            };
+
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    v: 1,
-                    fileName: boardFileName,
-                    image: image,
-                    grid: { x1: gridConfig.x1, y1: gridConfig.y1, x2: gridConfig.x2, y2: gridConfig.y2, cols: gridConfig.cols, rows: gridConfig.rows },
-                    marks: Array.from(marks.values()),
-                    stamp: { type: currentStamp.type, color: currentStamp.color, opacity: currentStamp.opacity },
-                    symmetric: !!document.getElementById('perfect-symmetry').checked
-                }));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({ cardId: boardCardId, image: image }, board)));
             } catch (err) {
                 console.warn('Board not saved (storage unavailable or full):', err);
             }
+            writeHistory(board, image);
+        }
+
+        function writeHistory(board, image) {
+            const card = Object.assign({ id: boardCardId, bingos: achievedBingos.size, thumb: '' }, board);
+            try {
+                const full = renderFinishedCard(baseImage, board.grid, board.marks, board.symmetric);
+                const small = document.createElement('canvas');
+                small.width = 320;
+                small.height = Math.max(1, Math.round(320 * full.height / full.width));
+                const smallCtx = small.getContext('2d');
+                smallCtx.fillStyle = '#ffffff';
+                smallCtx.fillRect(0, 0, small.width, small.height);
+                smallCtx.drawImage(full, 0, 0, small.width, small.height);
+                card.thumb = small.toDataURL('image/jpeg', 0.8);
+            } catch (err) { /* a card without a preview is still worth keeping */ }
+
+            CardHistory.save(card, image).then((changed) => {
+                if (changed && window.drawCards) window.drawCards();
+            }).catch((err) => {
+                console.warn('Card not added to My Cards:', err);
+                if (historyWarned) return;
+                historyWarned = true;
+                showToast("Couldn't save to My Cards. Storage is full or blocked, so download this one!");
+            });
+        }
+
+        // Put a card from CardHistory back on the board, marks and all
+        async function openSavedCard(id) {
+            flushSave();
+            if (id !== boardCardId) {
+                const card = await CardHistory.get(id).catch(() => null);
+                if (!card) { showToast("Couldn't open that card."); return; }
+                loadSnapshot(Object.assign({ cardId: card.id }, card));
+            }
+            location.hash = '#/';
+        }
+
+        async function downloadSavedCard(id) {
+            flushSave();
+            try {
+                const card = await CardHistory.get(id);
+                const img = new Image();
+                img.src = card.image;
+                await img.decode();
+                const fileName = String(card.fileName).replace(/\.[^.]*$/, '').replace(/[^\w-]+/g, '_') + '_filled.png';
+                saveUrlAs(renderFinishedCard(img, card.grid, card.marks, card.symmetric).toDataURL('image/png'), fileName);
+                showToast('💾 Saved to your device: ' + fileName);
+            } catch (err) {
+                console.warn('Saved card download failed:', err);
+                showToast("Couldn't download that card.");
+            }
+        }
+
+        async function deleteSavedCard(id) {
+            if (!confirm('Delete this card from this browser? There is no undo.')) return;
+            const onBoard = id === boardCardId;
+            if (onBoard) {
+                // Otherwise the open board would save itself straight back
+                clearTimeout(saveTimer);
+                saveTimer = null;
+            }
+            try {
+                await CardHistory.remove(id);
+            } catch (err) {
+                showToast("Couldn't delete that card.");
+                return;
+            }
+            if (onBoard) {
+                try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+                loadPreset('emo');
+            }
+            if (window.drawCards) window.drawCards();
+            showToast('Card deleted.');
         }
 
         function applySavedBoard(snap) {
@@ -2904,7 +3046,11 @@
                 snap = null;
             }
             if (!snap || snap.v !== 1 || typeof snap.image !== 'string' || !snap.image) return false;
+            loadSnapshot(snap);
+            return true;
+        }
 
+        function loadSnapshot(snap) {
             const st = snap.stamp || {};
             if (typeof st.type === 'string') currentStamp.type = st.type;
             if (typeof st.color === 'string') currentStamp.color = st.color;
@@ -2912,8 +3058,9 @@
             syncStampUI(!!snap.symmetric);
 
             pendingRestore = snap;
-            loadBingoImageFromSrc(snap.image, snap.fileName || 'saved_board.png');
-            return true;
+            // Boards saved before My Cards existed have no source, only the template's file name
+            const source = snap.source || (/^(emo|internet|y2k)_bingo_2007\.png$/.test(snap.fileName) ? 'template' : 'upload');
+            loadBingoImageFromSrc(snap.image, snap.fileName || 'saved_board.png', source);
         }
 
         function syncStampUI(symmetric) {
@@ -2940,12 +3087,7 @@
         });
 
         // Don't lose a change still sitting in the save debounce when the tab goes away
-        window.addEventListener('pagehide', () => {
-            if (!saveTimer) return;
-            clearTimeout(saveTimer);
-            saveTimer = null;
-            writeState();
-        });
+        window.addEventListener('pagehide', flushSave);
     
 </script>
 
@@ -4229,6 +4371,12 @@
     /* -----------------------------------------------------------------
        COMMENTS
        ----------------------------------------------------------------- */
+    // Saved posts carry `at`; without it a comment from last month still says "Just Now"
+    function postedWhen(item, fallback) {
+        if (!Number.isFinite(item.at) || Date.now() - item.at < 60000) return fallback;
+        return 'Posted ' + new Date(item.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
     function commentRow(c, wallId) {
         const author = BY_ID[c.by] || BY_ID.me;
         const isMe = c.by === 'me';
@@ -4239,7 +4387,7 @@
                 <div class="flex items-baseline justify-between gap-2">
                     <a href="${isMe ? '#/' : '#/friend/' + author.id}" class="from">${esc(author.screenName)}</a>
                 </div>
-                <div class="meta">${esc(c.date || 'Posted Just Now')}</div>
+                <div class="meta">${esc(postedWhen(c, c.date || 'Posted Just Now'))}</div>
                 <p>${esc(c.text)}</p>
                 ${actions}
             </div>
@@ -4516,11 +4664,11 @@
         const composer = (window.MSX && window.MSX.blogComposer) ? window.MSX.blogComposer() : '';
         const posts = extra.concat(BLOG).map(function (p) {
             const author = BY_ID[p.by];
-            return `<section class="mod"><div class="mod-head"><span>${esc(p.title)}</span><span class="text-[9px]">${esc(p.date)}</span></div>
+            return `<section class="mod"><div class="mod-head"><span>${esc(p.title)}</span><span class="text-[9px]">${esc(postedWhen(p, p.date))}</span></div>
                 <div class="mod-body">
                     <div class="flex items-center gap-2 mb-1.5">
                         <a href="${p.by === 'me' ? '#/' : '#/friend/' + p.by}" class="w-8 h-8 border border-[#39ff14] block overflow-hidden">${emoAvatar(author.avatar)}</a>
-                        <div class="text-[9.5px]">posted by <a href="${p.by === 'me' ? '#/' : '#/friend/' + p.by}" class="font-bold">${esc(author.screenName)}</a><br><span class="text-[#777]">${esc(p.date)} &middot; 12 comments &middot; 3 kudos</span></div>
+                        <div class="text-[9.5px]">posted by <a href="${p.by === 'me' ? '#/' : '#/friend/' + p.by}" class="font-bold">${esc(author.screenName)}</a><br><span class="text-[#777]">${esc(postedWhen(p, p.date))} &middot; 12 comments &middot; 3 kudos</span></div>
                     </div>
                     <p class="whitespace-pre-line text-[10.5px] leading-6">${esc(p.body)}</p>
                     ${(window.MSX && window.MSX.blogComments) ? window.MSX.blogComments(p) : '<div class="mt-2 text-[9px] text-[#777]">Filed under: feelings, nothing, 2008</div>'}
@@ -4571,7 +4719,7 @@
         const items = (world.bulletins || []).concat(extra).concat(BULLETINS).map(function (b) {
             const author = BY_ID[b.by] || BY_ID.me;
             const authorHref = b.by === 'me' ? '#/' : '#/friend/' + author.id;
-            return `<section class="mod"><div class="mod-head" style="background:#ff6600;"><span>${esc(b.title)}</span><span class="text-[9px]">${esc(b.date)}</span></div>
+            return `<section class="mod"><div class="mod-head" style="background:#ff6600;"><span>${esc(b.title)}</span><span class="text-[9px]">${esc(postedWhen(b, b.date))}</span></div>
                 <div class="mod-body">
                     <div class="flex items-center gap-2 mb-1.5">
                         <a href="${authorHref}" class="w-6 h-6 border border-[#39ff14] block overflow-hidden">${emoAvatar(author.avatar)}</a>
@@ -4600,7 +4748,7 @@
         event.preventDefault();
         const title = $('bulletin-title').value.trim(), body = $('bulletin-body').value.trim();
         if (!title || !body) { showToast('A bulletin needs a subject and a message.'); return; }
-        world.bulletins.unshift({ by:'me', title, body, date:'Just now', localId: Date.now().toString(36) + Math.random().toString(36).slice(2) });
+        world.bulletins.unshift({ by:'me', title, body, date:'Just now', at: Date.now(), localId: Date.now().toString(36) + Math.random().toString(36).slice(2) });
         if (saveWorld()) showToast('Bulletin posted locally!'); render();
     };
     window.deleteBulletin = function (id) {
@@ -4736,7 +4884,7 @@ const unreadN = inbox.filter(mailUnreadFlag).length;
 
         const sent = state.sent.length ? `<section class="mod"><div class="mod-head" style="background:#39ff14;"><span>Sent Mail</span></div>
             <div class="mod-body">${state.sent.map(function (s) {
-                return `<div class="border-b border-[#1c1c1c] py-1"><div class="text-[10px]">to <span class="text-[#39ff14]">${esc(BY_ID[s.to].screenName)}</span> &middot; ${esc(s.when)}</div><div class="text-[10px] text-[#c9c9c9]">${esc(s.subject)}</div></div>`;
+                return `<div class="border-b border-[#1c1c1c] py-1"><div class="text-[10px]">to <span class="text-[#39ff14]">${esc(BY_ID[s.to].screenName)}</span> &middot; ${esc(postedWhen(s, s.when))}</div><div class="text-[10px] text-[#ffd0e3] font-bold">${esc(s.subject)}</div><p class="text-[10px] text-[#c9c9c9] whitespace-pre-line break-words">${esc(s.body)}</p></div>`;
             }).join('')}</div></section>` : '';
 
         return pageWrap('Mail', `
@@ -4776,6 +4924,46 @@ function toggleMail(id) {
         state.openMail = null;
         saveWorld();
         render();
+    };
+
+    function pageCards() {
+        return pageWrap('My Cards', '<div id="cards-list" aria-live="polite"><div class="text-[10px] text-[#8a8a8a] text-center py-4">digging thru ur cards...</div></div>',
+            { sub: 'every card u uploaded or stamped, saved in this browser only. clearing ur site data deletes them, so download the good ones.' });
+    }
+
+    // Fills #cards-list; the bingo engine calls it again whenever a card is saved or deleted
+    window.drawCards = async function () {
+        if (!$('cards-list')) return;
+        flushSave();
+        let cards = null;
+        try { cards = await CardHistory.list(); } catch (err) { console.warn('My Cards unavailable:', err); }
+        const box = $('cards-list');
+        if (!box) return; // they already clicked away
+        if (!cards || !cards.length) {
+            box.innerHTML = mod(cards ? 'No cards yet' : 'Storage is blocked', `<p class="mb-2">${cards
+                ? 'Upload a bingo card or stamp a square on a template and it shows up here.'
+                : 'This browser is not letting the page save anything, so there is no history to show. Private windows can do this.'}</p>
+                <a href="#/" class="myspace-btn inline-block">Go play bingo</a>`);
+            return;
+        }
+        box.innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + cards.map(function (c) {
+            const name = esc(c.fileName);
+            const bingos = Number(c.bingos) || 0;
+            const when = new Date(c.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+            return `<div class="mod min-w-0"><div class="mod-body text-center">
+                <button type="button" class="block w-full bg-black border border-[#333] hover:border-[#39ff14]" onclick="openSavedCard('${c.id}')" aria-label="Open ${name}">
+                    ${c.thumb ? `<img src="${esc(c.thumb)}" alt="" class="w-full h-56 object-contain">` : '<span class="block py-20">no preview</span>'}
+                </button>
+                <div class="font-bold text-[11px] text-[#ffd0e3] truncate mt-1.5" title="${name}">${name}</div>
+                <div class="text-[9px] text-[#9a9a9a]">${c.source === 'upload' ? 'ur upload' : 'template'} &middot; ${esc(when)}</div>
+                <div class="text-[10px] ${bingos ? 'text-[#39ff14] font-bold' : 'text-[#cfcfcf]'}">${c.marks.length} of ${Number(c.grid.cols) * Number(c.grid.rows)} squares &middot; ${bingos} bingo${bingos === 1 ? '' : 's'}</div>
+                <div class="flex flex-wrap gap-1 justify-center mt-1.5">
+                    <button type="button" class="myspace-btn" onclick="downloadSavedCard('${c.id}')" aria-label="Download ${name}">💾 Download</button>
+                    <button type="button" class="myspace-btn" onclick="openSavedCard('${c.id}')" aria-label="Keep playing ${name}">Keep Playing</button>
+                    <button type="button" class="myspace-btn" onclick="deleteSavedCard('${c.id}')" aria-label="Delete ${name}">🗑️ Delete</button>
+                </div>
+            </div></div>`;
+        }).join('') + '</div>';
     };
 
     function pageGroups() {
@@ -4973,7 +5161,7 @@ function toggleMail(id) {
         return `<section class="mod"><div class="mod-head" style="background:#333;color:#fff;"><span>Similar Threads</span><span class="text-[9px]">automatic &middot; mostly wrong</span></div>
             <div class="mod-body p-0">${list.map(function (t) {
                 return `<div class="forum-thread-row" style="grid-template-columns:minmax(0,1fr) 74px">
-                    <div class="min-w-0"><a href="#/forum/t/${t.id}" class="text-[#ffd0e3]">${esc(t.title)}</a><div class="text-[9px] text-[#8a8a8a]">by ${esc(forumAuthor(t.author).screenName)} &middot; ${esc(t.when)}</div></div>
+                    <div class="min-w-0"><a href="#/forum/t/${t.id}" class="text-[#ffd0e3]">${esc(t.title)}</a><div class="text-[9px] text-[#8a8a8a]">by ${esc(forumAuthor(t.author).screenName)} &middot; ${esc(postedWhen(t.posts[0] || t, t.when))}</div></div>
                     <div class="counts">${forumReplies(t)} replies<br>${forumViews(t).toLocaleString()} views</div>
                 </div>`;
             }).join('')}</div></section>`;
@@ -5108,10 +5296,10 @@ function toggleMail(id) {
             <div class="min-w-0">
                 <span class="forum-ico">${thread.fresh ? '🔥' : '💬'}</span>${forumBadges(thread)}
                 <a href="#/forum/t/${thread.id}" class="font-bold text-[#ffd0e3] hover:underline">${esc(thread.title)}</a>
-                <div class="text-[9px] text-[#8a8a8a]">started by ${forumPersonLink(thread.author)} &middot; ${esc(thread.when)}</div>
+                <div class="text-[9px] text-[#8a8a8a]">started by ${forumPersonLink(thread.author)} &middot; ${esc(postedWhen(thread.posts[0], thread.when))}</div>
             </div>
             <div class="counts">${forumReplies(thread)} replies<br>${forumViews(thread).toLocaleString()} views</div>
-            <div class="last">${esc(lastAuthor.screenName)}<br>${esc(last.when)}</div>
+            <div class="last">${esc(lastAuthor.screenName)}<br>${esc(postedWhen(last, last.when))}</div>
         </div>`;
     }
 
@@ -5161,7 +5349,7 @@ function toggleMail(id) {
             </div>
             <div class="forum-post-body">
                 <div class="forum-post-meta">
-                    <span>Posted: ${esc(post.when)} &middot; <a href="#post-${index + 1}" class="forum-link">#${index + 1}</a>${unread ? ' <span class="forum-badge new">unread</span>' : ''}${post.by === thread.author ? ' <span class="forum-note">(started the thread)</span>' : ''}</span>
+                    <span>Posted: ${esc(postedWhen(post, post.when).replace(/^Posted (?=\w+ \d)/, ''))} &middot; <a href="#post-${index + 1}" class="forum-link">#${index + 1}</a>${unread ? ' <span class="forum-badge new">unread</span>' : ''}${post.by === thread.author ? ' <span class="forum-note">(started the thread)</span>' : ''}</span>
                     <span>post ${index + 1} of ${thread.posts.length}</span>
                 </div>
                 ${forumQuotes(post)}
@@ -5199,7 +5387,7 @@ function toggleMail(id) {
                     ${forumSubforums(b)}
                     <div class="forum-board-meta mt-0.5"><span class="${fresh ? 'text-[#ff0066]' : 'text-[#555]'}">${fresh ? '● new posts' : '○ no new posts'}</span> &middot; Moderated by ${b.mods.map(forumPersonLink).join(', ')} &middot; ${b.threads.length} threads &middot; ${posts} posts</div>
                 </div>
-                <div class="forum-board-last">last post<br><a href="${forumThreadHref(latest)}" class="text-[#ff9cc2]">${esc(latest.title)}</a><br>by ${esc(forumAuthor(last.by).screenName)} &middot; ${esc(last.when)}</div>
+                <div class="forum-board-last">last post<br><a href="${forumThreadHref(latest)}" class="text-[#ff9cc2]">${esc(latest.title)}</a><br>by ${esc(forumAuthor(last.by).screenName)} &middot; ${esc(postedWhen(last, last.when))}</div>
             </div>`;
         }).join('');
 
@@ -5344,6 +5532,7 @@ function toggleMail(id) {
         const unreadCount = Math.max(0, total - firstUnseen);
         const postsHtml = slice.map(function (p, i) { return forumPostHtml(p, start + i, thread, firstUnseen); }).join('');
         state.forum.seen[thread.id] = total;
+        if (window.MSX && window.MSX.save) window.MSX.save();
         const pager = forumPager(thread.id, current, pages);
         const reading = FRIENDS.filter(function (f) { return f.online; }).slice(0, 2);
 
@@ -5426,7 +5615,7 @@ function toggleMail(id) {
             </div>
             ${forumJump()}
             ${forumFooter()}
-        `, { sub: 'started by ' + esc(forumAuthor(thread.author).screenName) + ' &middot; ' + esc(thread.when) + ' &middot; ' + forumReplies(thread) + ' replies' });
+        `, { sub: 'started by ' + esc(forumAuthor(thread.author).screenName) + ' &middot; ' + esc(postedWhen(thread.posts[0], thread.when)) + ' &middot; ' + forumReplies(thread) + ' replies' });
     }
 
     function pageForumNew(boardId) {
@@ -5602,6 +5791,14 @@ function toggleMail(id) {
             document.title = 'Mail // MySpace';
             nav = 'mail';
 
+        } else if (kind === 'cards') {
+            document.body.classList.add('page-mode');
+            pv.classList.remove('hidden');
+            pv.innerHTML = pageCards();
+            drawCards();
+            document.title = 'My Cards // MySpace';
+            nav = 'cards';
+
         } else if (kind === 'groups') {
             document.body.classList.add('page-mode');
             pv.classList.remove('hidden');
@@ -5694,7 +5891,7 @@ function toggleMail(id) {
         const text = (box.value || '').trim();
         if (!text) { showToast('type something first, lurker'); return; }
         if (!state.extraComments[id]) state.extraComments[id] = [];
-        state.extraComments[id].unshift({ by: 'me', date: 'Posted Just Now', text: text });
+        state.extraComments[id].unshift({ id: 'wall' + Date.now(), at: Date.now(), by: 'me', date: 'Posted Just Now', text: text });
         saveWorld(); render();
         showToast('Comment posted! ' + (id === 'me' ? 'You signed your own wall. Bold.' : 'They will see it. They will overthink it.'));
     };
@@ -5711,7 +5908,7 @@ function toggleMail(id) {
         const subject = ($('compose-subject').value || 'omg hey').trim();
         const body = ($('compose-text').value || '').trim();
         if (!body) { showToast('write something!!'); return; }
-        state.sent.unshift({ to: to, subject: subject, body: body, when: 'Just Now' });
+        state.sent.unshift({ to: to, subject: subject, body: body, when: 'Just Now', at: Date.now() });
         saveWorld();
         $('compose-text').value = '';
         closeCompose();
@@ -5735,6 +5932,7 @@ function toggleMail(id) {
         if (previous !== undefined && thread.poll.options[previous]) thread.poll.options[previous].votes -= 1;
         thread.poll.options[index].votes += 1;
         state.forum.votes[threadId] = index;
+        if (window.MSX && window.MSX.save) window.MSX.save();
         render();
         showToast('Vote counted! democracy but make it scene.');
     };
@@ -5782,7 +5980,7 @@ function toggleMail(id) {
         const box = $('forum-reply-' + threadId);
         const text = (box && box.value ? box.value : '').trim();
         if (!text) { showToast('type something first, lurker'); return; }
-        thread.posts.push({ by: 'me', when: 'Posted Just Now', body: text });
+        thread.posts.push({ by: 'me', when: 'Posted Just Now', at: Date.now(), body: text });
         FORUM_POST_COUNTS.me += 1;
         state.forum.seen[threadId] = thread.posts.length;
         if (box) box.value = '';
@@ -5806,7 +6004,7 @@ function toggleMail(id) {
         board.threads.unshift({
             id: id, title: title, author: 'me', when: 'Posted Just Now', views: 1,
             sticky: false, locked: false,
-            posts: [{ by: 'me', when: 'Posted Just Now', body: body }]
+            posts: [{ by: 'me', when: 'Posted Just Now', at: Date.now(), body: body }]
         });
         FORUM_POST_COUNTS.me += 1;
         location.hash = '#/forum/t/' + id;
@@ -5821,7 +6019,8 @@ function toggleMail(id) {
 
     /* Replaces the bingo script's wall logger so bingo wins show up in the profile data */
     window.postFriendComment = function (text) {
-        state.botComments.unshift({ by: 'scene_bot', date: 'Posted Just Now', text: text });
+        state.botComments.unshift({ id: 'bot' + Date.now(), at: Date.now(), by: 'scene_bot', date: 'Posted Just Now', text: text });
+        if (window.MSX && window.MSX.save) window.MSX.save();
         const wall = $('comments-wall');
         const p = parseHash();
         if (wall && (p.path[0] === undefined || p.path[0] === 'home' || p.path[0] === 'profile')) {
