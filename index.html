@@ -3156,6 +3156,12 @@
             }
             if (!snap || snap.v !== 1 || typeof snap.image !== 'string' || !snap.image) return false;
 
+            // The page always opens on the 2000s emo template, so only a
+            // saved emo board is restored (its marks and stamp survive).
+            // A saved Net Addict, Scene Kid, or uploaded card falls through
+            // to loadPreset('emo') on DOMContentLoaded instead.
+            if (snap.fileName !== 'emo_bingo_2007.png') return false;
+
             const st = snap.stamp || {};
             if (typeof st.type === 'string') currentStamp.type = st.type;
             if (typeof st.color === 'string') currentStamp.color = st.color;
@@ -3185,7 +3191,8 @@
             if (symmetric !== undefined) document.getElementById('perfect-symmetry').checked = !!symmetric;
         }
 
-        // Restore the saved board if there is one, otherwise start on the default emo card
+        // Always open on the 2007 Emo template; restoreState() only
+        // resurrects a previously saved emo board (see the gate above).
         window.addEventListener('DOMContentLoaded', () => {
             if (!restoreState()) loadPreset('emo');
         });
