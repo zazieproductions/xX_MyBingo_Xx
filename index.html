@@ -910,29 +910,297 @@
         <aside id="col-left" class="space-y-3 min-w-0">
             <div id="left-modules" class="space-y-3"></div>
             <div id="music-slot">
-                <!-- MY PROFILE SONG (ids used by the bingo synth player) -->
-                <section class="mod">
-                    <div class="mod-head" style="background:#39ff14;"><span>My Music</span><span class="text-[9px]">128kbps</span></div>
-                    <div class="mod-body">
-                        <div class="flex items-center justify-between gap-1.5 bg-black border border-gray-600 p-1.5">
-                            <button id="music-toggle" onclick="toggleSynthAudio()" class="w-7 h-7 bg-[#ff0066] text-black font-bold flex items-center justify-center border border-white hover:bg-[#39ff14] flex-none">▶</button>
-                            <div class="min-w-0 text-left">
-                                <div class="text-[8.5px] font-bold text-[#39ff14] font-pixel tracking-wider">NOW PLAYING:</div>
-<div class="text-[10px] text-white font-bold truncate" id="now-playing-title">I_Clicked_Squares_Not_Tragedies.mp3</div>
-                                <div class="text-[9px] text-gray-400" id="now-playing-by">8-bit emo (press play)</div>
-                            </div>
-                            <div class="flex items-end space-x-0.5 h-6 px-0.5 flex-none" id="eq-bars">
-                                <div class="w-1 bg-[#ff0066] h-2 transition-all duration-150"></div>
-                                <div class="w-1 bg-[#39ff14] h-4 transition-all duration-150"></div>
-                                <div class="w-1 bg-[#00ffff] h-3 transition-all duration-150"></div>
-                                <div class="w-1 bg-[#ff0066] h-5 transition-all duration-150"></div>
-                            </div>
-                        </div>
-                        <label class="flex items-center gap-1 cursor-pointer text-[9px] text-gray-400 mt-1">
-                            <input type="checkbox" id="sfx-toggle" checked class="accent-[#ff0066]">
-                            Stamp Sound Effects
-                        </label>
+                <!-- AUTHENTIC MID-2000s FLASH-ERA MYSPACE MUSIC PLAYER -->
+                <section class="ms-flash-player" aria-label="MySpace Profile Music Player">
+                    <style>
+                        .ms-flash-player {
+                            background: linear-gradient(180deg, #525252 0%, #2a2a2a 18%, #161616 50%, #0d0d0d 52%, #1d1d1d 100%);
+                            border: 2px solid #8c8c8c;
+                            border-right-color: #1a1a1a;
+                            border-bottom-color: #1a1a1a;
+                            box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(0,0,0,0.8), 0 3px 8px rgba(0,0,0,0.75);
+                            font-family: "Courier New", Courier, monospace;
+                            color: #d8ffd8;
+                            padding: 4px;
+                            border-radius: 3px;
+                        }
+                        .ms-fp-titlebar {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            background: linear-gradient(180deg, #777 0%, #3a3a3a 48%, #222 52%, #333 100%);
+                            border: 1px solid #000;
+                            padding: 2px 5px;
+                            margin-bottom: 4px;
+                            font-family: Verdana, Arial, sans-serif;
+                            font-size: 9px;
+                            font-weight: bold;
+                            letter-spacing: 0.4px;
+                            color: #fff;
+                            text-shadow: 0 1px 1px #000;
+                        }
+                        .ms-fp-lcd {
+                            background: #081208;
+                            border: 2px inset #4a4a4a;
+                            padding: 4px 5px;
+                            box-shadow: inset 0 0 10px rgba(57,255,20,0.18);
+                            margin-bottom: 4px;
+                        }
+                        .ms-fp-marquee-wrap {
+                            overflow: hidden;
+                            white-space: nowrap;
+                            font-size: 10px;
+                            font-weight: bold;
+                            color: #39ff14;
+                            text-shadow: 0 0 4px rgba(57,255,20,0.6);
+                        }
+                        .ms-fp-marquee {
+                            display: inline-block;
+                            padding-left: 100%;
+                            animation: msMarquee 11s linear infinite;
+                        }
+                        @keyframes msMarquee {
+                            0% { transform: translateX(0); }
+                            100% { transform: translateX(-100%); }
+                        }
+                        .ms-fp-meta {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            font-size: 8px;
+                            color: #79e66d;
+                            margin-top: 2px;
+                            letter-spacing: 0.3px;
+                        }
+                        .ms-fp-eq {
+                            display: flex;
+                            align-items: flex-end;
+                            gap: 2px;
+                            height: 16px;
+                            margin-top: 3px;
+                            background: #040904;
+                            border: 1px solid #1f331f;
+                            padding: 1px 2px;
+                        }
+                        .ms-fp-eq span {
+                            flex: 1;
+                            background: linear-gradient(180deg, #ff0066 0%, #ffee00 35%, #39ff14 100%);
+                            height: 18%;
+                            animation: msEq 0.7s ease-in-out infinite alternate;
+                            animation-play-state: paused;
+                        }
+                        .ms-flash-player.is-playing .ms-fp-eq span {
+                            animation-play-state: running;
+                        }
+                        .ms-fp-marquee {
+                            display: inline-block;
+                            padding-left: 100%;
+                            animation: msMarquee 11s linear infinite;
+                            animation-play-state: paused;
+                        }
+                        .ms-flash-player.is-playing .ms-fp-marquee {
+                            animation-play-state: running;
+                        }
+                        @keyframes msEq {
+                            0% { height: 20%; }
+                            100% { height: 100%; }
+                        }
+                        .ms-fp-controls {
+                            display: flex;
+                            align-items: center;
+                            gap: 3px;
+                            margin-bottom: 4px;
+                        }
+                        .ms-fp-btn {
+                            background: linear-gradient(180deg, #6e6e6e 0%, #3d3d3d 48%, #1e1e1e 52%, #2c2c2c 100%);
+                            border: 1px solid #9e9e9e;
+                            border-right-color: #000;
+                            border-bottom-color: #000;
+                            color: #e8e8e8;
+                            font-size: 9px;
+                            font-weight: bold;
+                            height: 20px;
+                            min-width: 22px;
+                            padding: 0 4px;
+                            cursor: pointer;
+                            text-shadow: 0 1px 0 #000;
+                            display: inline-flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+                        .ms-fp-btn:hover {
+                            background: linear-gradient(180deg, #ff3385 0%, #ff0066 48%, #b30047 52%, #d40055 100%);
+                            color: #fff;
+                        }
+                        .ms-fp-btn:active {
+                            border-color: #000;
+                            border-right-color: #9e9e9e;
+                            border-bottom-color: #9e9e9e;
+                        }
+                        .ms-fp-scrubber {
+                            flex: 1;
+                            height: 8px;
+                            background: #0a0a0a;
+                            border: 1px inset #555;
+                            position: relative;
+                            overflow: hidden;
+                        }
+                        .ms-fp-scrubber-fill {
+                            width: 38%;
+                            height: 100%;
+                            background: linear-gradient(90deg, #39ff14, #00ffff);
+                            box-shadow: 0 0 4px #39ff14;
+                        }
+                        .ms-fp-deck-toggle {
+                            background: #141414;
+                            border: 1px solid #444;
+                            color: #39ff14;
+                            font-family: Verdana, Arial, sans-serif;
+                            font-size: 8px;
+                            font-weight: bold;
+                            padding: 1px 4px;
+                            cursor: pointer;
+                            letter-spacing: 0.4px;
+                        }
+                        .ms-fp-deck-toggle:hover {
+                            color: #fff;
+                            border-color: #ff0066;
+                        }
+                        .ms-fp-playlist {
+                            border: 2px inset #4a4a4a;
+                            background: #050505;
+                            overflow: hidden;
+                        }
+                        .ms-fp-playlist.is-collapsed {
+                            display: none;
+                        }
+                        .ms-fp-footer {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            font-family: Verdana, Arial, sans-serif;
+                            font-size: 7.5px;
+                            color: #a8a8a8;
+                            margin-top: 3px;
+                            padding: 0 1px;
+                        }
+                    </style>
+
+                    <div class="ms-fp-titlebar">
+                        <span>♪ xX_MY_PLAYER_Xx v2.007</span>
+                        <span class="text-[#39ff14]" id="ms-fp-status">● READY</span>
                     </div>
+
+                    <div class="ms-fp-lcd">
+                        <div class="ms-fp-marquee-wrap">
+                            <span class="ms-fp-marquee" id="now-playing-title">*** xX_MY_PROFILE_MIX_Xx.mp3 — PRESS PLAY ***</span>
+                        </div>
+                        <div class="ms-fp-meta">
+                            <span id="now-playing-by">128 KBPS · 44 KHZ</span>
+                            <span id="ms-fp-time">00:00 / 03:45</span>
+                        </div>
+                        <div class="ms-fp-eq" id="eq-bars" aria-hidden="true">
+                            <span style="animation-delay:0ms"></span>
+                            <span style="animation-delay:110ms"></span>
+                            <span style="animation-delay:220ms"></span>
+                            <span style="animation-delay:70ms"></span>
+                            <span style="animation-delay:310ms"></span>
+                            <span style="animation-delay:150ms"></span>
+                            <span style="animation-delay:260ms"></span>
+                            <span style="animation-delay:40ms"></span>
+                            <span style="animation-delay:190ms"></span>
+                            <span style="animation-delay:330ms"></span>
+                        </div>
+                    </div>
+
+                    <div style="position:relative;border:2px inset #666;background:#050505;overflow:hidden;border-radius:3px;box-shadow:0 0 8px rgba(57,255,20,0.28), inset 0 0 8px rgba(0,0,0,0.9);">
+                        <iframe
+                            id="ms-fp-frame"
+                            src="https://open.spotify.com/embed/playlist/7bgLlf1zw9BuqbuIU6MIvg?utm_source=generator&theme=0"
+                            width="100%"
+                            height="80"
+                            frameborder="0"
+                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                            title="MySpace Playlist Audio Player"
+                            style="display:block;border:0;filter:contrast(1.18) saturate(1.35) hue-rotate(285deg);"
+                        ></iframe>
+                        <!-- Subtle CRT scanlines overlay (pointer-events:none so play button stays 100% clickable) -->
+                        <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.22) 0px,rgba(0,0,0,0.22) 1px,transparent 1px,transparent 3px);mix-blend-mode:multiply;"></div>
+                    </div>
+
+                    <div class="ms-fp-footer">
+                        <span>FLASH 8.0 · DIY CSS</span>
+                        <span class="text-[#ff66aa]">♥ AUTO-PLAY SKIN</span>
+                    </div>
+                    <script>
+                        (function () {
+                            const TRACKS = [
+                                "*** xX_MY_PROFILE_MIX_Xx.mp3 ***",
+                                "*** TRACK 02 :: 2AM_SIDE_BANGS.mp3 ***",
+                                "*** TRACK 03 :: MALL_GOTH_ANTHEM.mp3 ***",
+                                "*** TRACK 04 :: TOP_8_DRAMA.mp3 ***"
+                            ];
+                            let playing = false;
+                            let trackIdx = 0;
+                            let elapsed = 0;
+                            let timer = null;
+
+                            function fmt(sec) {
+                                const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                                const s = String(sec % 60).padStart(2, '0');
+                                return m + ':' + s;
+                            }
+
+                            function syncUI() {
+                                const root = document.querySelector('.ms-flash-player');
+                                const btn = document.getElementById('ms-fp-play');
+                                const st = document.getElementById('ms-fp-status');
+                                const title = document.getElementById('now-playing-title');
+                                const time = document.getElementById('ms-fp-time');
+                                const bar = document.getElementById('ms-fp-bar');
+                                if (root) root.classList.toggle('is-playing', playing);
+                                if (btn) btn.textContent = playing ? '❚❚' : '►';
+                                if (st) st.textContent = playing ? '● PLAYING' : '● READY';
+                                if (title) title.textContent = TRACKS[trackIdx];
+                                if (time) time.textContent = fmt(elapsed) + ' / 03:45';
+                                if (bar) bar.style.width = Math.min(100, (elapsed / 225) * 100) + '%';
+                            }
+
+                            window.msPlayerToggle = function () {
+                                playing = !playing;
+                                if (playing) {
+                                    if (!timer) {
+                                        timer = setInterval(function () {
+                                            elapsed = (elapsed + 1) % 225;
+                                            syncUI();
+                                        }, 1000);
+                                    }
+                                } else {
+                                    if (timer) { clearInterval(timer); timer = null; }
+                                }
+                                syncUI();
+                            };
+
+                            window.msPlayerStop = function () {
+                                playing = false;
+                                elapsed = 0;
+                                if (timer) { clearInterval(timer); timer = null; }
+                                syncUI();
+                            };
+
+                            window.msPlayerNext = function () {
+                                trackIdx = (trackIdx + 1) % TRACKS.length;
+                                elapsed = 0;
+                                syncUI();
+                            };
+
+                            window.msPlayerPrev = function () {
+                                trackIdx = (trackIdx - 1 + TRACKS.length) % TRACKS.length;
+                                elapsed = 0;
+                                syncUI();
+                            };
+                        })();
+                    </script>
                 </section>
             </div>
         </aside>
@@ -2663,29 +2931,12 @@
             }
         }
 
-        function playRetroBeep(freq = 440, duration = 0.07, type = 'square', music = false) {
-            if (!music && !document.getElementById('sfx-toggle').checked) return;
-            try {
-                ensureAudioCtx();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
+        function playRetroBeep() {
+            // Bingo click/stamp sound effects disabled.
         }
 
         function playBingoWinFanfare() {
-            if (!document.getElementById('sfx-toggle').checked) return;
-            const notes = [523.25, 659.25, 783.99, 1046.50];
-            notes.forEach((n, idx) => {
-                setTimeout(() => playRetroBeep(n, 0.14, 'square'), idx * 110);
-            });
+            // Bingo win sound effects disabled.
         }
 
         // Emo Chiptune Arpeggio Loop (Black Parade / Pop-Punk Vibe)
