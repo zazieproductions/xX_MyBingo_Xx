@@ -836,7 +836,10 @@
     }
 
     function ensureStrangers() {
-        STRANGERS.forEach(function (p) { api.BY_ID[p.id] = p; });
+        STRANGERS.forEach(function (p) {
+            api.BY_ID[p.id] = p;
+            if (api.attachProfilePhoto) api.attachProfilePhoto(p);
+        });
         world.accepted.forEach(function (id) {
             const p = strangerById(id);
             if (!p) return;

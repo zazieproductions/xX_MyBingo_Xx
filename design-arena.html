@@ -3628,7 +3628,10 @@
         jared: 'assets/forum/jared.jpg',
         riley: 'assets/forum/riley.jpg',
         tom: 'assets/forum/tom.jpg',
-        ethan: 'assets/forum/ethan.jpg'
+        ethan: 'assets/forum/ethan.jpg',
+        helen: 'assets/forum/helen.jpg',
+        marcus: 'assets/forum/marcus.jpg',
+        priya: 'assets/forum/priya.jpg'
     };
 
     // Where each real photo came from. Also listed in assets/forum/CREDITS.md.
@@ -3647,7 +3650,10 @@
         { id: 'brittany', title: 'Emo girl 01.jpg', author: 'José Serrano', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_girl_01.jpg' },
         { id: 'chase', title: 'Emo hair.jpg', author: 'Steevven1 (English Wikipedia)', lic: 'CC BY 2.5', licUrl: 'https://creativecommons.org/licenses/by/2.5', src: 'https://commons.wikimedia.org/wiki/File:Emo_hair.jpg' },
         { id: 'amara', title: 'Emo.jpg', author: 'Bri B.', lic: 'Public domain', licUrl: '', src: 'https://commons.wikimedia.org/wiki/File:Emo.jpg' },
-        { id: 'toby', title: 'Emo Boy 02 posing 01.jpg', author: 'José Miguel Serrano', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_Boy_02_posing_01.jpg' }
+        { id: 'toby', title: 'Emo Boy 02 posing 01.jpg', author: 'José Miguel Serrano', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_Boy_02_posing_01.jpg' },
+        { id: 'helen', title: 'Labret Emo.jpg', author: 'Lauren Gray', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Labret_Emo.jpg' },
+        { id: 'marcus', title: 'Emo wind (2191875504).jpg', author: 'Marcus Quigmire', lic: 'CC BY-SA 2.0', licUrl: 'https://creativecommons.org/licenses/by-sa/2.0', src: 'https://commons.wikimedia.org/wiki/File:Emo_wind_(2191875504).jpg' },
+        { id: 'priya', title: 'Lexi lush.png', author: 'scene_queenz', lic: 'CC BY 2.0', licUrl: 'https://creativecommons.org/licenses/by/2.0', src: 'https://commons.wikimedia.org/wiki/File:Lexi_lush.png' }
     ];
 
     // Small 192px copies for the little picture slots all over the site
@@ -3656,11 +3662,16 @@
         PROFILE_THUMBS[id] = PROFILE_PHOTOS[id].replace('assets/forum/', 'assets/forum/thumbs/');
     });
 
-    // Hand the pictures to the people once, before anything renders
-    [ME].concat(FRIENDS).forEach(function (p) {
+    // Give one character their real photo and small copy.
+    // Also called for the people myspace-plus.js adds later (helen, marcus, priya).
+    function attachProfilePhoto(p) {
+        if (!p || !p.avatar) return;
         if (PROFILE_PHOTOS[p.id]) p.avatar.photo = PROFILE_PHOTOS[p.id];
         if (PROFILE_THUMBS[p.id]) p.avatar.thumb = PROFILE_THUMBS[p.id];
-    });
+    }
+
+    // Hand the pictures to the people once, before anything renders
+    [ME].concat(FRIENDS).forEach(attachProfilePhoto);
 
     // Forum account details. rep is out of 10 little blocks, like the old boards had.
     const FORUM_MEMBERS = {
@@ -5766,6 +5777,7 @@ window.MSWorld = world;
         ME: ME, FRIENDS: FRIENDS, BY_ID: BY_ID, BANDS: BANDS, BLOG: BLOG, MAIL: MAIL,
         BULLETINS: BULLETINS, GROUPS: GROUPS, state: state, render: render,
         commentRow: commentRow, wallComments: wallComments, friendTile: friendTile,
+        attachProfilePhoto: attachProfilePhoto,
         FORUM_BOARDS: FORUM_BOARDS, FORUM_POST_COUNTS: FORUM_POST_COUNTS
     };
     if (window.MSX && window.MSX.init) window.MSX.init(window.MSAPI);

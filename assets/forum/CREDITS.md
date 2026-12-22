@@ -2,6 +2,8 @@
 
 The characters in this demo are fictional. Their profile pictures are real emo / scene
 selfies found on Wikimedia Commons, each under a free license that allows reuse with credit.
+This includes `helen`, `marcus` and `priya`, the three extra people defined in
+`assets/myspace-plus.js`.
 Each picture was cropped square and resized to 512 px (192 px for `thumbs/`).
 
 `tom.jpg` (Tom Anderson) and the drawn fallback avatars are original art, not photos of real people.
@@ -23,6 +25,9 @@ Each picture was cropped square and resized to 512 px (192 px for `thumbs/`).
 | `chase` | Emo hair.jpg | Steevven1 (English Wikipedia) | CC BY 2.5 | https://commons.wikimedia.org/wiki/File:Emo_hair.jpg |
 | `amara` | Emo.jpg | Bri B. | Public domain | https://commons.wikimedia.org/wiki/File:Emo.jpg |
 | `toby` | Emo Boy 02 posing 01.jpg | José Miguel Serrano | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Emo_Boy_02_posing_01.jpg |
+| `helen` (xX_HTML_Helen_Xx) | Labret Emo.jpg | Lauren Gray | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Labret_Emo.jpg |
+| `marcus` (VFW_Marcus) | Emo wind (2191875504).jpg | Marcus Quigmire | CC BY-SA 2.0 | https://commons.wikimedia.org/wiki/File:Emo_wind_(2191875504).jpg |
+| `priya` (pixiecut_priya) | Lexi lush.png | scene_queenz | CC BY 2.0 | https://commons.wikimedia.org/wiki/File:Lexi_lush.png |
 
 License texts: CC BY 2.0 https://creativecommons.org/licenses/by/2.0 · CC BY 2.5
 https://creativecommons.org/licenses/by/2.5 · CC BY-SA 2.0 https://creativecommons.org/licenses/by-sa/2.0 ·
