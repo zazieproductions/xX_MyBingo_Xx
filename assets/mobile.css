@@ -1,0 +1,259 @@
+/* Phone and touch layout. assets/mobile.js puts .phone / .touch on <html>:
+   .phone  narrow screens, and phones held sideways
+   .touch  any screen driven by a finger, tablets included */
+
+html:not(.phone) .m-only { display: none !important; }
+html.phone .d-only { display: none !important; }
+html:not(.can-share) .share-only, html:not(.touch) .share-only { display: none !important; }
+
+/* ============================ any touch screen ============================ */
+html.touch { -webkit-tap-highlight-color: rgba(255, 0, 102, .35); }
+html.touch body { cursor: auto; }
+html.touch button, html.touch a, html.touch select, html.touch summary, html.touch label { touch-action: manipulation; }
+
+/* iOS zooms the whole page when a focused field is under 16px */
+html.touch body :is(input:not([type=checkbox], [type=radio], [type=range]), textarea, select) { font-size: 16px !important; }
+
+html.touch input[type=range] { height: 32px; background: linear-gradient(#000, #000) center / 100% 6px no-repeat; border: 0; touch-action: pan-y; }
+html.touch input[type=range]::-webkit-slider-runnable-track { height: 8px; background: #000; border: 1px solid var(--emo-pink); }
+html.touch input[type=range]::-webkit-slider-thumb { width: 22px; height: 28px; margin-top: -11px; border: 2px solid #000; }
+html.touch input[type=range]::-moz-range-thumb { width: 20px; height: 26px; border: 2px solid #000; border-radius: 0; background: var(--emo-lime); }
+html.touch input:is([type=checkbox], [type=radio]) { width: 20px; height: 20px; flex: none; }
+
+html.touch .myspace-btn { min-height: 40px; padding: 8px 12px; }
+html.touch a.myspace-btn { display: inline-flex; align-items: center; justify-content: center; }
+html.touch :is(.cbtn, .aim-buddy, .notif-item, .skin-swatch) { min-height: 40px; }
+html.touch .aim-buddy { padding: 8px 10px; }
+html.touch a.cbtn { display: flex; align-items: center; justify-content: center; }
+html.touch .aim-tab { min-height: 40px; }
+html.touch .aim-win-head { align-items: center; }
+html.touch .aim-win-head button { width: 36px; height: 36px; font-size: 15px; }
+html.touch #color-swatches button { width: 36px; height: 36px; }
+html.touch .mod-head button { min-width: 40px; min-height: 36px; margin: -3px -7px; }
+
+/* Tablets keep the desktop header, with room for a fingertip */
+html.touch:not(.phone) .navbar .wrap { gap: 0 6px; }
+html.touch:not(.phone) .navbar a, html.touch:not(.phone) .topbar .navlink, html.touch:not(.phone) .notif-btn { display: inline-block; padding: 9px 5px; font-size: 12px; }
+
+/* ================================= phones ================================= */
+html.phone {
+    --bar-h: 58px;
+    --safe-b: env(safe-area-inset-bottom, 0px);
+    --safe-l: env(safe-area-inset-left, 0px);
+    --safe-r: env(safe-area-inset-right, 0px);
+    --dock: calc(var(--bar-h) + var(--safe-b));
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+    scroll-padding: 64px 0 calc(var(--dock) + 12px);
+}
+html.phone body { font-size: 14px; padding-bottom: calc(var(--dock) + 8px); }
+html.phone.m-locked body { overflow: hidden; }
+html.phone .wrap { padding-left: calc(8px + var(--safe-l)); padding-right: calc(8px + var(--safe-r)); }
+
+/* ----- type: the desktop's 7.5–11px steps, moved up to 11–14px ----- */
+html.phone body :is([class*="text-[7"], [class*="text-[8"],
+    .forum-badge, .forum-post-author .author-meta, .forum-post-meta, .forum-sig, .forum-note, .forum-role, .forum-tags, .forum-subforums, .forum-load,
+    .forum-thread-head, .notif-when, .cal-label, .photo .cap, .ms-fp-titlebar, .ms-fp-meta, .ms-fp-footer) { font-size: 11.5px; }
+html.phone body :is([class*="text-[9"], .nav-badge, .statline, .comment .meta, .blog-meta, .mail-row .when, .footer-strip, .pill, .mini-head, .friend-tile,
+    .forum-crumbs, .forum-thread-row .counts, .forum-thread-row .last, .forum-board-meta, .forum-board-last, .forum-link, .forum-rep, .forum-legend,
+    .forum-toolbar, .forum-toolbar .forum-link, .forum-subforums .forum-link, .forum-pager, .cal-day, .event-day, .edit-label, .aim-group, .aim-logo, .im-typing, .im-name) { font-size: 12px; }
+html.phone body :is([class*="text-[10px]"], .detail-row, .cbtn, .tagline, .comment .from, .forum-quote, .forum-announce, .notif-item, .skin-swatch, .login-row,
+    .aim-head, .aim-foot, .forum-smilies button, .ms-fp-marquee-wrap) { font-size: 13px; }
+html.phone body :is([class*="text-[10.5px]"], .mod-body, .link-list li, .comment p, .blog-post p, .mail-row, .mail-body, .forum-thread-row, .update-row, .top8-row, .mod-head,
+    .glitter-banner-sub, .realname) { font-size: 13.5px; }
+html.phone body :is([class*="text-[11px]"], [class*="text-[12px]"], .myspace-btn, .aim-dock, .aim-buddy, .aim-log, .aim-win-head, .im-bubble) { font-size: 14px; }
+html.phone body :is(.screenname, .blog-post h3) { font-size: 18px; }
+html.phone body h1[class*="text-["] { font-size: 19px; }
+html.phone .leading-tight { line-height: 1.35; }
+
+/* ----- top bar: logo, search, alerts. The rest of the header scrolls away ----- */
+html.phone #site-header { display: contents; }
+html.phone .topbar { position: sticky; top: 0; z-index: 60; padding-top: env(safe-area-inset-top, 0px); border-bottom: 2px solid var(--emo-pink); }
+html.phone .topbar .wrap { flex-wrap: nowrap; gap: 8px; min-height: 48px; }
+html.phone .ms-clock, html.phone .navbar { display: none; }
+html.phone .logo { font-size: 24px; line-height: 40px; }
+html.phone #search-form { flex: 1; min-width: 0; margin: 0; }
+html.phone #site-search { flex: 1; width: 0; min-width: 0; height: 36px; padding: 0 8px; border-radius: 0; }
+html.phone #search-form button { height: 36px; min-width: 40px; font-size: 14px; }
+html.phone .top-links > :not(.notif-wrap) { display: none; }
+html.phone .notif-btn { position: relative; width: 44px; height: 44px; font-size: 20px; text-decoration: none; }
+html.phone .notif-btn .nav-badge { position: absolute; top: 2px; right: 0; }
+html.phone .notif-panel { position: fixed; top: calc(56px + env(safe-area-inset-top, 0px)); left: 8px; right: 8px; width: auto; max-height: 65vh; max-height: 65dvh; overflow-y: auto; overscroll-behavior: contain; }
+html.phone .notif-item { padding: 10px 12px; }
+html.phone .site-stripes { height: 5px; }
+html.phone .notice-wrap { margin-top: 6px; }
+html.phone .notice { padding: 2px 6px; }
+html.phone .app-grid { margin-top: 8px; padding-bottom: 12px; }
+html.phone body.page-mode :is(#col-left, #col-right) { display: none; }
+
+/* ----- bottom tabs ----- */
+.m-tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 66; display: flex; height: calc(var(--bar-h) + var(--safe-b)); padding: 0 var(--safe-r) var(--safe-b) var(--safe-l); background: linear-gradient(#0b1b3a, #00132b); border-top: 2px solid var(--emo-pink); }
+.m-tabbar > * { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; background: none; border: 0; padding: 0; color: #cfe1ff; font-family: inherit; font-size: 11.5px; font-weight: bold; text-decoration: none; cursor: pointer; }
+.m-tabbar svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.m-tabbar .active { color: var(--emo-lime); background: rgba(0, 0, 0, .45); box-shadow: inset 0 3px 0 var(--emo-lime); }
+.m-tabbar .nav-badge { position: absolute; top: 4px; left: calc(50% + 6px); min-width: 18px; text-align: center; }
+.m-tabbar .nav-badge.hidden, .m-links .nav-badge.hidden { display: none; }
+.m-tabbar :focus-visible, .m-menu :focus-visible, .m-tabs :focus-visible { outline: 2px solid var(--emo-cyan); outline-offset: -3px; }
+
+/* ----- menu ----- */
+.m-scrim { display: none; position: fixed; inset: 0; z-index: 62; background: rgba(0, 0, 0, .7); }
+.m-scrim.open { display: block; }
+.m-menu { position: fixed; left: 0; right: 0; bottom: var(--dock); z-index: 65; display: flex; flex-direction: column; max-height: calc(100vh - var(--dock) - 24px); max-height: calc(100dvh - var(--dock) - 24px - env(safe-area-inset-top, 0px)); background: #0b0b0b; border-top: 2px solid var(--emo-pink); padding: 0 var(--safe-r) 0 var(--safe-l); }
+.m-menu.hidden { display: none; }
+.m-menu .mod-head { flex: none; padding-left: 12px; }
+.m-close { width: 44px; height: 40px; background: #000; color: #fff; border: 1px solid #fff; font-size: 16px; flex: none; cursor: pointer; }
+html.phone .mod-head .m-close { margin: 0; }
+.m-menu-body { overflow-y: auto; overscroll-behavior: contain; padding: 12px; }
+.m-menu-body .mini-head { margin: 0 0 6px; }
+.m-links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(150px, 47%), 1fr)); gap: 6px; margin-bottom: 14px; }
+.m-links > * { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 4px 10px; background: #151515; border: 1px solid #3a3a3a; color: #fff; font-family: inherit; font-size: 14px; text-align: left; text-decoration: none; cursor: pointer; }
+.m-links > .active { border-color: var(--emo-lime); color: var(--emo-lime); }
+.m-fine { display: flex; flex-wrap: wrap; justify-content: space-between; }
+.m-fine a { padding: 12px 6px; color: #8fb4e8; font-size: 13px; }
+
+/* ----- bingo page: card first, buttons and tools right under it ----- */
+html.phone #own-view .glitter-banner { padding: 4px 8px 6px; }
+html.phone .glitter-strip { display: none; }
+html.phone .glitter-banner-title { margin: 0 0 3px; }
+html.phone .glitter-banner-sub { padding: 3px 6px; line-height: 1.4; font-size: 12px; }
+html.phone .myspace-box { box-shadow: 0 0 12px rgba(255, 0, 102, .35); }
+html.phone .myspace-box-header { gap: 8px; letter-spacing: 0; font-size: 13px; }
+html.phone #board-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+html.phone #bingo-counter-badge { flex: none; white-space: nowrap; font-size: 13px; }
+html.phone #board-box { display: flex; flex-direction: column; }
+html.phone #board-stage { padding: 0; min-height: 0; }
+html.phone #canvas-wrapper { border: 0; line-height: 0; }
+html.phone #board-stage .mt-3 { margin-top: 0; border-width: 1px 0; justify-content: center; }
+html.phone #hover-square-info { font-size: 18px; line-height: 22px; text-align: center; }
+html.phone #board-toolbar { order: 2; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; padding: 8px; border: 0; }
+html.phone #board-toolbar > div { display: contents; }
+html.phone #board-toolbar .myspace-btn { grid-column: span 2; padding: 6px 2px; min-height: 44px; font-size: 13px; }
+html.phone #board-toolbar .text-black { text-shadow: none; }
+html.phone:not(.can-share) #board-toolbar > div + div .myspace-btn { grid-column: span 3; }
+
+.m-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.m-tabs button { min-height: 46px; background: #111; color: #ddd; border: 2px solid #3a3a3a; border-bottom-color: var(--emo-pink); font-family: inherit; font-size: 14px; font-weight: bold; cursor: pointer; }
+.m-tabs button[aria-selected=true] { background: rgba(12, 12, 12, .92); color: var(--emo-lime); border-color: var(--emo-pink); border-bottom-color: transparent; }
+html.phone #bingo-tools > .tool-box { display: none; margin-top: 0; border-top: 0; }
+html.phone #bingo-tools[data-tool=stamp] > #tool-stamp,
+html.phone #bingo-tools[data-tool=picture] > #tool-picture,
+html.phone #bingo-tools[data-tool=grid] > #tool-grid { display: block; }
+html.phone .tool-box > .myspace-box-header { display: none; }
+html.phone .tool-box .myspace-btn { min-height: 44px; padding: 6px 4px; font-size: 13px; }
+html.phone .tool-box label.flex { min-height: 40px; }
+html.phone .tool-box summary { padding: 8px 0; }
+html.phone .tool-box select { min-height: 40px; min-width: 48px; }
+html.phone #tool-stamp .justify-between { flex-wrap: wrap; }
+html.phone #tool-stamp .justify-between > .flex-1 { flex: 1 1 200px; padding-left: 0; }
+html.phone #color-swatches { gap: 8px; }
+html.phone #color-swatches button { width: 40px; height: 40px; }
+.m-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+
+/* ----- buddy list: a sheet above the tabs ----- */
+html.phone .aim-dock { left: 0; right: 0; bottom: var(--dock); width: auto; z-index: 65; }
+html.phone .aim-tab { display: none; }
+html.phone .aim-panel { display: flex; flex-direction: column; max-height: 70vh; max-height: 70dvh; border-width: 2px 0 0; padding: 0 var(--safe-r) 0 var(--safe-l); }
+html.phone .aim-panel.hidden { display: none; }
+html.phone .aim-head { padding: 6px; }
+html.phone .aim-head select { min-height: 40px; }
+html.phone .aim-away { padding: 0 6px 6px; }
+html.phone .aim-away input { min-height: 40px; padding: 0 8px; }
+html.phone .aim-buddies { max-height: none; flex: 1; min-height: 0; overscroll-behavior: contain; margin: 0 6px; }
+html.phone .aim-buddy { min-height: 44px; border-bottom: 1px solid #e4e4e4; }
+html.phone .aim-foot { padding: 2px 8px; }
+html.phone .aim-bff { display: block; margin: 0 6px 6px; padding: 10px; background: #ff0066; color: #000; font-weight: bold; text-align: center; text-decoration: none; }
+
+/* ----- chats: whole screen, and always above the keyboard ----- */
+html.phone .aim-windows { inset: 0; z-index: 72; display: block; max-width: none; padding: 0; }
+html.phone .aim-win { position: fixed; left: 0; top: var(--view-top, 0); width: 100%; max-width: none; height: 100dvh; height: var(--view-h, 100dvh); border: 0; box-shadow: none; padding: env(safe-area-inset-top, 0px) var(--safe-r) var(--safe-b) var(--safe-l); background: #ece9d8; }
+html.phone .aim-win.hidden { display: none; }
+html.phone .aim-windows:has(.aim-win:not(.hidden)) { background: #ece9d8; }
+html.phone .aim-win-head { flex: none; align-items: center; padding: 6px 6px 6px 12px; }
+html.phone .aim-win-head button { width: 44px; height: 40px; }
+html.phone .aim-log { flex: 1; min-height: 0; height: auto; padding: 8px 10px; overscroll-behavior: contain; }
+html.phone .aim-msg { margin-bottom: 8px; line-height: 1.45; }
+html.phone .aim-form { flex: none; gap: 6px; padding: 2px 6px 6px; }
+html.phone .aim-form input { min-width: 0; min-height: 44px; padding: 0 10px; border-radius: 0; }
+
+/* ----- pop-ups and toasts ----- */
+html.phone .lightbox { height: 100dvh; height: var(--view-h, 100dvh); top: var(--view-top, 0); bottom: auto; padding: 10px; overflow-y: auto; overscroll-behavior: contain; }
+html.phone .lightbox .mod-body .gap-1 { gap: 6px; }
+html.phone #lightbox-inner .myspace-btn { flex: 1; padding: 6px 2px; }
+html.phone #lightbox-inner #photo-comment + .myspace-btn { flex: none; padding: 6px 14px; }
+html.phone .compose-box :is(input, textarea) { padding: 8px; }
+html.phone #save-toast { bottom: calc(var(--dock) + 10px) !important; width: max-content; max-width: calc(100vw - 24px); font-size: 14px !important; text-align: center; }
+html.phone.m-locked:has(.aim-win:not(.hidden)) #save-toast { bottom: auto !important; top: calc(64px + env(safe-area-inset-top, 0px)); }
+
+/* ----- long words and rows of buttons never push the page wider than the screen ----- */
+html.phone :is(#app, .lightbox) { overflow-wrap: anywhere; }
+html.phone .photo { min-width: 0; }
+html.phone .photo .cap { display: block; }
+html.phone #page-view .flex:has(> :is(.myspace-btn, select)) { flex-wrap: wrap; }
+html.phone #page-view select { max-width: 100%; }
+
+/* ----- everything else: rows and links big enough to hit ----- */
+html.phone #page-view h1 + a { flex: none; padding: 10px 0; }
+html.phone .mod-head { padding: 7px 9px; letter-spacing: 0; }
+html.phone .mod-head > span + span { white-space: normal; text-align: right; flex: 0 1 auto; }
+html.phone .mod-head button { margin: -7px -9px; }
+html.phone .mod-body { padding: 10px; }
+html.phone .cbtn { padding: 8px 10px; }
+html.phone .link-list li { padding: 8px 0; }
+html.phone .detail-row { padding: 5px 0; }
+html.phone .forum-link { display: inline-block; padding: 9px 4px; }
+html.phone .comment .from { display: inline-block; padding: 5px 0; }
+html.phone .comment p { margin-top: 0; }
+html.phone #page-view select { min-height: 40px; }
+html.phone #page-view .update-row { padding: 9px 0; }
+html.phone .comment-actions { gap: 12px; margin-top: 0; }
+html.phone .forum-post-actions { gap: 4px 12px; }
+html.phone .forum-stars { padding: 10px 2px; }
+html.phone .forum-stars, html.phone .forum-stars * { font-size: 22px; }
+html.phone .forum-pager { gap: 6px; }
+html.phone .forum-pager a, html.phone .forum-pager span { min-width: 40px; padding: 0 10px; line-height: 38px; text-align: center; }
+html.phone .forum-smilies { gap: 6px; }
+html.phone .forum-smilies button { min-width: 42px; min-height: 40px; }
+html.phone .forum-tags .tag { padding: 7px 8px; margin: 0 4px 6px 0; }
+html.phone .forum-toolbar { padding: 2px 8px; }
+html.phone .forum-thread-row { padding: 10px 8px; }
+html.phone .forum-thread-row .last a, html.phone .forum-crumbs a { display: inline-block; padding: 6px 0; }
+html.phone .forum-post-author .forum-av { width: 44px; height: 44px; }
+html.phone .forum-textarea, html.phone .forum-input { padding: 9px; }
+html.phone .forum-textarea { min-height: 120px; }
+html.phone .pill { padding: 1px 8px; }
+html.phone a.pill, html.phone button.pill { padding: 9px 12px; }
+html.phone .mail-row { padding: 10px 6px; }
+html.phone .faq-item { padding: 0; }
+html.phone .faq-item summary { padding: 12px 0; }
+html.phone .login-row { grid-template-columns: 80px minmax(0, 1fr); }
+html.phone .login-row input { min-width: 0; width: 100%; }
+html.phone .splash-card { min-width: 0; max-width: 100%; }
+html.phone .top8-row .myspace-btn { min-width: 40px; }
+html.phone .top8-row { padding: 6px 0; }
+html.phone .vid-row { padding: 10px; }
+html.phone .im-title { font-size: 13px; white-space: nowrap; }
+html.phone .im-title > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+html.phone .im-log { height: calc(100vh - 560px); height: calc(100dvh - 560px); min-height: 190px; }
+html.phone .im-compose textarea { min-height: 52px; }
+html.phone .footer-strip a { display: inline-block; padding: 8px 3px; }
+html.phone .footer-strip .wrap > div:last-child { color: #8a8a8a; }
+
+/* Two columns read better than seven narrow ones once the text is legible */
+html.phone .cal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+html.phone .cal-day { min-height: 0; padding: 7px; }
+html.phone .cal-day a { padding: 6px 0; }
+
+/* ----- sideways: card on the left, tools beside it ----- */
+@media (orientation: landscape) {
+    html.phone { --bar-h: 44px; }
+    html.phone .m-tabbar > * { flex-direction: row; gap: 7px; font-size: 13px; }
+    html.phone .m-tabbar svg { width: 19px; height: 19px; }
+    html.phone .m-tabbar .nav-badge { position: static; }
+    html.phone .topbar .wrap { min-height: 42px; }
+}
+@media (orientation: landscape) and (min-width: 560px) {
+    html.phone #own-view:not(.hidden) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px; align-items: start; }
+    html.phone #own-view > * { margin: 0; }
+    html.phone #own-view > .glitter-banner { grid-column: 1 / -1; }
+    html.phone #own-view > #bingo-tools { position: sticky; top: 50px; max-height: calc(100dvh - 50px - var(--dock)); overflow-y: auto; }
+}

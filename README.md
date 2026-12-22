@@ -108,6 +108,18 @@ php -S localhost:8080              # PHP
 7. **Come back later** — **🗂️ My Cards** keeps every card you uploaded or stamped in this browser.
    Download any of them with its marks, keep playing, or delete it.
 
+### 📱 On a phone
+
+Open the same link. Everything on the desktop site works on a phone:
+
+- **Tabs at the bottom** — Bingo, My Cards, Chat, Mail, and a **Menu** with every other page.
+- **Tap a square to stamp it.** Swiping scrolls and pinching zooms; neither one stamps.
+- **Stamp / Picture / Grid** tabs sit under the card. **Picture** opens your photos or your camera.
+- **📐 Corners** turns on big drag handles for when the scanner misses.
+- **📤 Share** sends the finished card to your other apps (on browsers that can share pictures).
+- **Turn the phone sideways** and the card sits next to the tools.
+- **The back button** closes whatever is open: a chat, a photo, or the menu.
+
 ### 🧭 Find your way around
 
 The whole site is hash-routed — everything is one click from the home page:
@@ -139,6 +151,7 @@ The whole site is hash-routed — everything is one click from the home page:
 - **🩸 Carving cursor** *(parody)* — an opt-in popup asks *"Would you like to enable carving cursor? 💔🥀"*;
   say yes and your mouse becomes a razor blade that gets a little bloody on click.
   remembered in `localStorage` only, off with one click.
+- **Works on phones** — same page, same features, its own touch layout. See [On a phone](#-on-a-phone).
 - **Accessible** — full keyboard grid control, `aria-live` win announcements,
   `prefers-reduced-motion` respected, text scaling friendly.
 - **Offline-first** — works with the network unplugged once loaded. No CDNs, no telemetry.
@@ -153,6 +166,7 @@ xX_MyBingo_Xx/
 ├── assets/
 │   ├── myspace-plus.js        # MSX world extension: skins, groups, dash, extra pages
 │   ├── card-history.js        # My Cards storage (IndexedDB)
+│   ├── mobile.js, mobile.css  # Phone layout: bottom tabs, menu, touch sizes
 │   ├── tailwind.js            # Vendored Tailwind (no CDN at runtime)
 │   ├── fonts.css + fonts/     # Self-hosted Creepster / Special Elite / VT323 (woff2)
 │   ├── glitter-bg.gif, …      # Original glitter assets

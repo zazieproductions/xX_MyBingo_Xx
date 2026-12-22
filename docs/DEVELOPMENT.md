@@ -96,6 +96,7 @@ The dev loop is: **edit → save → refresh the browser.** That's it.
      `pages.mything = pageMyThing;` inside `MSX.init()` in `assets/myspace-plus.js`.
 3. Add a nav link: `<a href="#/mything">`. Hash routes need no server config.
 4. Add a test assertion in `tests/` if the route should stay reachable.
+5. Link it in the phone menu (`#m-menu` in `index.html`) and check it at 320px and 390px wide.
 
 ### Add a stamp / bingo feature
 
@@ -133,6 +134,7 @@ invariants; no browser is launched.
 | File | Guards |
 | --- | --- |
 | `tests/static.test.mjs` | Required files exist; **no external requests** in app code; every asset referenced by `index.html` / `fonts.css` exists on disk; the versioned `localStorage` keys and card database are declared; hash router + nav routes present; accessibility hooks (canvas label, live region) present |
+| `tests/mobile.test.mjs` | Every desktop nav link is also on phones; phone styles never reach desktop; pinch zoom stays on; mobile files stay offline |
 | `tests/docs.test.mjs` | README keeps its required sections **and the GitHub Pages link**; `LICENSE`/`CONTRIBUTING`/`SECURITY`/`CODE_OF_CONDUCT` present; issue forms + PR template present; CI & Pages workflows present and wired to `npm test` / artifact upload |
 
 **Adding a test:** drop `tests/<name>.test.mjs`:
