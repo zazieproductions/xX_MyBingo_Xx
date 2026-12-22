@@ -1,0 +1,56 @@
+name: ✨ Feature request
+description: Suggest a new stamp, skin, page, or piece of 2007 lore
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Big ideas welcome — this is the 2007 internet, the bar is low and the
+        glitter budget is high. For large changes, opening an issue first keeps
+        us from duplicating work.
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: What's the idea?
+      description: Describe the feature and the problem it solves.
+      placeholder: A stamp shaped like a tramp stamp... I mean, a nautical star. Wait, we have that.
+    validations:
+      required: true
+
+  - type: textarea
+    id: how-it-looks
+    attributes:
+      label: How should it work / look?
+      description: Behavior, copy, where it lives in the UI.
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Bingo card (stamps, grid, export)
+        - New page or route
+        - Forum / mail / bulletins
+        - Layout skins / profile
+        - Accessibility
+        - Docs or tooling
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checklist
+      options:
+        - label: I searched existing issues for this request
+          required: true
+        - label: I understand new features must keep the app fully offline (no external requests)
+          required: true

@@ -1,0 +1,17 @@
+# Dependencies (the suite is zero-dependency, but just in case)
+node_modules/
+
+# Logs & debug
+npm-debug.log*
+*.log
+
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Local env
+.env
+.env.*

@@ -1,0 +1,298 @@
+# Architecture
+
+Technical reference for how **xX_EmoBingo_2007_Xx** is put together.
+For local setup and coding conventions see [DEVELOPMENT.md](DEVELOPMENT.md);
+for the security/privacy model see [SECURITY.md](SECURITY.md).
+
+---
+
+## 1. Big picture
+
+The app is a **zero-build static single-page application**: one HTML document, two inline
+scripts, one extension file, and a folder of same-origin assets. There is no bundler, no
+framework, no package installed at runtime.
+
+```
+Browser
+│
+├── index.html ──────────────────────────────────────────────── single document
+│   ├── <head>
+│   │     ├── assets/tailwind.js        vendored Tailwind browser build (JIT, scans DOM)
+│   │     ├── assets/fonts.css          self-hosted @font-face declarations
+│   │     └── inline <style>            palette vars, custom components, scrollbars, a11y
+│   │
+│   ├── static markup                   3-column MySpace layout, bingo stage + toolboxes,
+│   │                                   modals, lightbox, AIM dock, footer legal pages
+│   │
+│   ├── inline script #1  (~L1256–2949) BINGO ENGINE
+│   │                                   canvas, grid detection, stamps, win checking,
+│   │                                   export, Web Audio, save/restore
+│   │
+│   ├── assets/myspace-plus.js          MSX WORLD EXTENSION (loads between the scripts)
+│   │                                   skins, groups, dash/events/classifieds pages,
+│   │                                   world persistence, monkey-patches
+│   │
+│   └── inline script #2  (~L2952–5855) APP SHELL
+│                                       seed data, esc(), page builders, forum, mail, IM,
+│                                       hash router, MSX.init(), first render()
+│
+└── assets/                             images, glitter, forum avatars, woff2 fonts
+                                        — every reference is same-origin (enforced by tests)
+```
+
+---
+
+## 2. File map
+
+| File | Role |
+| --- | --- |
+| `index.html` | The entire application: markup, design system, bingo engine, router, page templates, forum/mail/IM logic (~5.8k lines) |
+| `assets/myspace-plus.js` | `window.MSX` extension: layout skins, world state (`myspace.world.v1`), extra pages (dash, events, classifieds, videos, schools, FAQ/terms/privacy/safety), comment moderation hooks |
+| `assets/tailwind.js` | Vendored Tailwind CDN build so runtime never touches a third-party origin |
+| `assets/fonts.css` + `assets/fonts/*.woff2` | Creepster, Special Elite, VT323 — bundled subsets, `font-display: swap` |
+| `assets/glitter-bg.gif`, `glitter-still.png` | Original glitter assets |
+| `assets/forum/*` | Forum/character avatars, sample bingo card, `CREDITS.md` (photo licenses) |
+| `docs/*` | This documentation set |
+| `tests/*` | Zero-dependency `node:test` suite (static analysis of the app) |
+| `.github/*` | CI, Pages deployment, issue forms, PR template |
+
+---
+
+## 3. Boot sequence
+
+Scripts execute strictly in this order:
+
+1. **`assets/tailwind.js`** — browser build of Tailwind; generates utility CSS by scanning
+   the DOM after it loads. Must come first so markup is styled on first paint.
+2. **`assets/fonts.css`** — registers the three self-hosted woff2 families.
+3. **Inline `<style>`** — the design system: palette custom properties
+   (`--emo-pink: #ff0066`, `--emo-lime: #39ff14`, `--emo-cyan: #00ffff`,
+   `--emo-purple: #9d00ff`, `--myspace-blue`, `--myspace-orange`), component classes
+   (`.im-window`, `.bg-emo-stripes`, `.myspace-btn`…), striped scrollbars, and
+   `prefers-reduced-motion` guards.
+4. **Inline script #1 — bingo engine.** Grabs `#bingo-canvas` (700×820) and defines
+   `gridConfig` (normalized bbox, default 5×5), stamp rendering, `autoDetectGrid()`,
+   `renderCanvas()`, `checkBingoWins()`, undo/clear, PNG export, Web Audio SFX, and
+   `saveState()`/`restoreState()`. It ends with:
+   `restoreState() || loadPreset('emo')` — so a first-time visitor automatically gets the
+   procedurally drawn **2007 Emo** template card.
+5. **`assets/myspace-plus.js`** — IIFE that defines `window.MSX` (page registry + `init`)
+   *before* the app shell boots, so the shell can call into it. Persists its own world blob
+   under `myspace.world.v1`.
+6. **Inline script #2 — app shell.** Defines `esc()`, the seed data (`ME`, `FRIENDS`,
+   `MAIL`, `BULLETINS`, `FORUM_*`, blog…), all `pageX()` builders, the forum, the IM, then:
+   - builds `window.MSAPI` (the API surface handed to the extension),
+   - calls `window.MSX.init(window.MSAPI)`,
+   - binds `hashchange → render()`,
+   - runs the initial `render()`.
+
+---
+
+## 4. Routing
+
+Routing is hash-based (`#/…`) — no History API, so it works on every static host and even
+`file://`.
+
+```js
+function parseHash() {
+  // '#/forum/t/42?page=2'  →  { path: ['forum','t','42'], params: URLSearchParams(page=2) }
+}
+```
+
+`render(opts)` is the **single dispatcher**. It:
+
+1. parses the hash and reads `kind = path[0] || 'home'`;
+2. hides all three views (`#own-view`, `#friend-view`, `#page-view`) and clears the sidebars;
+3. dispatches:
+
+| `kind` | Result |
+| --- | --- |
+| `home` / `profile` | Own profile — bingo stage, left/right MySpace columns, music slot |
+| `friend/:id` | A friend's profile (validated against `BY_ID`) |
+| `dash`, `edit`, `forum`, `im`, `mail`, `friends`, `photos`, `music`, `blog`, `bulletins`, `groups` | Built page via `pageWrap(title, body)` injected into `#page-view` |
+| anything registered by the extension | `window.MSX.pages[kind](route)` (dash, events, classifieds, videos, requests, favorites, schools, faq, terms, privacy, safety) |
+| `forum/b/:board`, `forum/t/:thread`, `forum/new/:board` | Forum sub-routes with pagination via `?page=` |
+| `search`, `soon/:name` | Search results / the "under construction" page |
+| anything else | `pageSoon()` — no route ever 404s |
+
+`window.addEventListener('hashchange', …)` re-renders (and closes an open mail item).
+Navigation itself is plain `<a href="#/…">` anchors collected from the markup.
+
+---
+
+## 5. Rendering & templating
+
+- Pages are **HTML template literals** injected with `innerHTML`. No virtual DOM;
+  each navigation is a full re-render of the target view. The canvas redraws separately
+  via `renderCanvas()` so grid interaction never re-renders the DOM.
+- **The escaping rule:** any value interpolated into markup must pass through
+  `esc()` (script #2, ~L2961), which escapes `& < > " '`. User-controlled strings
+  (IM text, profile edits, forum input, file names) all flow through it.
+- Event wiring is a mix of inline `onclick="…"` handlers (calling globals) and delegated
+  listeners. Top-level `function` declarations in the inline scripts are the global API.
+- Dynamic chrome (mail badge, bingo counter, friend count) is updated in place by
+  `updateScoreUI()` / `syncChrome()` rather than by re-render.
+
+---
+
+## 6. Bingo engine (inline script #1)
+
+**Input paths — getting a card onto the canvas:**
+
+| Path | Function |
+| --- | --- |
+| File picker / drag-and-drop anywhere | `handleFileUpload` → `readImageFile` (FileReader → data URL) |
+| Ctrl+V paste | global `paste` listener → same reader path |
+| Built-in templates | `loadPreset('emo' \| 'internet' \| 'y2k')` → `generatePresetBingoImage()` draws the card procedurally on a 750×880 offscreen canvas and sets an **exact** known grid box (no detection needed) |
+| Saved visit | `restoreState()` at boot (validated: `snap.v === 1`, image is a non-empty string) |
+
+**Grid detection — "Contrast Projection + Line Finder v2.07":**
+`autoDetectGrid()` draws the image into a 600px-wide offscreen scan canvas, converts to
+luma (0.299/0.587/0.114), computes per-row/per-column **edge energy** (bingo grid lines are
+long straight edges), and derives the bounding box plus `cols`/`rows`. The result lands in
+`gridConfig` as normalized coordinates (`0.0–1.0`) so it survives window resizes.
+
+**Calibration:** `toggleCalibrationHandles()` shows draggable corner handles
+(📐 Adjust Grid Corners). Dragging writes back the same normalized bbox — the engine never
+stores pixels, only ratios.
+
+**Marking:**
+- `marks: Set<"c,r">` + `markHistory: []` (undo pops until it removes something).
+- `currentStamp = { type, color, opacity, symmetric }` — types: circle, highlight, x,
+  heart, star; `drawEmoStamp()` renders each with optional perfect symmetry.
+- Click/tap toggles a cell; keyboard mode uses arrows + Enter/Space (see §9).
+- `checkBingoWins(silent)` scans rows, columns, and — when `cols === rows` — both
+  diagonals. A *new* win triggers `playBingoWinFanfare()`, a lime badge, an aria-live
+  announcement, and a scripted comment on your own wall. `silent` mode is used on restore
+  so reloading never replays the fanfare.
+
+**Export:**
+- `downloadBingo()` → clean render (`isExporting` strips calibration overlays) →
+  `canvas.toDataURL('image/png')` → temporary `<a download>`.
+- `copyBingoToClipboard()` → `toBlob` → `ClipboardItem` (requires a secure context:
+  `https://` or `localhost`; falls back to an alert pointing at Download).
+- The canvas only ever draws same-origin images, so it is never tainted and export
+  can't throw a security error.
+
+**Persistence:** `saveState()` runs after every meaningful change and writes
+`mybingo.savedBoard.v1`:
+
+```jsonc
+{
+  "v": 1,
+  "fileName": "my_card_FINAL_v2.jpg",
+  "image": "data:image/png;base64,…",   // the full card, data URL
+  "grid": { "x1": 0.04, "y1": 0.18, "x2": 0.96, "y2": 0.96, "cols": 5, "rows": 5 },
+  "marks": ["0,0", "1,1", …],
+  "stamp": { "type": "circle", "color": "#ff0066", "opacity": 0.8 },
+  "symmetric": false
+}
+```
+
+---
+
+## 7. Persistence
+
+Four versioned keys, all written and read with `try/catch` (storage disabled, quota full,
+or corrupted JSON ⇒ fall back to a safe fresh state):
+
+| Key | Owner | Contents | Reset |
+| --- | --- | --- | --- |
+| `mybingo.savedBoard.v1` | script #1 | Saved card image, grid box, marks, stamp (schema above) | `localStorage.removeItem(STORAGE_KEY)` (Clear Marks path) |
+| `mybingo.world.v1` | script #2 (`saveWorld`) | Headline, about-me, mood, layout skin, Top 8, bulletins, extra wall comments, friend requests, sent/accepted, mail read/unread/deleted state | Re-save with defaults; browser site-data clear |
+| `mybingo.rippyChat.v1` | IM | `{ messages: [...≤100], name, topic }` | **Clear chat** button (`clearIM()`) |
+| `myspace.world.v1` | `myspace-plus.js` | Skins, joined groups, view count, away text, favorites, blocked ids, photo comments, blog/bulletin extras | Extension-level defaults on parse failure |
+
+Validation on load is explicit (e.g. `restoreState()` checks `v === 1` and types;
+IM messages are filtered to `role ∈ {user, bff}` and capped at the last 100).
+
+---
+
+## 8. The MSX extension API
+
+`assets/myspace-plus.js` is the extension layer. It cannot rely on load order beyond the
+guarantee that it executes **before script #2 finishes**, so the shell guards every access
+with `window.MSX && window.MSX.x`.
+
+**Registration** (inside `MSX.init(api)`):
+
+```js
+pages.dash = pageDash;   pages.events = pageEvents;   pages.classifieds = …;
+pages.videos = …;        pages.edit = pageEdit;       pages.requests = …;
+pages.favorites = …;     pages.schools = …;           pages.faq / terms / privacy / safety = …;
+```
+
+**Hooks the shell calls into:** `onVisit`, `syncChrome`, `hideComment`, `commentActions`,
+`contactAddButton`, `friendBanner`, `searchExtra`, `groupPage`, `blogComposer`,
+`extraBlogPosts`, `bulletinComposer`, `mailUnread` / `markMailRead`, `isFave`, `isBlocked`,
+`viewCount`, `friendDelta`, `photoThread`, `photoRatingText`, `awayText`, `soon` …
+
+**What it receives** — `window.MSAPI` is built at the end of script #2:
+
+```js
+window.MSAPI = {
+  $, esc, mod, emoAvatar, emoPhoto, pageWrap,
+  ME, FRIENDS, BY_ID, BANDS, BLOG, MAIL, BULLETINS, GROUPS,
+  state, render,
+  commentRow, wallComments, friendTile, attachProfilePhoto,
+  FORUM_BOARDS, FORUM_POST_COUNTS
+};
+```
+
+That is the whole contract: **shell → extension** through `MSAPI`, **extension → shell**
+through registered pages/hooks. The extension also monkey-patches a few globals
+(`wrapGlobals()`) to replay its own forum posts and extras on top of the seed data.
+
+---
+
+## 9. Instant messenger (Rippy)
+
+- `pageIM()` renders the AIM window; `drawIM()` maps `imMessages` into the log with
+  `esc(m.text)` and updates the typing indicator.
+- `sendIM()` appends the user message, shows a simulated typing delay, then `imReply()`.
+- `imReply()` is a **pure local keyword table** (regex over the lowercased text): music,
+  school, relationships, feelings, good news, greetings, thanks, bye, bingo… with `imName`
+  and `imTopic` as short-term memory for follow-ups.
+- The **first** branch checked is a crisis pattern; it returns a serious, supportive reply
+  with real resource guidance (988 in US/CA) instead of a joke. This ordering is deliberate —
+  see [SECURITY.md](SECURITY.md#5-content-safety).
+- Persistence: last 100 messages under `mybingo.rippyChat.v1`; **Clear chat** wipes it.
+
+---
+
+## 10. Audio
+
+All sound is synthesized with the **Web Audio API** — zero audio files:
+
+- `ensureAudioCtx()` creates/resumes the `AudioContext` on first user gesture (autoplay policy).
+- `playRetroBeep(freq, duration, type)` — stamp clicks, undo, UI blips.
+- `playBingoWinFanfare()` — the win arpeggio.
+- The extension's `MELODIES`/`SONGBOOK` render the profile music player as oscillator
+  sequences (8-bit covers, obviously).
+
+---
+
+## 11. Accessibility
+
+- The bingo canvas is `role="application"` with a descriptive `aria-label` and
+  `aria-describedby`, plus a hidden keyboard-help paragraph.
+- **Keyboard grid:** arrows move the focused cell, Enter/Space toggles the stamp; every
+  change is announced through `#bingo-live` (`role="status" aria-live="polite"`) via
+  `announce()` — including marked count and bingo totals.
+- IM log and typing indicator are polite live regions; the mail badge updates in place.
+- `@media (prefers-reduced-motion: reduce)` disables blinking/animated decorations.
+- Status is never color-only: the bingo badge changes color *and* text ("0 BINGOS" →
+  "3 BINGOS"), and announcements are textual.
+
+---
+
+## 12. Resilience
+
+| Failure | Behavior |
+| --- | --- |
+| `localStorage` unavailable/full | Every read/write wrapped in `try/catch`; app runs session-only, toast explains |
+| Corrupted saved JSON | Schema-checked; invalid data discarded, defaults applied |
+| Clipboard API blocked (insecure context) | `copyBingoToClipboard` catches and points at Download |
+| Canvas export failure | Caught, toast suggests the file-picker path |
+| Missing extension | Shell guards all `window.MSX` access; app runs with core pages only |
+| Unknown route | `pageSoon()` — always a graceful page, never a blank screen |

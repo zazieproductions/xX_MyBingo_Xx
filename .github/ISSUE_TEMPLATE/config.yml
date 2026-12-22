@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: ▶️ Try the live site first
+    url: https://zazieproductions.github.io/xX_MyBingo_Xx/
+    about: The bug might already be fixed on GitHub Pages — give it a spin before filing.
+  - name: 🔒 Report a security vulnerability
+    url: https://github.com/zazieproductions/xX_MyBingo_Xx/security/advisories/new
+    about: Please report security issues privately via a GitHub security advisory, not in public issues.
+  - name: 💬 Read the docs
+    url: https://github.com/zazieproductions/xX_MyBingo_Xx/tree/main/docs
+    about: Architecture, development guide, and the security & privacy model.
