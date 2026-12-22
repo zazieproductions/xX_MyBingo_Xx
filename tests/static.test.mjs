@@ -159,3 +159,19 @@ test('reduced-motion preference is respected', () => {
   assert.match(indexHtml, /prefers-reduced-motion:\s*reduce/,
     'animations must honour prefers-reduced-motion');
 });
+
+// ---------------------------------------------------------- sebastian -----
+
+test('Sebastian\'s lists: Billy Joe Armstrong, no Chiodos/Underoath/Invader Zim/Degrassi', () => {
+  const meBlock = indexHtml.slice(
+    indexHtml.indexOf('const ME = {'),
+    indexHtml.indexOf('const FRIENDS = ['),
+  );
+  assert.ok(meBlock.includes('Billy Joe Armstrong'), 'Billy Joe Armstrong should be in Heroes');
+  assert.ok(!/Hayley|Hailey/.test(meBlock), 'Hailey/Hayley Williams should be gone from Sebastian');
+  assert.ok(!/Chiodos|Underoath/.test(meBlock), 'Chiodos and Underoath should be gone from Music');
+  assert.ok(!/Invader Zim|Degrassi/.test(meBlock), 'Invader Zim and Degrassi should be gone from TV');
+  assert.match(meBlock, /music: 'MCR, Fall Out Boy, P!ATD, The Used, Brand New, Taking Back Sunday'/);
+  assert.match(meBlock, /tv: 'Gilmore Girls \(do not tell anyone\)'/);
+  assert.match(meBlock, /heroes: 'Gerard Way, Pete Wentz, Billy Joe Armstrong, my mom/);
+});

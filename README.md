@@ -133,6 +133,9 @@ The whole site is hash-routed — everything is one click from the home page:
   typing indicators, away status, and crisis-safe responses.
 - **Six layout skins** — Emo, Scene Lime, Mall Cyan, Glitter Purple, Tom's Night Shift, Hot Topic.
 - **8-bit soundtrack** — Web Audio synth melodies and stamp sound effects. Zero audio files.
+- **🩸 Carving cursor** *(parody)* — an opt-in popup asks *"Would you like to enable carving cursor? 💔🥀"*;
+  say yes and your mouse becomes a razor blade that gets a little bloody on click.
+  remembered in `localStorage` only, off with one click.
 - **Accessible** — full keyboard grid control, `aria-live` win announcements,
   `prefers-reduced-motion` respected, text scaling friendly.
 - **Offline-first** — works with the network unplugged once loaded. No CDNs, no telemetry.
