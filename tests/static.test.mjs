@@ -48,14 +48,17 @@ test('all required project files exist', () => {
 
 // ------------------------------------------------------------ offline -----
 
-test('no external src/href anywhere in app markup or scripts', () => {
+test('no external src/href anywhere in app markup or scripts (except Spotify embed)', () => {
+  const ALLOWED = [
+    'https://open.spotify.com/embed/playlist/7bgLlf1zw9BuqbuIU6MIvg?utm_source=generator&theme=0',
+  ];
   const offenders = [];
   for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus], ['assets/card-history.js', cardHistory]]) {
     const re = /(?:src|href)\s*=\s*"([^"]*)"/g;
     let m;
     while ((m = re.exec(code)) !== null) {
       const url = m[1].trim();
-      if (/^(https?:)?\/\//i.test(url)) offenders.push(`${name}: ${url}`);
+      if (/^(https?:)?\/\//i.test(url) && !ALLOWED.includes(url)) offenders.push(`${name}: ${url}`);
     }
   }
   assert.deepEqual(offenders, [], `external URLs leaked into src/href:\n${offenders.join('\n')}`);
@@ -167,4 +170,38 @@ test('bingo canvas is labelled and wins are announced', () => {
 test('reduced-motion preference is respected', () => {
   assert.match(indexHtml, /prefers-reduced-motion:\s*reduce/,
     'animations must honour prefers-reduced-motion');
+});
+
+// ---------------------------------------------------------- sebastian -----
+
+test('Sebastian\'s lists: Billy Joe Armstrong, no Chiodos/Underoath/Invader Zim/Degrassi', () => {
+  const meBlock = indexHtml.slice(
+    indexHtml.indexOf('const ME = {'),
+    indexHtml.indexOf('const FRIENDS = ['),
+  );
+  assert.ok(meBlock.includes('Billy Joe Armstrong'), 'Billy Joe Armstrong should be in Heroes');
+  assert.ok(!/Hayley|Hailey/.test(meBlock), 'Hailey/Hayley Williams should be gone from Sebastian');
+  assert.ok(!/Chiodos|Underoath/.test(meBlock), 'Chiodos and Underoath should be gone from Music');
+  assert.ok(!/Invader Zim|Degrassi/.test(meBlock), 'Invader Zim and Degrassi should be gone from TV');
+  assert.match(meBlock, /music: 'MCR, Fall Out Boy, P!ATD, The Used, Brand New, Taking Back Sunday'/);
+  assert.match(meBlock, /tv: 'Gilmore Girls \(do not tell anyone\)'/);
+  assert.match(meBlock, /heroes: 'Gerard Way, Pete Wentz, Billy Joe Armstrong, my mom/);
+});
+
+// ----------------------------------------------------- default template ----
+
+test('page opens on the 2007 emo template, not a saved non-emo board', () => {
+  // Boot falls back to the emo preset...
+  assert.match(indexHtml, /if\s*\(\s*!restoreState\(\)\s*\)\s*loadPreset\(['"]emo['"]\)/,
+    'DOMContentLoaded boot must fall back to loadPreset(\'emo\')');
+  // ...and restoreState() only resurrects a saved emo board, so a saved
+  // Net Addict / Scene Kid / uploaded card cannot take over on open.
+  const restoreFn = indexHtml.slice(
+    indexHtml.indexOf('function restoreState('),
+    indexHtml.indexOf('function syncStampUI('),
+  );
+  assert.ok(restoreFn.includes('emo_bingo_2007.png'),
+    'restoreState() must only restore the emo template board');
+  assert.match(restoreFn, /snap\.fileName\s*!==\s*['"]emo_bingo_2007\.png['"]\s*\)\s*return false/,
+    'restoreState() must reject saved non-emo boards so boot defaults to emo');
 });

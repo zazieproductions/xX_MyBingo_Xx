@@ -104,7 +104,7 @@ php -S localhost:8080              # PHP
 5. **Win** — fill a row, column, or (on square grids) a diagonal. The badge goes lime, the fanfare
    plays, and your wall gets a comment. **↩️ Undo** and **🗑️ Clear Marks** are always there.
 6. **Share it** — **📋 Copy Image** puts the finished card on your clipboard, **💾 Download
-   Completed Bingo** saves a PNG. Your board auto-saves to this browser between visits.
+   Completed Bingo** saves a PNG. Every card auto-saves to this browser.
 7. **Come back later** — **🗂️ My Cards** keeps every card you uploaded or stamped in this browser.
    Download any of them with its marks, keep playing, or delete it.
 
@@ -136,6 +136,9 @@ The whole site is hash-routed — everything is one click from the home page:
   typing indicators, away status, and crisis-safe responses.
 - **Six layout skins** — Emo, Scene Lime, Mall Cyan, Glitter Purple, Tom's Night Shift, Hot Topic.
 - **8-bit soundtrack** — Web Audio synth melodies and stamp sound effects. Zero audio files.
+- **🩸 Carving cursor** *(parody)* — an opt-in popup asks *"Would you like to enable carving cursor? 💔🥀"*;
+  say yes and your mouse becomes a razor blade that gets a little bloody on click.
+  remembered in `localStorage` only, off with one click.
 - **Accessible** — full keyboard grid control, `aria-live` win announcements,
   `prefers-reduced-motion` respected, text scaling friendly.
 - **Offline-first** — works with the network unplugged once loaded. No CDNs, no telemetry.

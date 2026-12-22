@@ -74,8 +74,10 @@ Scripts execute strictly in this order:
    `gridConfig` (normalized bbox, default 5×5), stamp rendering, `autoDetectGrid()`,
    `renderCanvas()`, `checkBingoWins()`, undo/clear, PNG export, Web Audio SFX, and
    `saveState()`/`restoreState()`. It ends with:
-   `restoreState() || loadPreset('emo')` — so a first-time visitor automatically gets the
-   procedurally drawn **2007 Emo** template card.
+   `restoreState() || loadPreset('emo')` — the page always opens on the procedurally
+   drawn **2007 Emo** template card. `restoreState()` only resurrects a saved board
+   when it is itself the emo template (`emo_bingo_2007.png`); a saved Net Addict,
+   Scene Kid, or uploaded card falls through to `loadPreset('emo')`.
 5. **`assets/myspace-plus.js`** — IIFE that defines `window.MSX` (page registry + `init`)
    *before* the app shell boots, so the shell can call into it. Persists its own world blob
    under `myspace.world.v1`.
@@ -144,7 +146,7 @@ Navigation itself is plain `<a href="#/…">` anchors collected from the markup.
 | File picker / drag-and-drop anywhere | `handleFileUpload` → `readImageFile` (FileReader → data URL) |
 | Ctrl+V paste | global `paste` listener → same reader path |
 | Built-in templates | `loadPreset('emo' \| 'internet' \| 'y2k')` → `generatePresetBingoImage()` draws the card procedurally on a 750×880 offscreen canvas and sets an **exact** known grid box (no detection needed) |
-| Saved visit | `restoreState()` at boot (validated: `snap.v === 1`, image is a non-empty string) |
+| Saved visit | `restoreState()` at boot (validated: `snap.v === 1`, image is a non-empty string, and the saved card is the emo template — anything else defaults to `loadPreset('emo')`) |
 
 **Grid detection — "Contrast Projection + Line Finder v2.07":**
 `autoDetectGrid()` draws the image into a 600px-wide offscreen scan canvas, converts to
@@ -208,7 +210,8 @@ or corrupted JSON ⇒ fall back to a safe fresh state):
 | `myspace.world.v1` | `myspace-plus.js` | Full profile, wall/photo/blog comments, AIM chats, forum posts and votes, sent mail, blogs, skins, groups, away text, favorites, blocked ids. Writes are debounced 180 ms and flushed on `pagehide` / tab hide | Extension-level defaults on parse failure |
 
 `writeState()` writes both the single `savedBoard` slot (synchronous, so it survives `pagehide`) and
-the card's history entry. On the next boot the slot is written back to history, which repairs an
+the card's history entry. On the next boot the slot is written back to history
+(`archiveSnapshot()` for cards other than the emo template, which are not reopened), which repairs an
 IndexedDB write cut off by closing the tab and imports boards saved before My Cards existed.
 Templates are only added to history once a square is stamped; uploads are added immediately.
 
