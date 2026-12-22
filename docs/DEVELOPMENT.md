@@ -132,7 +132,7 @@ invariants; no browser is launched.
 
 | File | Guards |
 | --- | --- |
-| `tests/static.test.mjs` | Required files exist; **no external requests** in app code; every asset referenced by `index.html` / `fonts.css` exists on disk; the four versioned `localStorage` keys are declared; hash router + nav routes present; accessibility hooks (canvas label, live region) present |
+| `tests/static.test.mjs` | Required files exist; **no external requests** in app code; every asset referenced by `index.html` / `fonts.css` exists on disk; the versioned `localStorage` keys and card database are declared; hash router + nav routes present; accessibility hooks (canvas label, live region) present |
 | `tests/docs.test.mjs` | README keeps its required sections **and the GitHub Pages link**; `LICENSE`/`CONTRIBUTING`/`SECURITY`/`CODE_OF_CONDUCT` present; issue forms + PR template present; CI & Pages workflows present and wired to `npm test` / artifact upload |
 
 **Adding a test:** drop `tests/<name>.test.mjs`:

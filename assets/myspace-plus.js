@@ -365,6 +365,7 @@
     let api = null;
     let world = null;
     let saveTimer = null;
+    let saveWarned = false;
     let simTimer = null;
     let simCount = 0;
     let clockTimer = null;
@@ -475,8 +476,19 @@
         saveTimer = setTimeout(writeWorld, 180);
     }
 
+    // Don't lose the last comment or message when the tab closes inside the save delay
+    function flushSave() {
+        if (saveTimer) writeWorld();
+    }
+    window.addEventListener('pagehide', flushSave);
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushSave(); // phones often skip pagehide
+    });
+
     function writeWorld() {
         if (!api || !world) return;
+        clearTimeout(saveTimer);
+        saveTimer = null;
         const s = api.state;
         const data = {
             v: 1,
@@ -521,13 +533,20 @@
             userThreads: world.userThreads,
             userReplies: world.userReplies,
             extraComments: s.extraComments,
-            botComments: s.botComments,
+            botComments: s.botComments.slice(0, 50),
             requests: Array.from(s.requests),
             sent: s.sent,
             forum: s.forum,
             impact: world.impact
         };
-        try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) { /* storage full or private mode */ }
+        try {
+            localStorage.setItem(KEY, JSON.stringify(data));
+            saveWarned = false;
+        } catch (err) {
+            if (saveWarned) return;
+            saveWarned = true;
+            showToast('Could not save: browser storage is unavailable or full.');
+        }
     }
 
     function load() {
@@ -574,6 +593,7 @@
             if (world.forum.votes) s.forum.votes = world.forum.votes;
             if (world.forum.views) s.forum.views = world.forum.views;
             if (world.forum.seq) s.forum.seq = world.forum.seq;
+            if (world.forum.seen) s.forum.seen = world.forum.seen;
         }
         (world.extraMail || []).forEach(function (m) {
             if (!m || !m.id || world.deletedMail.indexOf(m.id) !== -1) return;
@@ -597,15 +617,18 @@
 
     function replayForum() {
         if (!api.FORUM_BOARDS) return;
-        world.userThreads.forEach(function (t) {
+        const counts = api.FORUM_POST_COUNTS || {};
+        // Saved newest first and each one is put on top, so replay oldest first
+        world.userThreads.slice().reverse().forEach(function (t) {
             const board = api.FORUM_BOARDS.filter(function (b) { return b.id === t.boardId; })[0];
             if (!board) return;
             if (board.threads.some(function (x) { return x.id === t.id; })) return;
             board.threads.unshift({
                 id: t.id, title: t.title, author: 'me', when: t.when || 'Posted earlier',
                 views: 1, sticky: false, locked: false,
-                posts: [{ by: 'me', when: t.when || 'Posted earlier', body: t.body, _user: true, stamp: t.stamp }]
+                posts: [{ by: 'me', when: t.when || 'Posted earlier', at: t.at, body: t.body, stamp: t.stamp }]
             });
+            counts.me += 1;
         });
         world.userReplies.forEach(function (r) {
             let thread = null;
@@ -614,7 +637,15 @@
             });
             if (!thread) return;
             if (thread.posts.some(function (p) { return p.stamp && p.stamp === r.stamp; })) return;
-            thread.posts.push({ by: 'me', when: r.when || 'Posted earlier', body: r.body, _user: true, stamp: r.stamp });
+            thread.posts.push({ by: 'me', when: r.when || 'Posted earlier', body: r.body, _user: true, stamp: r.stamp, at: r.stamp });
+            counts.me += 1;
+        });
+        // Poll totals are seed data; put the saved votes back on top of them
+        api.FORUM_BOARDS.forEach(function (b) {
+            b.threads.forEach(function (t) {
+                const option = t.poll && t.poll.options[api.state.forum.votes[t.id]];
+                if (option) option.votes += 1;
+            });
         });
     }
 
@@ -629,6 +660,7 @@
                         boardId: b.id, id: t.id, title: t.title,
                         body: t.posts[0] ? t.posts[0].body : '',
                         when: t.posts[0] ? t.posts[0].when : '',
+                        at: t.posts[0] ? t.posts[0].at : undefined,
                         stamp: t.posts[0] ? t.posts[0].stamp : t.id
                     });
                 }
@@ -1279,7 +1311,7 @@
         const html = api.pageWrap('Terms', api.mod('Terms of Use · simulated 2008', `
             <p class="mb-2">This is a fan-made simulation of a 2008 social profile, not MySpace, not a real network, and not a place that has other users. Everyone here except you is fictional and hand-written.</p>
             <p class="mb-2">Don't post anyone's real address, phone number, school schedule, or password. The comment box will store whatever you type in this browser. That is the whole risk, and it is enough.</p>
-            <p class="mb-2">Bingo cards you upload stay in local storage on this device so the board can come back. Clear the site data and they are gone. We do not have a server to lose them on.</p>
+            <p class="mb-2">Bingo cards you upload or stamp stay in this browser, under <a href="#/cards">My Cards</a>, until you delete them. Clear the site data and they are gone. We do not have a server to lose them on.</p>
             <p>By clicking around you agree that the top 8 is serious, autoplay is a lifestyle, and Tom is allowed to be disappointed in you.</p>
         `));
         return { html: html, title: 'Terms // MySpace', nav: 'terms' };
@@ -1287,10 +1319,10 @@
 
     function pagePrivacy() {
         const html = api.pageWrap('Privacy', api.mod('Privacy · nothing leaves this browser', `
-            <p class="mb-2"><b class="text-white">This page does not send your profile, comments, mail, chats, or bingo card anywhere.</b> There is no account server. Saving happens with localStorage on your device, under keys this page owns.</p>
+            <p class="mb-2"><b class="text-white">This page does not send your profile, comments, mail, chats, or bingo card anywhere.</b> There is no account server. Saving happens with localStorage and IndexedDB on your device, under keys this page owns.</p>
             <p class="mb-2">Friend "replies" are scripted. They are not a person, not a model call, and not someone reading what you typed. The text stays in the tab.</p>
             <p class="mb-2">If you are on a shared computer, sign off (the AIM status menu) is theater — to actually clear it, clear this site's data in your browser.</p>
-            <p>Photos in the forum are bundled with the page. Anything you upload as a bingo card is stored locally as an image, resized if it was huge.</p>
+            <p>Photos in the forum are bundled with the page. Anything you upload as a bingo card is stored locally as an image, resized if it was huge. Anyone using this browser can see it in <a href="#/cards">My Cards</a>, where you can also delete it.</p>
         `, { color: '#00ffff' }));
         return { html: html, title: 'Privacy // MySpace', nav: 'privacy' };
     }
@@ -1563,7 +1595,7 @@
         if (roll < 0.34) {
             const line = pick(LIVE_COMMENTS[f.id] || LIVE_COMMENTS.kait);
             if (!api.state.extraComments[api.ME.id]) api.state.extraComments[api.ME.id] = [];
-            const c = { id: 'live' + Date.now(), by: f.id, date: 'Posted Just Now', text: line };
+            const c = { id: 'live' + Date.now(), at: Date.now(), by: f.id, date: 'Posted Just Now', text: line };
             api.state.extraComments[api.ME.id].unshift(c);
             world.viewCount += 1;
             world.impact -= Math.floor(Math.random() * 40);
@@ -1770,6 +1802,7 @@
             pages.safety = pageSafety;
 
             window.MSX.syncChrome = syncChrome;
+            window.MSX.save = save;
             window.MSX.onVisit = onVisit;
             window.MSX.ownExtras = ownExtras;
             window.MSX.contactAddButton = contactAddButton;
@@ -1953,7 +1986,7 @@
         api.BY_ID[id] = p;
         if (!api.FRIENDS.some(function (f) { return f.id === id; })) api.FRIENDS.push(p);
         if (!api.state.extraComments.me) api.state.extraComments.me = [];
-        api.state.extraComments.me.unshift({ id: 'acc' + id, by: id, date: 'Posted Just Now', text: 'thanks for the add!! i will be normal about this. (i will not.)' });
+        api.state.extraComments.me.unshift({ id: 'acc' + id, at: Date.now(), by: id, date: 'Posted Just Now', text: 'thanks for the add!! i will be normal about this. (i will not.)' });
         logActivity(id, 'is now your friend', '#/friend/' + id);
         notify('You accepted ' + p.name.split(' ')[0] + '\'s friend request', '#/friend/' + id);
         showToast(p.name.split(' ')[0] + ' is in. The top 8 felt that.');
@@ -2162,7 +2195,7 @@ api.ME.top8 = world.top8.slice();
         const title = ($('blog-title') && $('blog-title').value || '').trim();
         const body = ($('blog-body') && $('blog-body').value || '').trim();
         if (!title || !body) { showToast('a blog post needs a title and a feeling'); return; }
-        world.extraBlogs.unshift({ id: 'blog' + Date.now(), by: 'me', date: 'Posted Just Now', title: title, body: body });
+        world.extraBlogs.unshift({ id: 'blog' + Date.now(), at: Date.now(), by: 'me', date: 'Posted Just Now', title: title, body: body });
         logActivity('me', 'posted a blog', '#/blog');
         save();
         showToast('Blog posted. 12 people will read it. 1 will bring it up at school.');
@@ -2198,7 +2231,7 @@ api.ME.top8 = world.top8.slice();
         const all = world.extraBulletins.concat(api.BULLETINS);
         const b = all.filter(function (x) { return x.id === id; })[0];
         if (!b) return;
-        world.extraBulletins.unshift({ id: 're' + Date.now(), by: 'me', date: 'Posted Just Now', title: 'REPOST: ' + b.title, body: b.body + '\n\n— reposted from ' + ((person(b.by) || {}).screenName || 'a friend') + '. the chain must not break.' });
+        world.extraBulletins.unshift({ id: 're' + Date.now(), at: Date.now(), by: 'me', date: 'Posted Just Now', title: 'REPOST: ' + b.title, body: b.body + '\n\n— reposted from ' + ((person(b.by) || {}).screenName || 'a friend') + '. the chain must not break.' });
         save();
         showToast('Reposted. The chain continues. You are part of the chain.');
         api.render({ keepScroll: true });
