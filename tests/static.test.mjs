@@ -46,14 +46,17 @@ test('all required project files exist', () => {
 
 // ------------------------------------------------------------ offline -----
 
-test('no external src/href anywhere in app markup or scripts', () => {
+test('no external src/href anywhere in app markup or scripts (except Spotify embed)', () => {
+  const ALLOWED = [
+    'https://open.spotify.com/embed/playlist/7bgLlf1zw9BuqbuIU6MIvg?utm_source=generator&theme=0',
+  ];
   const offenders = [];
   for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus]]) {
     const re = /(?:src|href)\s*=\s*"([^"]*)"/g;
     let m;
     while ((m = re.exec(code)) !== null) {
       const url = m[1].trim();
-      if (/^(https?:)?\/\//i.test(url)) offenders.push(`${name}: ${url}`);
+      if (/^(https?:)?\/\//i.test(url) && !ALLOWED.includes(url)) offenders.push(`${name}: ${url}`);
     }
   }
   assert.deepEqual(offenders, [], `external URLs leaked into src/href:\n${offenders.join('\n')}`);
