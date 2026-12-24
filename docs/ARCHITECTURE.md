@@ -50,6 +50,7 @@ Browser
 | --- | --- |
 | `index.html` | The entire application: markup, design system, bingo engine, router, page templates, forum/mail/IM logic (~5.8k lines) |
 | `assets/myspace-plus.js` | `window.MSX` extension: layout skins, world state (`myspace.world.v1`), extra pages (dash, events, classifieds, videos, schools, FAQ/terms/privacy/safety), comment moderation hooks |
+| `assets/mobile.js`, `assets/mobile.css` | Phone and touch layout: bottom tabs, menu sheet, tool tabs, back button, keyboard tracking (§13) |
 | `assets/tailwind.css` | Generated utility classes, committed. Regenerate with `npm run css`; the tests fail if it is stale |
 | `assets/tailwind.js` | Vendored Tailwind build, used only by `scripts/build-css.mjs`. Never loaded by the page |
 | `scripts/build-css.mjs` | Scans `index.html` and `myspace-plus.js` for class names and writes `tailwind.css` |
@@ -64,7 +65,8 @@ Browser
 
 ## 3. Boot sequence
 
-Scripts execute strictly in this order:
+Scripts execute strictly in this order (`assets/mobile.js` runs before all of them, to put
+`phone` / `touch` on `<html>` before the first paint; see §13):
 
 1. **`assets/fonts.css`** — registers the three self-hosted woff2 families.
 2. **Inline `<style>`** — the design system: palette custom properties
@@ -78,8 +80,10 @@ Scripts execute strictly in this order:
    `gridConfig` (normalized bbox, default 5×5), stamp rendering, `autoDetectGrid()`,
    `renderCanvas()`, `checkBingoWins()`, undo/clear, PNG export, Web Audio SFX, and
    `saveState()`/`restoreState()`. It ends with:
-   `restoreState() || loadPreset('emo')` — so a first-time visitor automatically gets the
-   procedurally drawn **2007 Emo** template card.
+   `restoreState() || loadPreset('emo')` — the page always opens on the procedurally
+   drawn **2007 Emo** template card. `restoreState()` only resurrects a saved board
+   when it is itself the emo template (`emo_bingo_2007.png`); a saved Net Addict,
+   Scene Kid, or uploaded card falls through to `loadPreset('emo')`.
 5. **`assets/myspace-plus.js`** — IIFE that defines `window.MSX` (page registry + `init`)
    *before* the app shell boots, so the shell can call into it. Persists its own world blob
    under `myspace.world.v1`.
@@ -148,7 +152,7 @@ Navigation itself is plain `<a href="#/…">` anchors collected from the markup.
 | File picker / drag-and-drop anywhere | `handleFileUpload` → `readImageFile` (FileReader → data URL) |
 | Ctrl+V paste | global `paste` listener → same reader path |
 | Built-in templates | `loadPreset('emo' \| 'internet' \| 'y2k')` → `generatePresetBingoImage()` draws the card procedurally on a 750×880 offscreen canvas and sets an **exact** known grid box (no detection needed) |
-| Saved visit | `restoreState()` at boot (validated: `snap.v === 1`, image is a non-empty string) |
+| Saved visit | `restoreState()` at boot (validated: `snap.v === 1`, image is a non-empty string, and the saved card is the emo template — anything else defaults to `loadPreset('emo')`) |
 
 **Grid detection — "Contrast Projection + Line Finder v2.07":**
 `autoDetectGrid()` draws the image into a 600px-wide offscreen scan canvas, converts to
@@ -184,6 +188,9 @@ stores pixels, only ratios.
 ```jsonc
 {
   "v": 1,
+  "cardId": "card-…",                   // this card's entry in mybingo.cards.v1
+  "source": "upload",                   // or "template"
+  "updatedAt": 1200000000000,           // last real change, not last write
   "fileName": "my_card_FINAL_v2.jpg",
   "image": "data:image/png;base64,…",   // the full card, data URL
   "grid": { "x1": 0.04, "y1": 0.18, "x2": 0.96, "y2": 0.96, "cols": 5, "rows": 5 },
@@ -197,15 +204,22 @@ stores pixels, only ratios.
 
 ## 7. Persistence
 
-Four versioned keys, all written and read with `try/catch` (storage disabled, quota full,
+Four versioned `localStorage` keys and one IndexedDB database, all written and read with `try/catch` (storage disabled, quota full,
 or corrupted JSON ⇒ fall back to a safe fresh state):
 
 | Key | Owner | Contents | Reset |
 | --- | --- | --- | --- |
-| `mybingo.savedBoard.v1` | script #1 | Saved card image, grid box, marks, stamp (schema above) | `localStorage.removeItem(STORAGE_KEY)` (Clear Marks path) |
+| `mybingo.savedBoard.v1` | script #1 | Saved card image, grid box, marks, stamp (schema above) | Deleting that card in My Cards |
+| `mybingo.cards.v1` (IndexedDB) | `assets/card-history.js` | `cards` store (marks, grid, stamp, 320px preview, timestamps) and `images` store (`id → data URL`) | **Delete** on `#/cards` |
 | `mybingo.world.v1` | script #2 (`saveWorld`) | Headline, about-me, mood, layout skin, Top 8, bulletins, extra wall comments, friend requests, sent/accepted, mail read/unread/deleted state | Re-save with defaults; browser site-data clear |
 | `mybingo.rippyChat.v1` | IM | `{ messages: [...≤100], name, topic }` | **Clear chat** button (`clearIM()`) |
-| `myspace.world.v1` | `myspace-plus.js` | Skins, joined groups, view count, away text, favorites, blocked ids, photo comments, blog/bulletin extras | Extension-level defaults on parse failure |
+| `myspace.world.v1` | `myspace-plus.js` | Full profile, wall/photo/blog comments, AIM chats, forum posts and votes, sent mail, blogs, skins, groups, away text, favorites, blocked ids. Writes are debounced 180 ms and flushed on `pagehide` / tab hide | Extension-level defaults on parse failure |
+
+`writeState()` writes both the single `savedBoard` slot (synchronous, so it survives `pagehide`) and
+the card's history entry. On the next boot the slot is written back to history
+(`archiveSnapshot()` for cards other than the emo template, which are not reopened), which repairs an
+IndexedDB write cut off by closing the tab and imports boards saved before My Cards existed.
+Templates are only added to history once a square is stamped; uploads are added immediately.
 
 Validation on load is explicit (e.g. `restoreState()` checks `v === 1` and types;
 IM messages are filtered to `role ∈ {user, bff}` and capped at the last 100).
@@ -309,3 +323,32 @@ All sound is synthesized with the **Web Audio API** — zero audio files:
 | Canvas export failure | Caught, toast suggests the file-picker path |
 | Missing extension | Shell guards all `window.MSX` access; app runs with core pages only |
 | Unknown route | `pageSoon()` — always a graceful page, never a blank screen |
+
+---
+
+## 13. Phone layout
+
+There is one page and one set of data. Phones get a different arrangement of the same
+markup, not a second site, so a new page or feature shows up on both.
+
+**Two classes on `<html>`**, kept current by `assets/mobile.js` (also on rotation):
+
+| Class | When | Effect |
+| --- | --- | --- |
+| `phone` | up to 767px wide, or a touch screen up to 500px tall and 1023px wide (a phone held sideways) | bottom tabs, menu, one bingo tool at a time, full-screen chat |
+| `touch` | `(pointer: coarse)`, so tablets too | bigger targets; 16px inputs, which stops iOS zooming in on focus |
+
+`assets/mobile.css` is linked last and scopes its rules to those classes, so desktop is
+untouched. Helper classes: `.m-only`, `.d-only`, and `.share-only` (the browser can share files).
+Script #1 asks `isPhoneLayout()` / `isTouchScreen()`, and a `mobile:layout` event fires on change.
+
+- **Navigation:** the header links are hidden; `#m-tabbar` and `#m-menu` replace them. **A new
+  page needs a link in `#m-menu` too.** `MSX.syncChrome()` calls `Mobile.sync()`, which copies the
+  badges (`data-badge="<source id>"`) and marks the current tab.
+- **Back button:** while a chat, pop-up, photo, or the menu is open there is one extra history
+  entry. Going back closes the top one. Add new overlays to `OVERLAYS` in `mobile.js`.
+- **Canvas:** `touch-action: manipulation` leaves scrolling and pinching to the browser.
+  Corner handles start off on phones and are finger-sized.
+- **Templates:** `PRESET_LAYOUTS` has a phone version with less margin and larger text.
+- **Keyboard:** `--view-h` / `--view-top` follow `visualViewport`, so chats and pop-ups stay
+  above the on-screen keyboard.

@@ -430,6 +430,7 @@
     let api = null;
     let world = null;
     let saveTimer = null;
+    let saveWarned = false;
     let simTimer = null;
     let simCount = 0;
     let clockTimer = null;
@@ -542,8 +543,19 @@
         saveTimer = setTimeout(writeWorld, 180);
     }
 
+    // Don't lose the last comment or message when the tab closes inside the save delay
+    function flushSave() {
+        if (saveTimer) writeWorld();
+    }
+    window.addEventListener('pagehide', flushSave);
+    document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'hidden') flushSave(); // phones often skip pagehide
+    });
+
     function writeWorld() {
         if (!api || !world) return;
+        clearTimeout(saveTimer);
+        saveTimer = null;
         const s = api.state;
         const data = {
             v: 1,
@@ -590,13 +602,20 @@
             userThreads: world.userThreads,
             userReplies: world.userReplies,
             extraComments: s.extraComments,
-            botComments: s.botComments,
+            botComments: s.botComments.slice(0, 50),
             requests: Array.from(s.requests),
             sent: s.sent,
             forum: s.forum,
             impact: world.impact
         };
-        try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (err) { /* storage full or private mode */ }
+        try {
+            localStorage.setItem(KEY, JSON.stringify(data));
+            saveWarned = false;
+        } catch (err) {
+            if (saveWarned) return;
+            saveWarned = true;
+            showToast('Could not save: browser storage is unavailable or full.');
+        }
     }
 
     function load() {
@@ -643,6 +662,7 @@
             if (world.forum.votes) s.forum.votes = world.forum.votes;
             if (world.forum.views) s.forum.views = world.forum.views;
             if (world.forum.seq) s.forum.seq = world.forum.seq;
+            if (world.forum.seen) s.forum.seen = world.forum.seen;
         }
         (world.extraMail || []).forEach(function (m) {
             if (!m || !m.id || world.deletedMail.indexOf(m.id) !== -1) return;
@@ -666,15 +686,18 @@
 
     function replayForum() {
         if (!api.FORUM_BOARDS) return;
-        world.userThreads.forEach(function (t) {
+        const counts = api.FORUM_POST_COUNTS || {};
+        // Saved newest first and each one is put on top, so replay oldest first
+        world.userThreads.slice().reverse().forEach(function (t) {
             const board = api.FORUM_BOARDS.filter(function (b) { return b.id === t.boardId; })[0];
             if (!board) return;
             if (board.threads.some(function (x) { return x.id === t.id; })) return;
             board.threads.unshift({
                 id: t.id, title: t.title, author: 'me', when: t.when || 'Posted earlier',
                 views: 1, sticky: false, locked: false,
-                posts: [{ by: 'me', when: t.when || 'Posted earlier', body: t.body, _user: true, stamp: t.stamp }]
+                posts: [{ by: 'me', when: t.when || 'Posted earlier', at: t.at, body: t.body, stamp: t.stamp }]
             });
+            counts.me += 1;
         });
         world.userReplies.forEach(function (r) {
             let thread = null;
@@ -683,7 +706,15 @@
             });
             if (!thread) return;
             if (thread.posts.some(function (p) { return p.stamp && p.stamp === r.stamp; })) return;
-            thread.posts.push({ by: 'me', when: r.when || 'Posted earlier', body: r.body, _user: true, stamp: r.stamp });
+            thread.posts.push({ by: 'me', when: r.when || 'Posted earlier', body: r.body, _user: true, stamp: r.stamp, at: r.stamp });
+            counts.me += 1;
+        });
+        // Poll totals are seed data; put the saved votes back on top of them
+        api.FORUM_BOARDS.forEach(function (b) {
+            b.threads.forEach(function (t) {
+                const option = t.poll && t.poll.options[api.state.forum.votes[t.id]];
+                if (option) option.votes += 1;
+            });
         });
     }
 
@@ -698,6 +729,7 @@
                         boardId: b.id, id: t.id, title: t.title,
                         body: t.posts[0] ? t.posts[0].body : '',
                         when: t.posts[0] ? t.posts[0].when : '',
+                        at: t.posts[0] ? t.posts[0].at : undefined,
                         stamp: t.posts[0] ? t.posts[0].stamp : t.id
                     });
                 }
@@ -750,6 +782,9 @@
         applySkin(world.skin, true);
         document.body.classList.toggle('glitter-on', !!world.glitter);
     }
+
+    // Phones show one chat at a time, over the whole screen (see assets/mobile.js)
+    function isPhone() { return !!(window.Mobile && window.Mobile.isPhone()); }
 
     function applySkin(id, silent) {
         const root = document.documentElement;
@@ -859,6 +894,7 @@
         if (awayEl) awayEl.textContent = world.away;
         paintNotifs();
         paintBuddies();
+        if (window.Mobile) window.Mobile.sync();
     }
 
     // Chrome repaints on every route change and alert, usually with nothing new to show
@@ -1598,19 +1634,19 @@
             win.id = 'aim-win-' + id;
             win.className = 'aim-win';
             win.innerHTML =
-                '<div class="aim-win-head"><span class="truncate">' + api.esc(p.screenName) + '</span><span class="aim-win-btns"><button type="button" onclick="closeAimChat(\'' + id + '\')">✕</button></span></div>' +
+                '<div class="aim-win-head"><span class="truncate">' + api.esc(p.screenName) + '</span><span class="aim-win-btns"><button type="button" aria-label="Close chat" onclick="closeAimChat(\'' + id + '\')">✕</button></span></div>' +
                 '<div class="aim-log" id="aim-log-' + id + '"></div>' +
-                '<form class="aim-form" onsubmit="return sendAim(event, \'' + id + '\')"><input id="aim-input-' + id + '" maxlength="240" autocomplete="off" placeholder="type + enter" aria-label="Message ' + api.esc(p.screenName) + '"></form>';
+                '<form class="aim-form" onsubmit="return sendAim(event, \'' + id + '\')"><input id="aim-input-' + id + '" maxlength="240" autocomplete="off" enterkeyhint="send" placeholder="' + (isPhone() ? 'say something...' : 'type + enter') + '" aria-label="Message ' + api.esc(p.screenName) + '"><button type="submit" class="myspace-btn m-only">Send</button></form>';
             host.appendChild(win);
         }
         win.classList.remove('hidden');
         paintChat(id);
         const input = $('aim-input-' + id);
-        if (input) input.focus();
+        if (input && !isPhone()) input.focus(); // the keyboard would cover what they just said
         syncChrome();
         const open = world.openChats.filter(function (x) { return x !== id; });
         open.push(id);
-        while (open.length > 2) {
+        while (open.length > (isPhone() ? 1 : 2)) {
             const old = open.shift();
             const oldWin = $('aim-win-' + old);
             if (oldWin) oldWin.classList.add('hidden');
@@ -1687,7 +1723,7 @@
         if (roll < 0.34) {
             const line = pick(LIVE_COMMENTS[f.id] || LIVE_COMMENTS.kait);
             if (!api.state.extraComments[api.ME.id]) api.state.extraComments[api.ME.id] = [];
-            const c = { id: 'live' + Date.now(), by: f.id, date: 'Posted Just Now', text: line };
+            const c = { id: 'live' + Date.now(), at: Date.now(), by: f.id, date: 'Posted Just Now', text: line };
             api.state.extraComments[api.ME.id].unshift(c);
             world.viewCount += 1;
             world.impact -= Math.floor(Math.random() * 40);
@@ -1893,6 +1929,7 @@
             pages.safety = pageSafety;
 
             window.MSX.syncChrome = syncChrome;
+            window.MSX.save = save;
             window.MSX.onVisit = onVisit;
             window.MSX.ownExtras = ownExtras;
             window.MSX.contactAddButton = contactAddButton;
@@ -1943,6 +1980,9 @@
             if (window.MSWorld && window.MSWorld.layout) applySceneLayout(window.MSWorld.layout);
 
             document.addEventListener('mousemove', onGlitterMove);
+            document.addEventListener('touchmove', function (e) {
+                if (e.touches[0]) onGlitterMove(e.touches[0]);
+            }, { passive: true });
             document.addEventListener('keydown', function (e) {
                 if (e.key !== 'Escape') return;
                 const splash = $('splash');
@@ -1964,7 +2004,7 @@
             paintBuddies();
             paintNotifs();
             const aimPanel = $('aim-panel');
-            if (aimPanel) aimPanel.classList.toggle('hidden', !world.aimOpen);
+            if (aimPanel) aimPanel.classList.toggle('hidden', !world.aimOpen || isPhone());
             setupSplash();
             syncChrome();
         }
@@ -1978,7 +2018,7 @@
         beep(523, 0.06, 'square');
         setTimeout(function () { beep(659, 0.06, 'square'); }, 90);
         setTimeout(function () { beep(784, 0.1, 'square'); }, 180);
-        if (!world.aimOpen) {
+        if (!world.aimOpen && !isPhone()) {
             world.aimOpen = true;
             const panel = $('aim-panel');
             if (panel) panel.classList.remove('hidden');
@@ -2076,7 +2116,7 @@
         api.BY_ID[id] = p;
         if (!api.FRIENDS.some(function (f) { return f.id === id; })) api.FRIENDS.push(p);
         if (!api.state.extraComments.me) api.state.extraComments.me = [];
-        api.state.extraComments.me.unshift({ id: 'acc' + id, by: id, date: 'Posted Just Now', text: 'thanks for the add!! i will be normal about this. (i will not.)' });
+        api.state.extraComments.me.unshift({ id: 'acc' + id, at: Date.now(), by: id, date: 'Posted Just Now', text: 'thanks for the add!! i will be normal about this. (i will not.)' });
         logActivity(id, 'is now your friend', '#/friend/' + id);
         notify('You accepted ' + p.name.split(' ')[0] + '\'s friend request', '#/friend/' + id);
         showToast(p.name.split(' ')[0] + ' is in. The top 8 felt that.');
@@ -2285,7 +2325,7 @@ api.ME.top8 = world.top8.slice();
         const title = ($('blog-title') && $('blog-title').value || '').trim();
         const body = ($('blog-body') && $('blog-body').value || '').trim();
         if (!title || !body) { showToast('a blog post needs a title and a feeling'); return; }
-        world.extraBlogs.unshift({ id: 'blog' + Date.now(), by: 'me', date: 'Posted Just Now', title: title, body: body });
+        world.extraBlogs.unshift({ id: 'blog' + Date.now(), at: Date.now(), by: 'me', date: 'Posted Just Now', title: title, body: body });
         logActivity('me', 'posted a blog', '#/blog');
         save();
         showToast('Blog posted. 12 people will read it. 1 will bring it up at school.');
@@ -2321,7 +2361,7 @@ api.ME.top8 = world.top8.slice();
         const all = world.extraBulletins.concat(api.BULLETINS);
         const b = all.filter(function (x) { return x.id === id; })[0];
         if (!b) return;
-        world.extraBulletins.unshift({ id: 're' + Date.now(), by: 'me', date: 'Posted Just Now', title: 'REPOST: ' + b.title, body: b.body + '\n\n— reposted from ' + ((person(b.by) || {}).screenName || 'a friend') + '. the chain must not break.' });
+        world.extraBulletins.unshift({ id: 're' + Date.now(), at: Date.now(), by: 'me', date: 'Posted Just Now', title: 'REPOST: ' + b.title, body: b.body + '\n\n— reposted from ' + ((person(b.by) || {}).screenName || 'a friend') + '. the chain must not break.' });
         save();
         showToast('Reposted. The chain continues. You are part of the chain.');
         api.render({ keepScroll: true });

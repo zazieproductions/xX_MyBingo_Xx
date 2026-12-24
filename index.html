@@ -1,9 +1,11 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#00132b">
     <title>xX_EmoBingo_2007_Xx // A Place For Boards</title>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+    <script src="assets/mobile.js"></script>
     <link href="assets/fonts.css" rel="stylesheet">
     <style>
         :root {
@@ -136,12 +138,14 @@
             transition: all 0.1s;
             text-shadow: 1px 1px 0px #000;
         }
-        .myspace-btn:hover {
-            background: var(--emo-pink);
-            color: #000;
-            text-shadow: none;
-            border-style: inset;
-            box-shadow: 0 0 8px var(--emo-pink);
+        @media (hover: hover) {
+            .myspace-btn:hover {
+                background: var(--emo-pink);
+                color: #000;
+                text-shadow: none;
+                border-style: inset;
+                box-shadow: 0 0 8px var(--emo-pink);
+            }
         }
         .myspace-btn:active {
             transform: translateY(1px);
@@ -187,7 +191,7 @@
             box-shadow: 0 0 20px rgba(0,0,0,0.9);
             border: 3px dashed #333;
             max-width: 100%;
-            touch-action: none;
+            touch-action: manipulation; /* a finger on the card can still scroll and pinch */
         }
 
         canvas {
@@ -307,7 +311,7 @@
             padding: 3px 5px;
             cursor: pointer;
         }
-        .cbtn:hover { background: var(--emo-pink); border-color: #fff; color: #000; }
+        @media (hover: hover) { .cbtn:hover { background: var(--emo-pink); border-color: #fff; color: #000; } }
         .cbtn.done { background: #153515; border-color: #39ff14; color: #39ff14; }
 
         .profile-hero { display: flex; gap: 10px; align-items: flex-start; }
@@ -849,6 +853,7 @@
         }
 
     </style>
+    <link href="assets/mobile.css" rel="stylesheet">
     <!-- After the inline styles on purpose: utilities win ties. Regenerate with: npm run css -->
     <link href="assets/tailwind.css" rel="stylesheet">
 </head>
@@ -864,11 +869,11 @@
                     <span id="ms-clock" class="ms-clock">Mon Jan 14, 2008</span>
                 </div>
                 <form id="search-form" class="flex items-center gap-1" onsubmit="return doSearch(event)">
-                    <span class="text-[9.5px] text-[#cfe1ff]">Search</span>
-                    <input id="site-search" type="text" placeholder="friends, bands, drama..." class="w-36 sm:w-44 bg-white text-black px-1 py-[1px] text-[10px] border border-[#5b8ac9]">
+                    <span class="d-only text-[9.5px] text-[#cfe1ff]">Search</span>
+                    <input id="site-search" type="text" aria-label="Search" enterkeyhint="search" placeholder="friends, bands, drama..." class="w-36 sm:w-44 bg-white text-black px-1 py-[1px] text-[10px] border border-[#5b8ac9]">
                     <button type="submit" class="bg-[#ff6600] text-black font-bold px-1.5 text-[10px] border border-white">Go</button>
                 </form>
-<div class="flex items-center gap-1.5 text-[10px] text-[#cfe1ff] flex-wrap justify-end">
+<div class="top-links flex items-center gap-1.5 text-[10px] text-[#cfe1ff] flex-wrap justify-end">
                     <a href="#/dash" class="navlink">My Home</a>
                     <span class="opacity-30">|</span>
                     <a href="#/mail" class="navlink">Mail <span class="nav-badge" id="mail-badge">6</span></a>
@@ -876,7 +881,7 @@
                     <a href="#/requests" class="navlink">Requests <span class="nav-badge" id="req-badge">3</span></a>
                     <span class="opacity-30">|</span>
                     <span class="notif-wrap" id="notif-wrap">
-                        <button type="button" class="notif-btn" onclick="toggleNotifs(event)">Alerts <span class="nav-badge" id="notif-badge">4</span></button>
+                        <button type="button" class="notif-btn" onclick="toggleNotifs(event)" aria-label="Alerts"><span class="d-only">Alerts</span><span class="m-only" aria-hidden="true">🔔</span> <span class="nav-badge" id="notif-badge">4</span></button>
                         <div id="notif-panel" class="notif-panel hidden" onclick="event.stopPropagation()">
                             <div class="mod-head"><span>Alerts</span><span class="text-[9px]">just now-ish</span></div>
                             <div id="notif-list"></div>
@@ -897,6 +902,7 @@
             <div class="wrap flex flex-wrap gap-x-3 gap-y-1 justify-center py-1 text-[10.5px] font-bold">
                 <a href="#/dash" data-nav="dash">My Home</a><span class="text-[#333]">|</span>
                 <a href="#/" data-nav="home">Profile</a><span class="text-[#333]">|</span>
+                <a href="#/cards" data-nav="cards">My Cards</a><span class="text-[#333]">|</span>
                 <a href="#/friends" data-nav="friends">Browse</a><span class="text-[#333]">|</span>
                 <a href="#/blog" data-nav="blog">Blog</a><span class="text-[#333]">|</span>
                 <a href="#/bulletins" data-nav="bulletins">Bulletins</a><span class="text-[#333]">|</span>
@@ -911,12 +917,12 @@
                 <a href="#/classifieds" data-nav="class">Classifieds</a>
             </div>
         </nav>
-        <div class="bg-emo-stripes h-2.5 w-full border-y border-white"></div>
-        <div class="wrap mt-2">
+        <div class="site-stripes bg-emo-stripes h-2.5 w-full border-y border-white"></div>
+        <div class="notice-wrap wrap mt-2">
             <div class="notice flex items-center gap-2">
                 <span class="bg-[#ff0066] text-black font-bold px-1 text-[9px] blink">BULLETIN</span>
                 <marquee class="font-pixel text-sm text-[#39ff14]" scrollamount="5">
-                    ★ AIM buddy list is live (yellow tab) · BFF chat with Rippy is in the nav · events, classifieds, videos, and edit profile are open · friend requests waiting · rawr XD ★
+                    ★ AIM buddy list is live (<span class="d-only">yellow tab</span><span class="m-only">tap Chat</span>) · BFF chat with Rippy is in the <span class="d-only">nav</span><span class="m-only">menu</span> · events, classifieds, videos, and edit profile are open · friend requests waiting · rawr XD ★
                 </marquee>
             </div>
         </div>
@@ -928,29 +934,297 @@
         <aside id="col-left" class="space-y-3 min-w-0">
             <div id="left-modules" class="space-y-3"></div>
             <div id="music-slot">
-                <!-- MY PROFILE SONG (ids used by the bingo synth player) -->
-                <section class="mod">
-                    <div class="mod-head" style="background:#39ff14;"><span>My Music</span><span class="text-[9px]">128kbps</span></div>
-                    <div class="mod-body">
-                        <div class="flex items-center justify-between gap-1.5 bg-black border border-gray-600 p-1.5">
-                            <button id="music-toggle" onclick="toggleSynthAudio()" class="w-7 h-7 bg-[#ff0066] text-black font-bold flex items-center justify-center border border-white hover:bg-[#39ff14] flex-none">▶</button>
-                            <div class="min-w-0 text-left">
-                                <div class="text-[8.5px] font-bold text-[#39ff14] font-pixel tracking-wider">NOW PLAYING:</div>
-<div class="text-[10px] text-white font-bold truncate" id="now-playing-title">I_Clicked_Squares_Not_Tragedies.mp3</div>
-                                <div class="text-[9px] text-gray-400" id="now-playing-by">8-bit emo (press play)</div>
-                            </div>
-                            <div class="flex items-end space-x-0.5 h-6 px-0.5 flex-none" id="eq-bars">
-                                <div class="w-1 bg-[#ff0066] h-2 transition-all duration-150"></div>
-                                <div class="w-1 bg-[#39ff14] h-4 transition-all duration-150"></div>
-                                <div class="w-1 bg-[#00ffff] h-3 transition-all duration-150"></div>
-                                <div class="w-1 bg-[#ff0066] h-5 transition-all duration-150"></div>
-                            </div>
-                        </div>
-                        <label class="flex items-center gap-1 cursor-pointer text-[9px] text-gray-400 mt-1">
-                            <input type="checkbox" id="sfx-toggle" checked class="accent-[#ff0066]">
-                            Stamp Sound Effects
-                        </label>
+                <!-- AUTHENTIC MID-2000s FLASH-ERA MYSPACE MUSIC PLAYER -->
+                <section class="ms-flash-player" aria-label="MySpace Profile Music Player">
+                    <style>
+                        .ms-flash-player {
+                            background: linear-gradient(180deg, #525252 0%, #2a2a2a 18%, #161616 50%, #0d0d0d 52%, #1d1d1d 100%);
+                            border: 2px solid #8c8c8c;
+                            border-right-color: #1a1a1a;
+                            border-bottom-color: #1a1a1a;
+                            box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), inset 0 -1px 0 rgba(0,0,0,0.8), 0 3px 8px rgba(0,0,0,0.75);
+                            font-family: "Courier New", Courier, monospace;
+                            color: #d8ffd8;
+                            padding: 4px;
+                            border-radius: 3px;
+                        }
+                        .ms-fp-titlebar {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            background: linear-gradient(180deg, #777 0%, #3a3a3a 48%, #222 52%, #333 100%);
+                            border: 1px solid #000;
+                            padding: 2px 5px;
+                            margin-bottom: 4px;
+                            font-family: Verdana, Arial, sans-serif;
+                            font-size: 9px;
+                            font-weight: bold;
+                            letter-spacing: 0.4px;
+                            color: #fff;
+                            text-shadow: 0 1px 1px #000;
+                        }
+                        .ms-fp-lcd {
+                            background: #081208;
+                            border: 2px inset #4a4a4a;
+                            padding: 4px 5px;
+                            box-shadow: inset 0 0 10px rgba(57,255,20,0.18);
+                            margin-bottom: 4px;
+                        }
+                        .ms-fp-marquee-wrap {
+                            overflow: hidden;
+                            white-space: nowrap;
+                            font-size: 10px;
+                            font-weight: bold;
+                            color: #39ff14;
+                            text-shadow: 0 0 4px rgba(57,255,20,0.6);
+                        }
+                        .ms-fp-marquee {
+                            display: inline-block;
+                            padding-left: 100%;
+                            animation: msMarquee 11s linear infinite;
+                        }
+                        @keyframes msMarquee {
+                            0% { transform: translateX(0); }
+                            100% { transform: translateX(-100%); }
+                        }
+                        .ms-fp-meta {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            font-size: 8px;
+                            color: #79e66d;
+                            margin-top: 2px;
+                            letter-spacing: 0.3px;
+                        }
+                        .ms-fp-eq {
+                            display: flex;
+                            align-items: flex-end;
+                            gap: 2px;
+                            height: 16px;
+                            margin-top: 3px;
+                            background: #040904;
+                            border: 1px solid #1f331f;
+                            padding: 1px 2px;
+                        }
+                        .ms-fp-eq span {
+                            flex: 1;
+                            background: linear-gradient(180deg, #ff0066 0%, #ffee00 35%, #39ff14 100%);
+                            height: 18%;
+                            animation: msEq 0.7s ease-in-out infinite alternate;
+                            animation-play-state: paused;
+                        }
+                        .ms-flash-player.is-playing .ms-fp-eq span {
+                            animation-play-state: running;
+                        }
+                        .ms-fp-marquee {
+                            display: inline-block;
+                            padding-left: 100%;
+                            animation: msMarquee 11s linear infinite;
+                            animation-play-state: paused;
+                        }
+                        .ms-flash-player.is-playing .ms-fp-marquee {
+                            animation-play-state: running;
+                        }
+                        @keyframes msEq {
+                            0% { height: 20%; }
+                            100% { height: 100%; }
+                        }
+                        .ms-fp-controls {
+                            display: flex;
+                            align-items: center;
+                            gap: 3px;
+                            margin-bottom: 4px;
+                        }
+                        .ms-fp-btn {
+                            background: linear-gradient(180deg, #6e6e6e 0%, #3d3d3d 48%, #1e1e1e 52%, #2c2c2c 100%);
+                            border: 1px solid #9e9e9e;
+                            border-right-color: #000;
+                            border-bottom-color: #000;
+                            color: #e8e8e8;
+                            font-size: 9px;
+                            font-weight: bold;
+                            height: 20px;
+                            min-width: 22px;
+                            padding: 0 4px;
+                            cursor: pointer;
+                            text-shadow: 0 1px 0 #000;
+                            display: inline-flex;
+                            align-items: center;
+                            justify-content: center;
+                        }
+                        .ms-fp-btn:hover {
+                            background: linear-gradient(180deg, #ff3385 0%, #ff0066 48%, #b30047 52%, #d40055 100%);
+                            color: #fff;
+                        }
+                        .ms-fp-btn:active {
+                            border-color: #000;
+                            border-right-color: #9e9e9e;
+                            border-bottom-color: #9e9e9e;
+                        }
+                        .ms-fp-scrubber {
+                            flex: 1;
+                            height: 8px;
+                            background: #0a0a0a;
+                            border: 1px inset #555;
+                            position: relative;
+                            overflow: hidden;
+                        }
+                        .ms-fp-scrubber-fill {
+                            width: 38%;
+                            height: 100%;
+                            background: linear-gradient(90deg, #39ff14, #00ffff);
+                            box-shadow: 0 0 4px #39ff14;
+                        }
+                        .ms-fp-deck-toggle {
+                            background: #141414;
+                            border: 1px solid #444;
+                            color: #39ff14;
+                            font-family: Verdana, Arial, sans-serif;
+                            font-size: 8px;
+                            font-weight: bold;
+                            padding: 1px 4px;
+                            cursor: pointer;
+                            letter-spacing: 0.4px;
+                        }
+                        .ms-fp-deck-toggle:hover {
+                            color: #fff;
+                            border-color: #ff0066;
+                        }
+                        .ms-fp-playlist {
+                            border: 2px inset #4a4a4a;
+                            background: #050505;
+                            overflow: hidden;
+                        }
+                        .ms-fp-playlist.is-collapsed {
+                            display: none;
+                        }
+                        .ms-fp-footer {
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                            font-family: Verdana, Arial, sans-serif;
+                            font-size: 7.5px;
+                            color: #a8a8a8;
+                            margin-top: 3px;
+                            padding: 0 1px;
+                        }
+                    </style>
+
+                    <div class="ms-fp-titlebar">
+                        <span>♪ xX_MY_PLAYER_Xx v2.007</span>
+                        <span class="text-[#39ff14]" id="ms-fp-status">● READY</span>
                     </div>
+
+                    <div class="ms-fp-lcd">
+                        <div class="ms-fp-marquee-wrap">
+                            <span class="ms-fp-marquee" id="now-playing-title">*** xX_MY_PROFILE_MIX_Xx.mp3 — PRESS PLAY ***</span>
+                        </div>
+                        <div class="ms-fp-meta">
+                            <span id="now-playing-by">128 KBPS · 44 KHZ</span>
+                            <span id="ms-fp-time">00:00 / 03:45</span>
+                        </div>
+                        <div class="ms-fp-eq" id="eq-bars" aria-hidden="true">
+                            <span style="animation-delay:0ms"></span>
+                            <span style="animation-delay:110ms"></span>
+                            <span style="animation-delay:220ms"></span>
+                            <span style="animation-delay:70ms"></span>
+                            <span style="animation-delay:310ms"></span>
+                            <span style="animation-delay:150ms"></span>
+                            <span style="animation-delay:260ms"></span>
+                            <span style="animation-delay:40ms"></span>
+                            <span style="animation-delay:190ms"></span>
+                            <span style="animation-delay:330ms"></span>
+                        </div>
+                    </div>
+
+                    <div style="position:relative;border:2px inset #666;background:#050505;overflow:hidden;border-radius:3px;box-shadow:0 0 8px rgba(57,255,20,0.28), inset 0 0 8px rgba(0,0,0,0.9);">
+                        <iframe
+                            id="ms-fp-frame"
+                            src="https://open.spotify.com/embed/playlist/7bgLlf1zw9BuqbuIU6MIvg?utm_source=generator&theme=0"
+                            width="100%"
+                            height="80"
+                            frameborder="0"
+                            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+                            title="MySpace Playlist Audio Player"
+                            style="display:block;border:0;filter:contrast(1.18) saturate(1.35) hue-rotate(285deg);"
+                        ></iframe>
+                        <!-- Subtle CRT scanlines overlay (pointer-events:none so play button stays 100% clickable) -->
+                        <div aria-hidden="true" style="position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,0.22) 0px,rgba(0,0,0,0.22) 1px,transparent 1px,transparent 3px);mix-blend-mode:multiply;"></div>
+                    </div>
+
+                    <div class="ms-fp-footer">
+                        <span>FLASH 8.0 · DIY CSS</span>
+                        <span class="text-[#ff66aa]">♥ AUTO-PLAY SKIN</span>
+                    </div>
+                    <script>
+                        (function () {
+                            const TRACKS = [
+                                "*** xX_MY_PROFILE_MIX_Xx.mp3 ***",
+                                "*** TRACK 02 :: 2AM_SIDE_BANGS.mp3 ***",
+                                "*** TRACK 03 :: MALL_GOTH_ANTHEM.mp3 ***",
+                                "*** TRACK 04 :: TOP_8_DRAMA.mp3 ***"
+                            ];
+                            let playing = false;
+                            let trackIdx = 0;
+                            let elapsed = 0;
+                            let timer = null;
+
+                            function fmt(sec) {
+                                const m = String(Math.floor(sec / 60)).padStart(2, '0');
+                                const s = String(sec % 60).padStart(2, '0');
+                                return m + ':' + s;
+                            }
+
+                            function syncUI() {
+                                const root = document.querySelector('.ms-flash-player');
+                                const btn = document.getElementById('ms-fp-play');
+                                const st = document.getElementById('ms-fp-status');
+                                const title = document.getElementById('now-playing-title');
+                                const time = document.getElementById('ms-fp-time');
+                                const bar = document.getElementById('ms-fp-bar');
+                                if (root) root.classList.toggle('is-playing', playing);
+                                if (btn) btn.textContent = playing ? '❚❚' : '►';
+                                if (st) st.textContent = playing ? '● PLAYING' : '● READY';
+                                if (title) title.textContent = TRACKS[trackIdx];
+                                if (time) time.textContent = fmt(elapsed) + ' / 03:45';
+                                if (bar) bar.style.width = Math.min(100, (elapsed / 225) * 100) + '%';
+                            }
+
+                            window.msPlayerToggle = function () {
+                                playing = !playing;
+                                if (playing) {
+                                    if (!timer) {
+                                        timer = setInterval(function () {
+                                            elapsed = (elapsed + 1) % 225;
+                                            syncUI();
+                                        }, 1000);
+                                    }
+                                } else {
+                                    if (timer) { clearInterval(timer); timer = null; }
+                                }
+                                syncUI();
+                            };
+
+                            window.msPlayerStop = function () {
+                                playing = false;
+                                elapsed = 0;
+                                if (timer) { clearInterval(timer); timer = null; }
+                                syncUI();
+                            };
+
+                            window.msPlayerNext = function () {
+                                trackIdx = (trackIdx + 1) % TRACKS.length;
+                                elapsed = 0;
+                                syncUI();
+                            };
+
+                            window.msPlayerPrev = function () {
+                                trackIdx = (trackIdx - 1 + TRACKS.length) % TRACKS.length;
+                                elapsed = 0;
+                                syncUI();
+                            };
+                        })();
+                    </script>
                 </section>
             </div>
         </aside>
@@ -961,12 +1235,16 @@
             <div id="own-view" class="space-y-3">
                 <div class="glitter-banner">
                     <span class="glitter-strip" aria-hidden="true">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧</span>
-                    <span class="glitter-banner-title" data-text="★ Click Any Square To Circle It! ★">★ Click Any Square To Circle It! ★</span>
-                    <div class="glitter-banner-sub">
+                    <span class="glitter-banner-title d-only" data-text="★ Click Any Square To Circle It! ★">★ Click Any Square To Circle It! ★</span>
+                    <span class="glitter-banner-title m-only" data-text="★ Tap Any Square To Circle It! ★">★ Tap Any Square To Circle It! ★</span>
+                    <div class="glitter-banner-sub m-only">
+                        Upload a card and the scanner finds the squares. Swipe on the card to scroll, pinch to zoom in.
+                    </div>
+                    <div class="glitter-banner-sub d-only">
                         Upload a bingo card from your device or the internet &mdash; the scanner finds the squares and the rings fit them exactly.
                         <span class="whitespace-nowrap">⌨️ No mouse? Tab to the card, arrows move, Enter marks.</span>
                     </div>
-                    <div class="intro-links">
+                    <div class="intro-links d-only">
                         <a href="#/dash">My Home</a> ·
                         <a href="#/events">Events</a> ·
                         <a href="#/classifieds">Classifieds</a> ·
@@ -978,7 +1256,7 @@
                 </div>
 
                 <!-- Main Bingo Board Stage -->
-            <div class="myspace-box">
+            <div id="board-box" class="myspace-box">
                 <div class="myspace-box-header">
                     <span id="board-title">xX_Active_Bingo_Card.jpg_Xx</span>
                     <div class="flex items-center space-x-2">
@@ -987,26 +1265,30 @@
                 </div>
 
                 <!-- Action Toolbar Above Canvas -->
-                <div class="bg-[#161616] border-b border-gray-800 px-3 py-2 flex flex-wrap gap-2 justify-between items-center">
+                <div id="board-toolbar" class="bg-[#161616] border-b border-gray-800 px-3 py-2 flex flex-wrap gap-2 justify-between items-center">
                     <div class="flex flex-wrap items-center gap-1.5">
                         <button onclick="undoLastMark()" class="myspace-btn" title="Undo last mark">↩️ Undo</button>
-                        <button onclick="clearAllMarks()" class="myspace-btn" title="Remove all circles">🗑️ Clear Marks</button>
+                        <button onclick="clearAllMarks()" class="myspace-btn" title="Remove all circles">🗑️ Clear<span class="d-only"> Marks</span></button>
                         <button onclick="toggleCalibrationHandles()" id="btn-calibrate" class="myspace-btn border-[#39ff14] text-[#39ff14]">
                             📐 Adjust Grid Corners: ON
                         </button>
                     </div>
-                    <div class="flex items-center gap-1.5">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <a href="#/cards" class="myspace-btn inline-block d-only" title="Every card saved in this browser">🗂️ My Cards</a>
                         <button onclick="copyBingoToClipboard()" class="myspace-btn border-[#00ffff] text-[#00ffff]">
-                            📋 Copy Image
+                            📋 Copy<span class="d-only"> Image</span>
+                        </button>
+                        <button type="button" onclick="shareBingo()" class="myspace-btn share-only border-[#39ff14] text-[#39ff14]">
+                            📤 Share
                         </button>
                         <button onclick="downloadBingo()" class="myspace-btn bg-[#ff0066] text-black font-extrabold border-white">
-                            💾 Download Completed Bingo
+                            💾 <span class="d-only">Download Completed Bingo</span><span class="m-only">Save</span>
                         </button>
                     </div>
                 </div>
 
                 <!-- Canvas Container -->
-                <div class="p-3 sm:p-6 bg-checkerboard flex flex-col items-center justify-center relative min-h-[420px]">
+                <div id="board-stage" class="p-3 sm:p-6 bg-checkerboard flex flex-col items-center justify-center relative min-h-[420px]">
                     <div id="canvas-wrapper">
                         <canvas id="bingo-canvas" width="700" height="820" tabindex="0" role="application"
                                 aria-roledescription="bingo card"
@@ -1024,7 +1306,7 @@
                         <div id="hover-square-info" class="font-pixel text-sm text-[#00ffff]">
                             Hover or tap any square to stamp it!
                         </div>
-                        <div class="text-[10px]">
+                        <div class="d-only text-[10px]">
                             Auto-Detection Engine: <span class="text-[#39ff14]">Contrast Projection + Line Finder v2.07</span>
                         </div>
                     </div>
@@ -1033,21 +1315,33 @@
 
             
 
-                <div id="bingo-tools" class="space-y-3">
+                <div id="bingo-tools" class="space-y-3" data-tool="stamp">
+                    <!-- Phones show one tool at a time, right under the card -->
+                    <div class="m-tabs m-only" role="tablist" aria-label="Bingo tools">
+                        <button type="button" role="tab" id="tool-tab-stamp" data-tool-tab="stamp" aria-controls="tool-stamp" aria-selected="true">🖍️ Stamp</button>
+                        <button type="button" role="tab" id="tool-tab-picture" data-tool-tab="picture" aria-controls="tool-picture" aria-selected="false">🖼️ Picture</button>
+                        <button type="button" role="tab" id="tool-tab-grid" data-tool-tab="grid" aria-controls="tool-grid" aria-selected="false">🕸️ Grid</button>
+                    </div>
                     <!-- STEP 1: Upload / Choose Template -->
-            <div class="myspace-box">
+            <div id="tool-picture" class="tool-box myspace-box">
                 <div class="myspace-box-header">
                     <span>1. Add Bingo Picture</span>
                     <span class="text-xs">☠️</span>
                 </div>
                 <div class="p-3 space-y-2.5">
                     <input type="file" id="file-upload" accept="image/*" class="hidden" onchange="handleFileUpload(event)">
+                    <input type="file" id="camera-upload" accept="image/*" capture="environment" class="hidden" onchange="handleFileUpload(event)">
                     
                     <div id="dropzone" onclick="document.getElementById('file-upload').click()" 
                          class="border-2 border-dashed border-[#ff0066] hover:border-[#39ff14] bg-black/70 p-3 text-center cursor-pointer transition group">
                         <div class="text-2xl mb-1 group-hover:scale-110 transition">📁 + 🖼️</div>
-                        <div class="font-bold text-[#ff0066] group-hover:text-[#39ff14]">Click or Drop ANY Bingo Image Here!</div>
-                        <div class="text-[10px] text-gray-400 mt-0.5">You can also press <span class="text-white font-bold">CTRL+V</span> anywhere to paste an image from clipboard!</div>
+                        <div class="font-bold text-[#ff0066] group-hover:text-[#39ff14]"><span class="d-only">Click or Drop ANY Bingo Image Here!</span><span class="m-only">Tap To Pick ANY Bingo Picture!</span></div>
+                        <div class="d-only text-[10px] text-gray-400 mt-0.5">You can also press <span class="text-white font-bold">CTRL+V</span> anywhere to paste an image from clipboard!</div>
+                        <div class="m-only text-[10px] text-gray-400 mt-0.5">from ur photos or files</div>
+                    </div>
+                    <div class="m-pair m-only">
+                        <button type="button" class="myspace-btn" onclick="document.getElementById('camera-upload').click()">📷 Take A Photo</button>
+                        <button type="button" class="myspace-btn" onclick="pasteBingoFromClipboard()">📋 Paste Picture</button>
                     </div>
 
                     <div class="text-[10px] text-gray-300 font-bold uppercase tracking-wider pt-1 border-t border-gray-800">
@@ -1063,14 +1357,14 @@
 
             
                     <!-- STEP 2: Stamp / Marker Style -->
-            <div class="myspace-box">
+            <div id="tool-stamp" class="tool-box myspace-box">
                 <div class="myspace-box-header" style="background-color: var(--emo-lime);">
                     <span>2. Choose Your Stamp</span>
                     <span>🖍️</span>
                 </div>
                 <div class="p-3 space-y-3">
                     <div>
-                        <label class="block text-[10px] uppercase text-gray-400 mb-1 font-bold">Stamp Shape (Click squares to toggle):</label>
+                        <label class="block text-[10px] uppercase text-gray-400 mb-1 font-bold">Stamp Shape (<span class="d-only">Click</span><span class="m-only">tap</span> squares to toggle):</label>
                         <div class="grid grid-cols-3 gap-1.5" id="stamp-shape-btns">
                             <button onclick="setStampType('circle')" data-type="circle" class="myspace-btn active-tool">⭕ Circle</button>
                             <button onclick="setStampType('highlight')" data-type="highlight" class="myspace-btn">🖍️ Highlighter</button>
@@ -1091,12 +1385,12 @@
                         <div>
                             <label class="block text-[10px] uppercase text-gray-400 mb-1 font-bold">Ink Color:</label>
                             <div class="flex gap-1.5" id="color-swatches">
-                                <button onclick="setStampColor('#ff0066')" class="w-6 h-6 rounded-none border-2 border-white bg-[#ff0066] shadow-[0_0_6px_#ff0066]"></button>
-                                <button onclick="setStampColor('#39ff14')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#39ff14]"></button>
-                                <button onclick="setStampColor('#00ffff')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#00ffff]"></button>
-                                <button onclick="setStampColor('#ff0000')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#ff0000]"></button>
-                                <button onclick="setStampColor('#9d00ff')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#9d00ff]"></button>
-                                <button onclick="setStampColor('#000000')" class="w-6 h-6 rounded-none border border-white bg-[#000000]"></button>
+                                <button aria-label="pink ink" onclick="setStampColor('#ff0066')" class="w-6 h-6 rounded-none border-2 border-white bg-[#ff0066] shadow-[0_0_6px_#ff0066]"></button>
+                                <button aria-label="lime ink" onclick="setStampColor('#39ff14')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#39ff14]"></button>
+                                <button aria-label="cyan ink" onclick="setStampColor('#00ffff')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#00ffff]"></button>
+                                <button aria-label="red ink" onclick="setStampColor('#ff0000')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#ff0000]"></button>
+                                <button aria-label="purple ink" onclick="setStampColor('#9d00ff')" class="w-6 h-6 rounded-none border border-gray-500 bg-[#9d00ff]"></button>
+                                <button aria-label="black ink" onclick="setStampColor('#000000')" class="w-6 h-6 rounded-none border border-white bg-[#000000]"></button>
                             </div>
                         </div>
                         <div class="flex-1 pl-2">
@@ -1109,7 +1403,7 @@
 
             
                     <!-- STEP 3: Auto-Grid Scanner & Fine Tuning -->
-            <div class="myspace-box">
+            <div id="tool-grid" class="tool-box myspace-box">
                 <div class="myspace-box-header" style="background-color: var(--emo-cyan);">
                     <span>3. Auto-Grid Scanner</span>
                     <span>🕸️</span>
@@ -1154,7 +1448,7 @@
                             ⚙️ Fine-Tune Grid Alignment (If Needed)
                         </summary>
                         <div class="mt-2 space-y-2 text-[10px]">
-                            <p class="text-gray-400 italic">Drag the corner handles directly on the image OR use these sliders to match custom headers/borders:</p>
+                            <p class="text-gray-400 italic"><span class="d-only">Drag the corner handles directly on the image</span><span class="m-only">Turn on 📐 Corners and drag the green handles on the card</span> OR use these sliders to match custom headers/borders:</p>
                             <div>
                                 <div class="flex justify-between"><span>Top Header Offset (Y1):</span><span id="val-top">18%</span></div>
                                 <input type="range" id="slider-top" min="0" max="60" step="0.5" value="18" class="w-full" oninput="onSliderAdjust()">
@@ -1257,27 +1551,81 @@
         </button>
         <div id="aim-panel" class="aim-panel hidden">
             <div class="aim-head">
-                <span>Buddy List</span>
+                <span class="d-only">Buddy List</span>
                 <select id="aim-status" aria-label="AIM status" onchange="setAimStatus(this.value)">
                     <option value="online">Available</option>
                     <option value="away">Away</option>
                     <option value="invisible">Invisible</option>
                 </select>
+                <button type="button" class="m-close m-only" onclick="toggleAim(false)" aria-label="Close buddy list">✕</button>
             </div>
             <div class="aim-away">
                 <input id="aim-away-input" maxlength="80" placeholder="away message..." aria-label="Away message" onchange="setAwayMessage(this.value)">
             </div>
+            <a href="#/im" class="aim-bff m-only">♥ BFF Chat with Rippy</a>
             <div id="aim-buddies" class="aim-buddies"></div>
             <div class="aim-foot"><span>XxSebastianSavagexX</span><button type="button" class="forum-link" style="color:#003399;" onclick="signOffAim()">sign off</button></div>
         </div>
     </div>
 
+    <!-- PHONE SHELL: bottom tabs + menu (assets/mobile.css shows it, assets/mobile.js runs it) -->
+    <div id="m-scrim" class="m-scrim m-only"></div>
+    <nav id="m-tabbar" class="m-tabbar m-only" aria-label="Main">
+        <a href="#/" data-nav="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.3h16M4 14.6h16M9.3 4v16M14.6 4v16"/></svg><span>Bingo</span></a>
+        <a href="#/cards" data-nav="cards"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7V4h13v13h-3M4 7h13v13H4z"/></svg><span>My Cards</span></a>
+        <button type="button" id="m-chat" aria-controls="aim-panel" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11h-9l-4 4v-4H4z"/></svg><span>Chat</span><b class="nav-badge hidden" data-badge="aim-unread"></b></button>
+        <a href="#/mail" data-nav="mail"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3zM3 6l9 7 9-7"/></svg><span>Mail</span><b class="nav-badge hidden" data-badge="mail-badge"></b></a>
+        <button type="button" id="m-more" aria-controls="m-menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Menu</span><b class="nav-badge hidden" data-badge="req-badge"></b></button>
+    </nav>
+    <div id="m-menu" class="m-menu m-only hidden" role="dialog" aria-modal="true" aria-label="Menu">
+        <div class="mod-head"><span>Everything on ur space</span><button type="button" class="m-close" id="m-menu-close" aria-label="Close menu">✕</button></div>
+        <div class="m-menu-body">
+            <div class="mini-head">Me</div>
+            <div class="m-links">
+                <a href="#/dash" data-nav="dash">🏠 My Home</a>
+                <a href="#/" data-nav="home">💗 Profile</a>
+                <a href="#/edit" data-nav="edit">✏️ Edit Profile</a>
+                <a href="#/requests" data-nav="requests">👋 Requests <b class="nav-badge hidden" data-badge="req-badge"></b></a>
+                <a href="#/favorites" data-nav="favorites">⭐ Favorites</a>
+                <a href="#/blog" data-nav="blog">📓 Blog</a>
+            </div>
+            <div class="mini-head">People</div>
+            <div class="m-links">
+                <a href="#/friends" data-nav="friends">👯 Browse</a>
+                <a href="#/im" data-nav="im">♥ BFF Chat</a>
+                <a href="#/bulletins" data-nav="bulletins">📌 Bulletins</a>
+                <a href="#/groups" data-nav="groups">🖤 Groups</a>
+                <a href="#/forum" data-nav="forum">💬 Forum</a>
+                <a href="#/schools" data-nav="schools">🏫 Schools</a>
+            </div>
+            <div class="mini-head">Stuff</div>
+            <div class="m-links">
+                <a href="#/photos" data-nav="photos">📸 Photos</a>
+                <a href="#/music" data-nav="music">🎵 Music</a>
+                <a href="#/videos" data-nav="videos">📼 Videos</a>
+                <a href="#/events" data-nav="events">📅 Events</a>
+                <a href="#/classifieds" data-nav="class">📰 Classifieds</a>
+            </div>
+            <div class="mini-head">Do a thing</div>
+            <div class="m-links">
+                <button type="button" id="m-mood">🎭 Change Mood</button>
+                <button type="button" id="m-sparkle">✨ Sparkle</button>
+            </div>
+            <div class="m-fine"><a href="#/faq">FAQ</a><a href="#/terms">Terms</a><a href="#/privacy">Privacy</a><a href="#/safety">Safety Tips</a></div>
+        </div>
+    </div>
+
+<script src="assets/card-history.js"></script>
 <script>
         /**************************************************************
          * STATE & CONFIGURATION
          **************************************************************/
         const canvas = document.getElementById('bingo-canvas');
         const ctx = canvas.getContext('2d');
+
+        // assets/mobile.js decides these; without it the page is simply the desktop one
+        function isPhoneLayout() { return !!(window.Mobile && window.Mobile.isPhone()); }
+        function isTouchScreen() { return !!(window.Mobile && window.Mobile.isTouch()); }
 
         let baseImage = new Image();
         let isImageLoaded = false;
@@ -1304,7 +1652,8 @@
         };
 
         // Interaction State
-        let showCalibrationHandles = true;
+        // Phones start with the corner handles off: they are too easy to grab while scrolling
+        let showCalibrationHandles = !isPhoneLayout();
         let activeDragHandle = null; // 'tl', 'br', 'tr', 'bl'
         let hoveredCell = null; // { col, row }
         let keyboardCell = null; // square chosen with the arrow keys
@@ -1429,11 +1778,23 @@
             }
         };
 
+        // A phone shows the card at about half size, so its templates trade margins for
+        // bigger squares and size each square's text to fill it.
+        const PRESET_LAYOUTS = {
+            desktop: { w: 750, h: 880, head: { x: 25, y: 20, h: 115 }, title: 72, subtitle: 105, subtitleSize: 16, grid: { x1: 30, y1: 155, x2: 720, y2: 850 } },
+            phone: { w: 750, h: 900, head: { x: 10, y: 10, h: 98 }, title: 54, subtitle: 90, subtitleSize: 22, grid: { x1: 10, y1: 120, x2: 740, y2: 890 } }
+        };
+
+        function presetLayout() {
+            return isPhoneLayout() ? PRESET_LAYOUTS.phone : PRESET_LAYOUTS.desktop;
+        }
+
         function generatePresetBingoImage(presetKey) {
             const p = PRESET_TEMPLATES[presetKey] || PRESET_TEMPLATES.emo;
+            const layout = presetLayout();
             const offCanvas = document.createElement('canvas');
-            const W = 750;
-            const H = 880;
+            const W = layout.w;
+            const H = layout.h;
             offCanvas.width = W;
             offCanvas.height = H;
             const octx = offCanvas.getContext('2d');
@@ -1443,28 +1804,24 @@
             octx.fillRect(0, 0, W, H);
 
             // Header Banner
-            const headerH = 135;
             octx.fillStyle = p.headerBg;
-            octx.fillRect(25, 20, W - 50, headerH - 20);
+            octx.fillRect(layout.head.x, layout.head.y, W - layout.head.x * 2, layout.head.h);
             octx.strokeStyle = p.accentColor;
             octx.lineWidth = 4;
-            octx.strokeRect(25, 20, W - 50, headerH - 20);
+            octx.strokeRect(layout.head.x, layout.head.y, W - layout.head.x * 2, layout.head.h);
 
             // Title Text
             octx.fillStyle = p.headerColor;
             octx.font = "900 34px 'Verdana', sans-serif";
             octx.textAlign = "center";
-            octx.fillText(p.title, W / 2, 72);
+            octx.fillText(p.title, W / 2, layout.title);
 
             octx.fillStyle = "#ffffff";
-            octx.font = "italic 16px 'Courier New', monospace";
-            octx.fillText(p.subtitle, W / 2, 105);
+            octx.font = `italic ${layout.subtitleSize}px 'Courier New', monospace`;
+            octx.fillText(p.subtitle, W / 2, layout.subtitle);
 
             // 5x5 Grid Box
-            const gx1 = 30;
-            const gy1 = 155;
-            const gx2 = W - 30;
-            const gy2 = H - 30;
+            const { x1: gx1, y1: gy1, x2: gx2, y2: gy2 } = layout.grid;
             const gw = gx2 - gx1;
             const gh = gy2 - gy1;
             const cellW = gw / 5;
@@ -1496,15 +1853,33 @@
 
                     // Wrapped Text
                     octx.fillStyle = (idx === 12) ? p.accentColor : p.textColor;
-                    octx.font = (idx === 12) ? "bold 15px Verdana" : "bold 13px Verdana";
-                    wrapText(octx, p.items[idx], cx + cellW / 2, cy + cellH / 2, cellW - 16, 17);
+                    if (layout === PRESET_LAYOUTS.phone) {
+                        const size = fitTextSize(octx, p.items[idx], cellW - 10, cellH - 14);
+                        wrapText(octx, p.items[idx], cx + cellW / 2, cy + cellH / 2, cellW - 10, size * 1.18);
+                    } else {
+                        octx.font = (idx === 12) ? "bold 15px Verdana" : "bold 13px Verdana";
+                        wrapText(octx, p.items[idx], cx + cellW / 2, cy + cellH / 2, cellW - 16, 17);
+                    }
                 }
             }
 
             return offCanvas.toDataURL('image/png');
         }
 
-        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+        // Largest type that fits the square without cutting a word; leaves that font set
+        function fitTextSize(context, text, maxWidth, maxHeight) {
+            let size = 27;
+            for (; size > 13; size--) {
+                context.font = `bold ${size}px Arial, Helvetica, sans-serif`;
+                const lines = wrapLines(context, text, maxWidth);
+                const widest = Math.max(...lines.map(line => context.measureText(line).width));
+                if (widest <= maxWidth && lines.length * size * 1.18 <= maxHeight) break;
+            }
+            context.font = `bold ${size}px Arial, Helvetica, sans-serif`;
+            return size;
+        }
+
+        function wrapLines(context, text, maxWidth) {
             const words = text.split(' ');
             let line = '';
             let lines = [];
@@ -1520,7 +1895,11 @@
                 }
             }
             lines.push(line.trim());
+            return lines;
+        }
 
+        function wrapText(context, text, x, y, maxWidth, lineHeight) {
+            const lines = wrapLines(context, text, maxWidth);
             const totalHeight = lines.length * lineHeight;
             let startY = y - (totalHeight / 2) + (lineHeight / 2);
 
@@ -1931,14 +2310,7 @@
             }
 
             // 3. Draw all stamped circles/marks
-            const symmetric = document.getElementById('perfect-symmetry').checked;
-            marks.forEach((mark) => {
-                const cx = gx1 + (mark.col + 0.5) * cellW + (symmetric ? 0 : mark.jitterX * cellW);
-                const cy = gy1 + (mark.row + 0.5) * cellH + (symmetric ? 0 : mark.jitterY * cellH);
-                const radius = Math.min(cellW, cellH) * (symmetric ? 0.44 : 0.43);
-
-                drawEmoStamp(ctx, cx, cy, radius, mark, symmetric, cellW, cellH);
-            });
+            drawMarks(canvas, gridConfig, marks, document.getElementById('perfect-symmetry').checked);
 
             // 3b. Keyboard selection ring, drawn above the grid overlay so arrows are always visible
             if (!isExporting && keyboardCell && document.activeElement === canvas &&
@@ -1965,12 +2337,38 @@
             }
         }
 
+        function drawMarks(target, grid, markList, symmetric) {
+            const gx1 = grid.x1 * target.width;
+            const gy1 = grid.y1 * target.height;
+            const cellW = (grid.x2 - grid.x1) * target.width / grid.cols;
+            const cellH = (grid.y2 - grid.y1) * target.height / grid.rows;
+            const targetCtx = target.getContext('2d');
+            markList.forEach((mark) => {
+                const cx = gx1 + (mark.col + 0.5) * cellW + (symmetric ? 0 : mark.jitterX * cellW);
+                const cy = gy1 + (mark.row + 0.5) * cellH + (symmetric ? 0 : mark.jitterY * cellH);
+                const radius = Math.min(cellW, cellH) * (symmetric ? 0.44 : 0.43);
+
+                drawEmoStamp(targetCtx, cx, cy, radius, mark, symmetric, cellW, cellH);
+            });
+        }
+
+        // Card + marks on a canvas of their own: no grid lines, handles or selection
+        function renderFinishedCard(img, grid, markList, symmetric) {
+            const off = document.createElement('canvas');
+            const size = boardSize(img);
+            off.width = size.w;
+            off.height = size.h;
+            off.getContext('2d').drawImage(img, 0, 0, off.width, off.height);
+            drawMarks(off, grid, markList, symmetric);
+            return off;
+        }
+
         function drawCornerHandle(x, y, label) {
             ctx.save();
             ctx.fillStyle = "#39ff14";
             ctx.strokeStyle = "#000000";
             ctx.lineWidth = 2;
-            const size = 14;
+            const size = isTouchScreen() ? 20 * canvasScale() : 14; // finger-sized, whatever the card is scaled to
             ctx.fillRect(x - size / 2, y - size / 2, size, size);
             ctx.strokeRect(x - size / 2, y - size / 2, size, size);
             ctx.restore();
@@ -2126,6 +2524,12 @@
         /**************************************************************
          * MOUSE / TOUCH INTERACTION ON BINGO CANVAS
          **************************************************************/
+        // Card pixels per screen pixel
+        function canvasScale() {
+            const rect = canvas.getBoundingClientRect();
+            return rect.width ? canvas.width / rect.width : 1;
+        }
+
         function getCanvasPointerPos(evt) {
             const rect = canvas.getBoundingClientRect();
             const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
@@ -2138,19 +2542,32 @@
             };
         }
 
-        function checkHandleHit(px, py) {
-            if (!showCalibrationHandles) return null;
-            const gx1 = gridConfig.x1 * canvas.width;
-            const gy1 = gridConfig.y1 * canvas.height;
-            const gx2 = gridConfig.x2 * canvas.width;
-            const gy2 = gridConfig.y2 * canvas.height;
-            const hitRadius = 24;
+        function gridCorners() {
+            const x1 = gridConfig.x1 * canvas.width;
+            const y1 = gridConfig.y1 * canvas.height;
+            const x2 = gridConfig.x2 * canvas.width;
+            const y2 = gridConfig.y2 * canvas.height;
+            return { tl: { x: x1, y: y1 }, br: { x: x2, y: y2 }, tr: { x: x2, y: y1 }, bl: { x: x1, y: y2 } };
+        }
 
-            if (Math.hypot(px - gx1, py - gy1) < hitRadius) return 'tl';
-            if (Math.hypot(px - gx2, py - gy2) < hitRadius) return 'br';
-            if (Math.hypot(px - gx2, py - gy1) < hitRadius) return 'tr';
-            if (Math.hypot(px - gx1, py - gy2) < hitRadius) return 'bl';
-            return null;
+        function checkHandleHit(px, py, hitRadius = 24) {
+            if (!showCalibrationHandles) return null;
+            let nearest = null;
+            let best = hitRadius;
+            Object.entries(gridCorners()).forEach(([handle, corner]) => {
+                const distance = Math.hypot(px - corner.x, py - corner.y);
+                if (distance < best) { best = distance; nearest = handle; }
+            });
+            return nearest;
+        }
+
+        // Fingers get a target of about 44 screen pixels
+        function handleRadius(isTouch) {
+            return isTouch ? Math.max(24, 22 * canvasScale()) : 24;
+        }
+
+        function squareHint() {
+            return isPhoneLayout() ? "Tap any square to stamp it!" : "Hover or tap any square to stamp it!";
         }
 
         function getCellAtPoint(px, py) {
@@ -2171,29 +2588,54 @@
         }
 
         let pointerDownPos = null;
-        let wasDraggingHandle = false;
+        let touchHandle = null; // corner under a finger that has not moved yet: { handle, dx, dy }
+        let handleOffset = { dx: 0, dy: 0 };
+
+        // The card scrolls like the rest of the page, except when a finger lands on a corner handle
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            const pos = getCanvasPointerPos(e);
+            if (checkHandleHit(pos.x, pos.y, handleRadius(true))) e.preventDefault();
+        }, { passive: false });
 
         canvas.addEventListener('pointerdown', (e) => {
+            touchHandle = null;
+            if (!e.isPrimary) { // a second finger means pinch, not a stamp
+                pointerDownPos = null;
+                return;
+            }
             const pos = getCanvasPointerPos(e);
             pointerDownPos = pos;
             keyboardCell = null; // mouse or touch takes over from the arrow-key square
-            const handle = checkHandleHit(pos.x, pos.y);
-            if (handle) {
-                activeDragHandle = handle;
-                wasDraggingHandle = true;
-                canvas.setPointerCapture(e.pointerId);
-                e.preventDefault();
+            const isTouch = e.pointerType === 'touch';
+            const handle = checkHandleHit(pos.x, pos.y, handleRadius(isTouch));
+            if (!handle) return;
+            canvas.setPointerCapture(e.pointerId);
+            e.preventDefault();
+            if (isTouch) {
+                // Wait for movement: a tap near a corner is still a tap on that square
+                const corner = gridCorners()[handle];
+                touchHandle = { handle: handle, dx: corner.x - pos.x, dy: corner.y - pos.y };
             } else {
-                wasDraggingHandle = false;
+                activeDragHandle = handle;
+                handleOffset = { dx: 0, dy: 0 };
             }
         });
 
         canvas.addEventListener('pointermove', (e) => {
+            if (!e.isPrimary) return;
             const pos = getCanvasPointerPos(e);
 
+            if (touchHandle && pointerDownPos &&
+                Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) > 6 * canvasScale()) {
+                activeDragHandle = touchHandle.handle;
+                handleOffset = touchHandle; // keeps the corner from jumping under the finger
+                touchHandle = null;
+            }
+
             if (activeDragHandle) {
-                const normX = Math.max(0.01, Math.min(0.99, pos.x / canvas.width));
-                const normY = Math.max(0.01, Math.min(0.99, pos.y / canvas.height));
+                const normX = Math.max(0.01, Math.min(0.99, (pos.x + handleOffset.dx) / canvas.width));
+                const normY = Math.max(0.01, Math.min(0.99, (pos.y + handleOffset.dy) / canvas.height));
 
                 if (activeDragHandle === 'tl') {
                     gridConfig.x1 = Math.min(normX, gridConfig.x2 - 0.15);
@@ -2213,7 +2655,8 @@
                 return;
             }
 
-            // Hover feedback
+            // Hover feedback (a finger has no hover)
+            if (e.pointerType === 'touch') return;
             const handleHover = checkHandleHit(pos.x, pos.y);
             canvas.style.cursor = handleHover ? 'move' : 'crosshair';
 
@@ -2229,27 +2672,51 @@
                     const isMarked = marks.has(key);
                     infoEl.textContent = `Square [Col ${cell.col + 1}, Row ${cell.row + 1}] — Click to ${isMarked ? 'REMOVE' : 'STAMP'}!`;
                 } else {
-                    infoEl.textContent = "Hover or tap any square to stamp it!";
+                    infoEl.textContent = squareHint();
                 }
                 queueRender();
             }
         });
 
         canvas.addEventListener('pointerup', (e) => {
+            touchHandle = null;
             if (activeDragHandle) {
                 activeDragHandle = null;
+                renderCanvas();
+                saveState();
                 return;
             }
 
+            const isTouch = e.pointerType === 'touch';
             const pos = getCanvasPointerPos(e);
-            if (pointerDownPos && Math.hypot(pos.x - pointerDownPos.x, pos.y - pointerDownPos.y) > 20) {
+            const start = pointerDownPos;
+            pointerDownPos = null;
+            if (!start) return; // the press began somewhere else, or turned into a pinch
+            // Fingers wobble, and a card pixel is about half a screen pixel on a phone
+            const slop = isTouch ? Math.max(20, 12 * canvasScale()) : 20;
+            if (Math.hypot(pos.x - start.x, pos.y - start.y) > slop) {
                 return; // Ignore long swipes/scrolls
             }
 
             const cell = getCellAtPoint(pos.x, pos.y);
             if (cell) {
                 toggleSquareMark(cell.col, cell.row);
+                if (isTouch) {
+                    const stamped = marks.has(`${cell.col},${cell.row}`);
+                    document.getElementById('hover-square-info').textContent =
+                        `${cellLabel(cell)} ${stamped ? 'stamped' : 'unstamped'} — ${bingoStatusText()}`;
+                }
             }
+        });
+
+        // The browser took the gesture over for a scroll or pinch
+        canvas.addEventListener('pointercancel', () => {
+            if (activeDragHandle) saveState();
+            activeDragHandle = null;
+            touchHandle = null;
+            pointerDownPos = null;
+            hoveredCell = null;
+            renderCanvas();
         });
 
         canvas.addEventListener('pointerleave', () => {
@@ -2379,32 +2846,29 @@
             keyboardCell = null;
             renderCanvas();
             const infoEl = document.getElementById('hover-square-info');
-            if (infoEl) infoEl.textContent = "Hover or tap any square to stamp it!";
+            if (infoEl) infoEl.textContent = squareHint();
         });
 
-        function checkBingoWins(silent) {
-            const previousBingoCount = achievedBingos.size;
-            achievedBingos.clear();
-
-            const cols = gridConfig.cols;
-            const rows = gridConfig.rows;
+        // marked: anything with has('col,row')
+        function findBingos(cols, rows, marked) {
+            const lines = new Set();
 
             // Check rows
             for (let r = 0; r < rows; r++) {
                 let full = true;
                 for (let c = 0; c < cols; c++) {
-                    if (!marks.has(`${c},${r}`)) { full = false; break; }
+                    if (!marked.has(`${c},${r}`)) { full = false; break; }
                 }
-                if (full) achievedBingos.add(`row-${r}`);
+                if (full) lines.add(`row-${r}`);
             }
 
             // Check cols
             for (let c = 0; c < cols; c++) {
                 let full = true;
                 for (let r = 0; r < rows; r++) {
-                    if (!marks.has(`${c},${r}`)) { full = false; break; }
+                    if (!marked.has(`${c},${r}`)) { full = false; break; }
                 }
-                if (full) achievedBingos.add(`col-${c}`);
+                if (full) lines.add(`col-${c}`);
             }
 
             // Check diagonals if square grid
@@ -2412,12 +2876,18 @@
                 let diag1 = true;
                 let diag2 = true;
                 for (let i = 0; i < cols; i++) {
-                    if (!marks.has(`${i},${i}`)) diag1 = false;
-                    if (!marks.has(`${cols - 1 - i},${i}`)) diag2 = false;
+                    if (!marked.has(`${i},${i}`)) diag1 = false;
+                    if (!marked.has(`${cols - 1 - i},${i}`)) diag2 = false;
                 }
-                if (diag1) achievedBingos.add('diag-0');
-                if (diag2) achievedBingos.add('diag-1');
+                if (diag1) lines.add('diag-0');
+                if (diag2) lines.add('diag-1');
             }
+            return lines;
+        }
+
+        function checkBingoWins(silent) {
+            const previousBingoCount = achievedBingos.size;
+            achievedBingos = findBingos(gridConfig.cols, gridConfig.rows, marks);
 
             // If user just unlocked a new bingo line, log it on the comments wall
             if (!silent && achievedBingos.size > previousBingoCount) {
@@ -2490,47 +2960,65 @@
             playRetroBeep(200, 0.1, 'sawtooth');
         }
 
+        function syncCalibrationButton() {
+            const btn = document.getElementById('btn-calibrate');
+            const label = isPhoneLayout() ? 'Corners' : 'Adjust Grid Corners';
+            btn.textContent = `📐 ${label}: ${showCalibrationHandles ? 'ON' : 'OFF'}`;
+            btn.className = showCalibrationHandles
+                ? "myspace-btn border-[#39ff14] text-[#39ff14]"
+                : "myspace-btn text-gray-400";
+        }
+
+        // Rotating or resizing across the phone breakpoint
+        window.addEventListener('mobile:layout', () => {
+            syncCalibrationButton();
+            const infoEl = document.getElementById('hover-square-info');
+            if (infoEl) infoEl.textContent = squareHint();
+            renderCanvas(); // handle size follows the card's size on screen
+        });
+
         function toggleCalibrationHandles() {
             showCalibrationHandles = !showCalibrationHandles;
-            const btn = document.getElementById('btn-calibrate');
-            if (showCalibrationHandles) {
-                btn.textContent = "📐 Adjust Grid Corners: ON";
-                btn.className = "myspace-btn border-[#39ff14] text-[#39ff14]";
-            } else {
-                btn.textContent = "📐 Adjust Grid Corners: OFF";
-                btn.className = "myspace-btn text-gray-400";
-            }
+            syncCalibrationButton();
             renderCanvas();
         }
 
         /**************************************************************
          * FILE UPLOAD, DRAG-DROP, CLIPBOARD PASTE & EXPORT
          **************************************************************/
-        function loadBingoImageFromSrc(src, fileName = "Custom_Bingo_Template.jpg") {
+        // Scale the board neatly while preserving crisp aspect ratio
+        function boardSize(img) {
+            const maxDim = 900;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+                if (w > h) {
+                    h = Math.round((h / w) * maxDim);
+                    w = maxDim;
+                } else {
+                    w = Math.round((w / h) * maxDim);
+                    h = maxDim;
+                }
+            } else if (w < 500) {
+                h = Math.round((h / w) * 650);
+                w = 650;
+            }
+            return { w, h };
+        }
+
+        function loadBingoImageFromSrc(src, fileName = "Custom_Bingo_Template.jpg", source = 'upload') {
             const img = new Image();
             img.crossOrigin = "anonymous";
             img.onload = () => {
+                flushSave(); // the last tap on the outgoing card may still be waiting to be written
                 baseImage = img;
                 isImageLoaded = true;
                 boardFileName = fileName;
+                boardSource = source;
+                boardCardId = (pendingRestore && pendingRestore.cardId) || newCardId();
+                boardUpdatedAt = (pendingRestore && pendingRestore.updatedAt) || Date.now();
 
-                // Scale canvas neatly while preserving crisp aspect ratio
-                const maxDim = 900;
-                let w = img.width;
-                let h = img.height;
-                if (w > maxDim || h > maxDim) {
-                    if (w > h) {
-                        h = Math.round((h / w) * maxDim);
-                        w = maxDim;
-                    } else {
-                        w = Math.round((w / h) * maxDim);
-                        h = maxDim;
-                    }
-                } else if (w < 500) {
-                    h = Math.round((h / w) * 650);
-                    w = 650;
-                }
-
+                const { w, h } = boardSize(img);
                 canvas.width = w;
                 canvas.height = h;
 
@@ -2561,12 +3049,20 @@
                     autoDetectGrid(false);
                 }
 
+                boardSignature = currentBoardSignature();
                 saveState();
             };
             img.onerror = () => {
                 // A saved picture we can't decode would leave the board blank forever
-                if (!pendingRestore) return;
+                if (!pendingRestore) {
+                    if (source === 'upload') showToast("Can't open that picture. Try a JPG or PNG!");
+                    return;
+                }
                 pendingRestore = null;
+                if (isImageLoaded) {
+                    showToast("Couldn't open that card. Its picture is damaged.");
+                    return;
+                }
                 try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
                 loadPreset('emo');
             };
@@ -2576,13 +3072,15 @@
         function loadPreset(presetKey) {
             const dataUrl = generatePresetBingoImage(presetKey);
             // Every preset is drawn here, so the grid box is known exactly
-            exactGridPending = { x1: 30 / 750, y1: 155 / 880, x2: 720 / 750, y2: 850 / 880, cols: 5, rows: 5 };
-            loadBingoImageFromSrc(dataUrl, `${presetKey}_bingo_2007.png`);
+            const { w, h, grid } = presetLayout();
+            exactGridPending = { x1: grid.x1 / w, y1: grid.y1 / h, x2: grid.x2 / w, y2: grid.y2 / h, cols: 5, rows: 5 };
+            loadBingoImageFromSrc(dataUrl, `${presetKey}_bingo_2007.png`, 'template');
             playRetroBeep(700, 0.06, 'square');
         }
 
         function handleFileUpload(event) {
             const file = event.target.files[0];
+            event.target.value = ''; // picking the same picture again should still load it
             if (!file) return;
             readImageFile(file);
         }
@@ -2622,6 +3120,22 @@
             }
         });
 
+        // Same thing as Ctrl+V, for devices without a Ctrl or a V
+        async function pasteBingoFromClipboard() {
+            try {
+                for (const item of await navigator.clipboard.read()) {
+                    const type = item.types.find((t) => t.startsWith('image/'));
+                    if (!type) continue;
+                    const blob = await item.getType(type);
+                    readImageFile(new File([blob], 'pasted_bingo.' + type.split('/')[1].split('+')[0], { type: type }));
+                    return;
+                }
+                showToast('No picture on ur clipboard. Copy one first!');
+            } catch (err) {
+                showToast("This browser won't share the clipboard. Save the picture, then pick it from ur photos.");
+            }
+        }
+
         function showToast(message) {
             let toast = document.getElementById('save-toast');
             if (!toast) {
@@ -2640,6 +3154,16 @@
                 toast.style.opacity = '0';
                 setTimeout(() => { toast.style.display = 'none'; }, 320);
             }, 2600);
+        }
+
+        function saveUrlAs(dataUrl, fileName) {
+            const link = document.createElement('a');
+            link.download = fileName;
+            link.href = dataUrl;
+            link.rel = 'noopener';
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
         }
 
         function downloadBingo() {
@@ -2662,13 +3186,7 @@
                 return;
             }
 
-            const link = document.createElement('a');
-            link.download = fileName;
-            link.href = dataUrl;
-            link.rel = 'noopener';
-            document.body.appendChild(link);
-            link.click();
-            link.remove();
+            saveUrlAs(dataUrl, fileName);
 
             isExporting = false;
             renderCanvas();
@@ -2676,17 +3194,40 @@
             showToast('💾 Saved to your device: ' + fileName);
         }
 
+        // Phone share sheet: Messages, Instagram, "Save to Photos"...
+        async function shareImage(dataUrl, fileName) {
+            const bytes = Uint8Array.from(atob(dataUrl.split(',')[1]), (c) => c.charCodeAt(0));
+            const file = new File([bytes], fileName, { type: 'image/png' });
+            try {
+                await navigator.share({ files: [file] });
+            } catch (err) {
+                if (err && err.name === 'AbortError') return; // they closed the sheet
+                saveUrlAs(dataUrl, fileName);
+                showToast("Couldn't open sharing, so it was saved instead: " + fileName);
+            }
+        }
+
+        function shareBingo() {
+            if (!isImageLoaded) {
+                showToast("Upload or pick a bingo card first!");
+                return;
+            }
+            const card = renderFinishedCard(baseImage, gridConfig, marks, document.getElementById('perfect-symmetry').checked);
+            shareImage(card.toDataURL('image/png'), 'XxSebastianSavagexX_Bingo.png');
+        }
+
         async function copyBingoToClipboard() {
             isExporting = true;
             renderCanvas();
             try {
-                const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
+                // Safari only allows this if the write starts inside the tap, so hand it the promise
+                const blob = new Promise(resolve => canvas.toBlob(resolve, 'image/png'));
                 await navigator.clipboard.write([
                     new ClipboardItem({ 'image/png': blob })
                 ]);
                 alert("Copied completed bingo card to your clipboard! Paste it anywhere (Discord, Twitter, group chat) <3");
             } catch (e) {
-                alert("Click 'Download Completed Bingo' to save the image directly!");
+                alert(isPhoneLayout() ? "This browser won't copy pictures. Tap Save to keep the image instead!" : "Click 'Download Completed Bingo' to save the image directly!");
             }
             isExporting = false;
             renderCanvas();
@@ -2709,29 +3250,12 @@
             }
         }
 
-        function playRetroBeep(freq = 440, duration = 0.07, type = 'square', music = false) {
-            if (!music && !document.getElementById('sfx-toggle').checked) return;
-            try {
-                ensureAudioCtx();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch (e) {}
+        function playRetroBeep() {
+            // Bingo click/stamp sound effects disabled.
         }
 
         function playBingoWinFanfare() {
-            if (!document.getElementById('sfx-toggle').checked) return;
-            const notes = [523.25, 659.25, 783.99, 1046.50];
-            notes.forEach((n, idx) => {
-                setTimeout(() => playRetroBeep(n, 0.14, 'square'), idx * 110);
-            });
+            // Bingo win sound effects disabled.
         }
 
         // Emo Chiptune Arpeggio Loop (Black Parade / Pop-Punk Vibe)
@@ -2832,8 +3356,9 @@
         /**************************************************************
          * SAVED BOARD (localStorage)
          * The uploaded card, its grid calibration, every circle and the
-         * stamp settings survive a reload. Opening a new card replaces
-         * what was saved.
+         * stamp settings survive a reload. This slot only holds the card
+         * on the board right now; every card also goes to CardHistory
+         * (assets/card-history.js), which is what "My Cards" shows.
          **************************************************************/
         const STORAGE_KEY = 'mybingo.savedBoard.v1';
         let boardFileName = 'emo_bingo_2007.png';
@@ -2841,6 +3366,19 @@
         let cachedBoardImage = null;    // serialized card, reused between saves
         let cachedBoardImageFor = null;
         let saveTimer = null;
+        let boardCardId = '';           // this card's entry in CardHistory
+        let boardSource = 'template';   // 'template' or 'upload'
+        let boardUpdatedAt = 0;         // last real change, not last write
+        let boardSignature = '';
+        let historyWarned = false;
+
+        function newCardId() {
+            return `card-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+        }
+
+        function currentBoardSignature() {
+            return JSON.stringify([gridConfig, Array.from(marks.values()), document.getElementById('perfect-symmetry').checked]);
+        }
 
         function boardImageForStorage() {
             if (cachedBoardImageFor === baseImage && cachedBoardImage) return cachedBoardImage;
@@ -2882,24 +3420,130 @@
             }, 120);
         }
 
+        function flushSave() {
+            if (!saveTimer) return;
+            clearTimeout(saveTimer);
+            saveTimer = null;
+            writeState();
+        }
+
         function writeState() {
             if (!isImageLoaded) return;
             const image = boardImageForStorage();
             if (!image) return; // a board is only worth restoring together with its picture
 
+            const signature = currentBoardSignature();
+            if (signature !== boardSignature) {
+                boardSignature = signature;
+                boardUpdatedAt = Date.now();
+            }
+            const board = {
+                v: 1,
+                fileName: boardFileName,
+                source: boardSource,
+                updatedAt: boardUpdatedAt,
+                grid: { x1: gridConfig.x1, y1: gridConfig.y1, x2: gridConfig.x2, y2: gridConfig.y2, cols: gridConfig.cols, rows: gridConfig.rows },
+                marks: Array.from(marks.values()),
+                stamp: { type: currentStamp.type, color: currentStamp.color, opacity: currentStamp.opacity },
+                symmetric: !!document.getElementById('perfect-symmetry').checked
+            };
+
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    v: 1,
-                    fileName: boardFileName,
-                    image: image,
-                    grid: { x1: gridConfig.x1, y1: gridConfig.y1, x2: gridConfig.x2, y2: gridConfig.y2, cols: gridConfig.cols, rows: gridConfig.rows },
-                    marks: Array.from(marks.values()),
-                    stamp: { type: currentStamp.type, color: currentStamp.color, opacity: currentStamp.opacity },
-                    symmetric: !!document.getElementById('perfect-symmetry').checked
-                }));
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.assign({ cardId: boardCardId, image: image }, board)));
             } catch (err) {
                 console.warn('Board not saved (storage unavailable or full):', err);
             }
+            writeHistory(board, image, boardCardId, baseImage, achievedBingos.size);
+        }
+
+        function writeHistory(board, image, id, img, bingos) {
+            const card = Object.assign({ id: id, bingos: bingos, thumb: '' }, board);
+            try {
+                const full = renderFinishedCard(img, board.grid, board.marks, board.symmetric);
+                const small = document.createElement('canvas');
+                small.width = 320;
+                small.height = Math.max(1, Math.round(320 * full.height / full.width));
+                const smallCtx = small.getContext('2d');
+                smallCtx.fillStyle = '#ffffff';
+                smallCtx.fillRect(0, 0, small.width, small.height);
+                smallCtx.drawImage(full, 0, 0, small.width, small.height);
+                card.thumb = small.toDataURL('image/jpeg', 0.8);
+            } catch (err) { /* a card without a preview is still worth keeping */ }
+
+            CardHistory.save(card, image).then((changed) => {
+                if (changed && window.drawCards) window.drawCards();
+            }).catch((err) => {
+                console.warn('Card not added to My Cards:', err);
+                if (historyWarned) return;
+                historyWarned = true;
+                showToast("Couldn't save to My Cards. Storage is full or blocked, so download this one!");
+            });
+        }
+
+        // Put a card from CardHistory back on the board, marks and all
+        async function openSavedCard(id) {
+            flushSave();
+            if (id !== boardCardId) {
+                const card = await CardHistory.get(id).catch(() => null);
+                if (!card) { showToast("Couldn't open that card."); return; }
+                loadSnapshot(Object.assign({ cardId: card.id }, card));
+            }
+            location.hash = '#/';
+        }
+
+        async function finishedSavedCard(id) {
+            flushSave();
+            const card = await CardHistory.get(id);
+            const img = new Image();
+            img.src = card.image;
+            await img.decode();
+            return {
+                fileName: String(card.fileName).replace(/\.[^.]*$/, '').replace(/[^\w-]+/g, '_') + '_filled.png',
+                dataUrl: renderFinishedCard(img, card.grid, card.marks, card.symmetric).toDataURL('image/png')
+            };
+        }
+
+        async function downloadSavedCard(id) {
+            try {
+                const { fileName, dataUrl } = await finishedSavedCard(id);
+                saveUrlAs(dataUrl, fileName);
+                showToast('💾 Saved to your device: ' + fileName);
+            } catch (err) {
+                console.warn('Saved card download failed:', err);
+                showToast("Couldn't download that card.");
+            }
+        }
+
+        async function shareSavedCard(id) {
+            try {
+                const { fileName, dataUrl } = await finishedSavedCard(id);
+                await shareImage(dataUrl, fileName);
+            } catch (err) {
+                console.warn('Saved card share failed:', err);
+                showToast("Couldn't share that card.");
+            }
+        }
+
+        async function deleteSavedCard(id) {
+            if (!confirm('Delete this card from this browser? There is no undo.')) return;
+            const onBoard = id === boardCardId;
+            if (onBoard) {
+                // Otherwise the open board would save itself straight back
+                clearTimeout(saveTimer);
+                saveTimer = null;
+            }
+            try {
+                await CardHistory.remove(id);
+            } catch (err) {
+                showToast("Couldn't delete that card.");
+                return;
+            }
+            if (onBoard) {
+                try { localStorage.removeItem(STORAGE_KEY); } catch (err) {}
+                loadPreset('emo');
+            }
+            if (window.drawCards) window.drawCards();
+            showToast('Card deleted.');
         }
 
         function applySavedBoard(snap) {
@@ -2948,6 +3592,47 @@
             }
             if (!snap || snap.v !== 1 || typeof snap.image !== 'string' || !snap.image) return false;
 
+            // The page always opens on the 2000s emo template, so only a
+            // saved emo board is restored (its marks and stamp survive).
+            // Any other card waits in My Cards; loadPreset('emo') is about to
+            // reuse this slot, so make sure the card made it there first.
+            if (snap.fileName !== 'emo_bingo_2007.png') archiveSnapshot(snap);
+            if (snap.fileName !== 'emo_bingo_2007.png') return false;
+
+            loadSnapshot(snap);
+            return true;
+        }
+
+        // Covers a history write cut off by closing the tab, and boards from before My Cards
+        async function archiveSnapshot(snap) {
+            try {
+                const img = new Image();
+                img.src = snap.image;
+                await img.decode();
+                const grid = snap.grid;
+                const cardMarks = snap.marks.filter((m) => m && Number.isFinite(m.col) && Number.isFinite(m.row));
+                const keys = new Set(cardMarks.map((m) => `${m.col},${m.row}`));
+                writeHistory({
+                    v: 1,
+                    fileName: String(snap.fileName || 'saved_board.png'),
+                    source: snapshotSource(snap),
+                    updatedAt: snap.updatedAt || Date.now(),
+                    grid: grid,
+                    marks: cardMarks,
+                    stamp: snap.stamp,
+                    symmetric: !!snap.symmetric
+                }, snap.image, snap.cardId || newCardId(), img, findBingos(grid.cols, grid.rows, keys).size);
+            } catch (err) {
+                console.warn('Saved board could not be moved to My Cards:', err);
+            }
+        }
+
+        // Boards saved before My Cards existed have no source, only the template's file name
+        function snapshotSource(snap) {
+            return snap.source || (/^(emo|internet|y2k)_bingo_2007\.png$/.test(snap.fileName) ? 'template' : 'upload');
+        }
+
+        function loadSnapshot(snap) {
             const st = snap.stamp || {};
             if (typeof st.type === 'string') currentStamp.type = st.type;
             if (typeof st.color === 'string') currentStamp.color = st.color;
@@ -2955,8 +3640,7 @@
             syncStampUI(!!snap.symmetric);
 
             pendingRestore = snap;
-            loadBingoImageFromSrc(snap.image, snap.fileName || 'saved_board.png');
-            return true;
+            loadBingoImageFromSrc(snap.image, snap.fileName || 'saved_board.png', snapshotSource(snap));
         }
 
         function syncStampUI(symmetric) {
@@ -2977,24 +3661,23 @@
             if (symmetric !== undefined) document.getElementById('perfect-symmetry').checked = !!symmetric;
         }
 
-        // Restore the saved board if there is one, otherwise start on the default emo card
+        // Always open on the 2007 Emo template; restoreState() only
+        // resurrects a previously saved emo board (see the gate above).
         window.addEventListener('DOMContentLoaded', () => {
+            syncCalibrationButton();
+            document.getElementById('hover-square-info').textContent = squareHint();
             if (!restoreState()) loadPreset('emo');
         });
 
         // Don't lose a change still sitting in the save debounce when the tab goes away
-        window.addEventListener('pagehide', () => {
-            if (!saveTimer) return;
-            clearTimeout(saveTimer);
-            saveTimer = null;
-            writeState();
-        });
+        window.addEventListener('pagehide', flushSave);
     
 </script>
 
 <script src="assets/chat-lines.js"></script>
 <script src="assets/chat-engine.js"></script>
 <script src="assets/myspace-plus.js"></script>
+<script src="assets/carving-cursor.js"></script>
 <script>
 /* =====================================================================
    MYSPACE WORLD APP  •  2008 Edition
@@ -3236,11 +3919,11 @@
         aboutMe: "i'm sebastian. i work at hot topic and i spend most of my shifts fixing the belt rack. i made the bingo app on my profile because my friends kept printing bingo cards and drawing on them in paint like it's 2004. it's 2008. we have technology.\n\ni only listen to bands whose names are full sentences, i have worn the same studded belt since 8th grade, and i have strong opinions about eyeliner. if u add me pls leave a comment so i know ur not a bot.",
         want: "someone who can name three Brand New songs, someone to go to warped tour with, and honestly? someone who will tell me my top 8 is fine. it is not fine. i know.",
         general: 'bingo, sharpies, taking blurry pictures of my shoes, staying up until 3am for no reason',
-        music: 'MCR, Fall Out Boy, P!ATD, The Used, Underoath, Chiodos, Brand New, Taking Back Sunday',
+        music: 'MCR, Fall Out Boy, P!ATD, The Used, Brand New, Taking Back Sunday',
         movies: 'The Nightmare Before Christmas, Donnie Darko, Edward Scissorhands, Juno',
-        tv: 'Invader Zim, Degrassi, Gilmore Girls (do not tell anyone)',
+        tv: 'Gilmore Girls (do not tell anyone)',
         books: 'The Perks of Being a Wallflower, Go Ask Alice, Twilight (i said what i said)',
-        heroes: 'Gerard Way, Pete Wentz, Hayley Williams, my mom (she drives me to shows)',
+        heroes: 'Gerard Way, Pete Wentz, Billy Joe Armstrong, my mom (she drives me to shows)',
         song: { artist: 'The Bingo Scene', title: 'I_Clicked_Squares_Not_Tragedies.mp3' },
         groups: ['✖ MCRmy Ohio ✖', 'RAWR XD Nation', 'Hot Topic Employees 4 Eva', 'Bingo Appreciation Society'],
         avatar: { skin: '#f2d5c4', hair: '#050505', stripe: '#ff0066', hoodie: '#141414', eye: '#00ffff', bg1: '#1a0011', bg2: '#001a2a', style: 'bangs', piercings: ['snakebites'] },
@@ -3726,7 +4409,7 @@
     // Credit and source links are in PHOTO_CREDITS below and in assets/forum/CREDITS.md.
     // tom.jpg (and the drawn fallback avatars) are original art, not a real person.
     const PROFILE_PHOTOS = {
-        me: 'assets/profile/sebastian-savage.jpg',
+        me: 'assets/profile/sebastian-savage-custom.jpg',
         kait: 'assets/forum/kait.jpg',
         devin: 'assets/forum/devin.jpg',
         mari: 'assets/forum/mari.jpg',
@@ -4274,6 +4957,12 @@
     /* -----------------------------------------------------------------
        COMMENTS
        ----------------------------------------------------------------- */
+    // Saved posts carry `at`; without it a comment from last month still says "Just Now"
+    function postedWhen(item, fallback) {
+        if (!Number.isFinite(item.at) || Date.now() - item.at < 60000) return fallback;
+        return 'Posted ' + new Date(item.at).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+    }
+
     function commentRow(c, wallId) {
         const author = BY_ID[c.by] || BY_ID.me;
         const isMe = c.by === 'me';
@@ -4284,7 +4973,7 @@
                 <div class="flex items-baseline justify-between gap-2">
                     <a href="${isMe ? '#/' : '#/friend/' + author.id}" class="from">${esc(author.screenName)}</a>
                 </div>
-                <div class="meta">${esc(c.date || 'Posted Just Now')}</div>
+                <div class="meta">${esc(postedWhen(c, c.date || 'Posted Just Now'))}</div>
                 <p>${esc(c.text)}</p>
                 ${actions}
             </div>
@@ -4561,11 +5250,11 @@
         const composer = (window.MSX && window.MSX.blogComposer) ? window.MSX.blogComposer() : '';
         const posts = extra.concat(BLOG).map(function (p) {
             const author = BY_ID[p.by];
-            return `<section class="mod"><div class="mod-head"><span>${esc(p.title)}</span><span class="text-[9px]">${esc(p.date)}</span></div>
+            return `<section class="mod"><div class="mod-head"><span>${esc(p.title)}</span><span class="text-[9px]">${esc(postedWhen(p, p.date))}</span></div>
                 <div class="mod-body">
                     <div class="flex items-center gap-2 mb-1.5">
                         <a href="${p.by === 'me' ? '#/' : '#/friend/' + p.by}" class="w-8 h-8 border border-[#39ff14] block overflow-hidden">${emoAvatar(author.avatar)}</a>
-                        <div class="text-[9.5px]">posted by <a href="${p.by === 'me' ? '#/' : '#/friend/' + p.by}" class="font-bold">${esc(author.screenName)}</a><br><span class="text-[#777]">${esc(p.date)} &middot; 12 comments &middot; 3 kudos</span></div>
+                        <div class="text-[9.5px]">posted by <a href="${p.by === 'me' ? '#/' : '#/friend/' + p.by}" class="font-bold">${esc(author.screenName)}</a><br><span class="text-[#777]">${esc(postedWhen(p, p.date))} &middot; 12 comments &middot; 3 kudos</span></div>
                     </div>
                     <p class="whitespace-pre-line text-[10.5px] leading-6">${esc(p.body)}</p>
                     ${(window.MSX && window.MSX.blogComments) ? window.MSX.blogComments(p) : '<div class="mt-2 text-[9px] text-[#777]">Filed under: feelings, nothing, 2008</div>'}
@@ -4616,7 +5305,7 @@
         const items = (world.bulletins || []).concat(extra).concat(BULLETINS).map(function (b) {
             const author = BY_ID[b.by] || BY_ID.me;
             const authorHref = b.by === 'me' ? '#/' : '#/friend/' + author.id;
-            return `<section class="mod"><div class="mod-head" style="background:#ff6600;"><span>${esc(b.title)}</span><span class="text-[9px]">${esc(b.date)}</span></div>
+            return `<section class="mod"><div class="mod-head" style="background:#ff6600;"><span>${esc(b.title)}</span><span class="text-[9px]">${esc(postedWhen(b, b.date))}</span></div>
                 <div class="mod-body">
                     <div class="flex items-center gap-2 mb-1.5">
                         <a href="${authorHref}" class="w-6 h-6 border border-[#39ff14] block overflow-hidden">${emoAvatar(author.avatar)}</a>
@@ -4645,7 +5334,7 @@
         event.preventDefault();
         const title = $('bulletin-title').value.trim(), body = $('bulletin-body').value.trim();
         if (!title || !body) { showToast('A bulletin needs a subject and a message.'); return; }
-        world.bulletins.unshift({ by:'me', title, body, date:'Just now', localId: Date.now().toString(36) + Math.random().toString(36).slice(2) });
+        world.bulletins.unshift({ by:'me', title, body, date:'Just now', at: Date.now(), localId: Date.now().toString(36) + Math.random().toString(36).slice(2) });
         if (saveWorld()) showToast('Bulletin posted locally!'); render();
     };
     window.deleteBulletin = function (id) {
@@ -4682,7 +5371,7 @@
             <form class="im-compose" onsubmit="sendIM(event)">
                 <label for="im-input" class="mini-head">Message Rippy</label>
                 <textarea id="im-input" maxlength="600" placeholder="pour ur heart out... xD" aria-describedby="im-help"></textarea>
-                <div class="im-actions"><span id="im-help" class="forum-note">Enter to send &middot; Shift+Enter for a new line &middot; 600 characters max</span><div><button type="button" class="myspace-btn" onclick="clearIM()">Clear chat</button> <button id="im-send" class="myspace-btn" type="submit">Send ♥</button></div></div>
+                <div class="im-actions"><span id="im-help" class="forum-note"><span class="d-only">Enter to send &middot; Shift+Enter for a new line &middot; </span>600 characters max</span><div><button type="button" class="myspace-btn" onclick="clearIM()">Clear chat</button> <button id="im-send" class="myspace-btn" type="submit">Send ♥</button></div></div>
             </form>
         </section>`, {sub:'your personal corner of the 2008 internet'});
     }
@@ -4793,7 +5482,7 @@ const unreadN = inbox.filter(mailUnreadFlag).length;
 
         const sent = state.sent.length ? `<section class="mod"><div class="mod-head" style="background:#39ff14;"><span>Sent Mail</span></div>
             <div class="mod-body">${state.sent.map(function (s) {
-                return `<div class="border-b border-[#1c1c1c] py-1"><div class="text-[10px]">to <span class="text-[#39ff14]">${esc(BY_ID[s.to].screenName)}</span> &middot; ${esc(s.when)}</div><div class="text-[10px] text-[#c9c9c9]">${esc(s.subject)}</div></div>`;
+                return `<div class="border-b border-[#1c1c1c] py-1"><div class="text-[10px]">to <span class="text-[#39ff14]">${esc(BY_ID[s.to].screenName)}</span> &middot; ${esc(postedWhen(s, s.when))}</div><div class="text-[10px] text-[#ffd0e3] font-bold">${esc(s.subject)}</div><p class="text-[10px] text-[#c9c9c9] whitespace-pre-line break-words">${esc(s.body)}</p></div>`;
             }).join('')}</div></section>` : '';
 
         return pageWrap('Mail', `
@@ -4833,6 +5522,47 @@ function toggleMail(id) {
         state.openMail = null;
         saveWorld();
         render();
+    };
+
+    function pageCards() {
+        return pageWrap('My Cards', '<div id="cards-list" aria-live="polite"><div class="text-[10px] text-[#8a8a8a] text-center py-4">digging thru ur cards...</div></div>',
+            { sub: 'every card u uploaded or stamped, saved in this browser only. clearing ur site data deletes them, so download the good ones.' });
+    }
+
+    // Fills #cards-list; the bingo engine calls it again whenever a card is saved or deleted
+    window.drawCards = async function () {
+        if (!$('cards-list')) return;
+        flushSave();
+        let cards = null;
+        try { cards = await CardHistory.list(); } catch (err) { console.warn('My Cards unavailable:', err); }
+        const box = $('cards-list');
+        if (!box) return; // they already clicked away
+        if (!cards || !cards.length) {
+            box.innerHTML = mod(cards ? 'No cards yet' : 'Storage is blocked', `<p class="mb-2">${cards
+                ? 'Upload a bingo card or stamp a square on a template and it shows up here.'
+                : 'This browser is not letting the page save anything, so there is no history to show. Private windows can do this.'}</p>
+                <a href="#/" class="myspace-btn inline-block">Go play bingo</a>`);
+            return;
+        }
+        box.innerHTML = '<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">' + cards.map(function (c) {
+            const name = esc(c.fileName);
+            const bingos = Number(c.bingos) || 0;
+            const when = new Date(c.updatedAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' });
+            return `<div class="mod min-w-0"><div class="mod-body text-center">
+                <button type="button" class="block w-full bg-black border border-[#333] hover:border-[#39ff14]" onclick="openSavedCard('${c.id}')" aria-label="Open ${name}">
+                    ${c.thumb ? `<img src="${esc(c.thumb)}" alt="" class="w-full h-56 object-contain">` : '<span class="block py-20">no preview</span>'}
+                </button>
+                <div class="font-bold text-[11px] text-[#ffd0e3] truncate mt-1.5" title="${name}">${name}</div>
+                <div class="text-[9px] text-[#9a9a9a]">${c.source === 'upload' ? 'ur upload' : 'template'} &middot; ${esc(when)}</div>
+                <div class="text-[10px] ${bingos ? 'text-[#39ff14] font-bold' : 'text-[#cfcfcf]'}">${c.marks.length} of ${Number(c.grid.cols) * Number(c.grid.rows)} squares &middot; ${bingos} bingo${bingos === 1 ? '' : 's'}</div>
+                <div class="flex flex-wrap gap-1 justify-center mt-1.5">
+                    <button type="button" class="myspace-btn" onclick="downloadSavedCard('${c.id}')" aria-label="Download ${name}">💾 Download</button>
+                    <button type="button" class="myspace-btn share-only" onclick="shareSavedCard('${c.id}')" aria-label="Share ${name}">📤 Share</button>
+                    <button type="button" class="myspace-btn" onclick="openSavedCard('${c.id}')" aria-label="Keep playing ${name}">Keep Playing</button>
+                    <button type="button" class="myspace-btn" onclick="deleteSavedCard('${c.id}')" aria-label="Delete ${name}">🗑️ Delete</button>
+                </div>
+            </div></div>`;
+        }).join('') + '</div>';
     };
 
     function pageGroups() {
@@ -5030,7 +5760,7 @@ function toggleMail(id) {
         return `<section class="mod"><div class="mod-head" style="background:#333;color:#fff;"><span>Similar Threads</span><span class="text-[9px]">automatic &middot; mostly wrong</span></div>
             <div class="mod-body p-0">${list.map(function (t) {
                 return `<div class="forum-thread-row" style="grid-template-columns:minmax(0,1fr) 74px">
-                    <div class="min-w-0"><a href="#/forum/t/${t.id}" class="text-[#ffd0e3]">${esc(t.title)}</a><div class="text-[9px] text-[#8a8a8a]">by ${esc(forumAuthor(t.author).screenName)} &middot; ${esc(t.when)}</div></div>
+                    <div class="min-w-0"><a href="#/forum/t/${t.id}" class="text-[#ffd0e3]">${esc(t.title)}</a><div class="text-[9px] text-[#8a8a8a]">by ${esc(forumAuthor(t.author).screenName)} &middot; ${esc(postedWhen(t.posts[0] || t, t.when))}</div></div>
                     <div class="counts">${forumReplies(t)} replies<br>${forumViews(t).toLocaleString()} views</div>
                 </div>`;
             }).join('')}</div></section>`;
@@ -5165,10 +5895,10 @@ function toggleMail(id) {
             <div class="min-w-0">
                 <span class="forum-ico">${thread.fresh ? '🔥' : '💬'}</span>${forumBadges(thread)}
                 <a href="#/forum/t/${thread.id}" class="font-bold text-[#ffd0e3] hover:underline">${esc(thread.title)}</a>
-                <div class="text-[9px] text-[#8a8a8a]">started by ${forumPersonLink(thread.author)} &middot; ${esc(thread.when)}</div>
+                <div class="text-[9px] text-[#8a8a8a]">started by ${forumPersonLink(thread.author)} &middot; ${esc(postedWhen(thread.posts[0], thread.when))}</div>
             </div>
             <div class="counts">${forumReplies(thread)} replies<br>${forumViews(thread).toLocaleString()} views</div>
-            <div class="last">${esc(lastAuthor.screenName)}<br>${esc(last.when)}</div>
+            <div class="last">${esc(lastAuthor.screenName)}<br>${esc(postedWhen(last, last.when))}</div>
         </div>`;
     }
 
@@ -5218,7 +5948,7 @@ function toggleMail(id) {
             </div>
             <div class="forum-post-body">
                 <div class="forum-post-meta">
-                    <span>Posted: ${esc(post.when)} &middot; <a href="#post-${index + 1}" class="forum-link">#${index + 1}</a>${unread ? ' <span class="forum-badge new">unread</span>' : ''}${post.by === thread.author ? ' <span class="forum-note">(started the thread)</span>' : ''}</span>
+                    <span>Posted: ${esc(postedWhen(post, post.when).replace(/^Posted (?=\w+ \d)/, ''))} &middot; <a href="#post-${index + 1}" class="forum-link">#${index + 1}</a>${unread ? ' <span class="forum-badge new">unread</span>' : ''}${post.by === thread.author ? ' <span class="forum-note">(started the thread)</span>' : ''}</span>
                     <span>post ${index + 1} of ${thread.posts.length}</span>
                 </div>
                 ${forumQuotes(post)}
@@ -5256,7 +5986,7 @@ function toggleMail(id) {
                     ${forumSubforums(b)}
                     <div class="forum-board-meta mt-0.5"><span class="${fresh ? 'text-[#ff0066]' : 'text-[#555]'}">${fresh ? '● new posts' : '○ no new posts'}</span> &middot; Moderated by ${b.mods.map(forumPersonLink).join(', ')} &middot; ${b.threads.length} threads &middot; ${posts} posts</div>
                 </div>
-                <div class="forum-board-last">last post<br><a href="${forumThreadHref(latest)}" class="text-[#ff9cc2]">${esc(latest.title)}</a><br>by ${esc(forumAuthor(last.by).screenName)} &middot; ${esc(last.when)}</div>
+                <div class="forum-board-last">last post<br><a href="${forumThreadHref(latest)}" class="text-[#ff9cc2]">${esc(latest.title)}</a><br>by ${esc(forumAuthor(last.by).screenName)} &middot; ${esc(postedWhen(last, last.when))}</div>
             </div>`;
         }).join('');
 
@@ -5401,6 +6131,7 @@ function toggleMail(id) {
         const unreadCount = Math.max(0, total - firstUnseen);
         const postsHtml = slice.map(function (p, i) { return forumPostHtml(p, start + i, thread, firstUnseen); }).join('');
         state.forum.seen[thread.id] = total;
+        if (window.MSX && window.MSX.save) window.MSX.save();
         const pager = forumPager(thread.id, current, pages);
         const reading = FRIENDS.filter(function (f) { return f.online; }).slice(0, 2);
 
@@ -5483,7 +6214,7 @@ function toggleMail(id) {
             </div>
             ${forumJump()}
             ${forumFooter()}
-        `, { sub: 'started by ' + esc(forumAuthor(thread.author).screenName) + ' &middot; ' + esc(thread.when) + ' &middot; ' + forumReplies(thread) + ' replies' });
+        `, { sub: 'started by ' + esc(forumAuthor(thread.author).screenName) + ' &middot; ' + esc(postedWhen(thread.posts[0], thread.when)) + ' &middot; ' + forumReplies(thread) + ' replies' });
     }
 
     function pageForumNew(boardId) {
@@ -5661,6 +6392,14 @@ function toggleMail(id) {
             document.title = 'Mail // MySpace';
             nav = 'mail';
 
+        } else if (kind === 'cards') {
+            document.body.classList.add('page-mode');
+            pv.classList.remove('hidden');
+            pv.innerHTML = pageCards();
+            drawCards();
+            document.title = 'My Cards // MySpace';
+            nav = 'cards';
+
         } else if (kind === 'groups') {
             document.body.classList.add('page-mode');
             pv.classList.remove('hidden');
@@ -5753,7 +6492,7 @@ function toggleMail(id) {
         const text = (box.value || '').trim();
         if (!text) { showToast('type something first, lurker'); return; }
         if (!state.extraComments[id]) state.extraComments[id] = [];
-        state.extraComments[id].unshift({ by: 'me', date: 'Posted Just Now', text: text });
+        state.extraComments[id].unshift({ id: 'wall' + Date.now(), at: Date.now(), by: 'me', date: 'Posted Just Now', text: text });
         saveWorld(); render();
         showToast('Comment posted! ' + (id === 'me' ? 'You signed your own wall. Bold.' : 'They will see it. They will overthink it.'));
     };
@@ -5770,7 +6509,7 @@ function toggleMail(id) {
         const subject = ($('compose-subject').value || 'omg hey').trim();
         const body = ($('compose-text').value || '').trim();
         if (!body) { showToast('write something!!'); return; }
-        state.sent.unshift({ to: to, subject: subject, body: body, when: 'Just Now' });
+        state.sent.unshift({ to: to, subject: subject, body: body, when: 'Just Now', at: Date.now() });
         saveWorld();
         $('compose-text').value = '';
         closeCompose();
@@ -5794,6 +6533,7 @@ function toggleMail(id) {
         if (previous !== undefined && thread.poll.options[previous]) thread.poll.options[previous].votes -= 1;
         thread.poll.options[index].votes += 1;
         state.forum.votes[threadId] = index;
+        if (window.MSX && window.MSX.save) window.MSX.save();
         render();
         showToast('Vote counted! democracy but make it scene.');
     };
@@ -5841,7 +6581,7 @@ function toggleMail(id) {
         const box = $('forum-reply-' + threadId);
         const text = (box && box.value ? box.value : '').trim();
         if (!text) { showToast('type something first, lurker'); return; }
-        thread.posts.push({ by: 'me', when: 'Posted Just Now', body: text });
+        thread.posts.push({ by: 'me', when: 'Posted Just Now', at: Date.now(), body: text });
         FORUM_POST_COUNTS.me += 1;
         state.forum.seen[threadId] = thread.posts.length;
         if (box) box.value = '';
@@ -5865,7 +6605,7 @@ function toggleMail(id) {
         board.threads.unshift({
             id: id, title: title, author: 'me', when: 'Posted Just Now', views: 1,
             sticky: false, locked: false,
-            posts: [{ by: 'me', when: 'Posted Just Now', body: body }]
+            posts: [{ by: 'me', when: 'Posted Just Now', at: Date.now(), body: body }]
         });
         FORUM_POST_COUNTS.me += 1;
         location.hash = '#/forum/t/' + id;
@@ -5880,7 +6620,8 @@ function toggleMail(id) {
 
     /* Replaces the bingo script's wall logger so bingo wins show up in the profile data */
     window.postFriendComment = function (text) {
-        state.botComments.unshift({ by: 'scene_bot', date: 'Posted Just Now', text: text });
+        state.botComments.unshift({ id: 'bot' + Date.now(), at: Date.now(), by: 'scene_bot', date: 'Posted Just Now', text: text });
+        if (window.MSX && window.MSX.save) window.MSX.save();
         const wall = $('comments-wall');
         const p = parseHash();
         if (wall && (p.path[0] === undefined || p.path[0] === 'home' || p.path[0] === 'profile')) {

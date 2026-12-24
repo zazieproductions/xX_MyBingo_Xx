@@ -6,7 +6,7 @@ architecture details in [ARCHITECTURE.md](ARCHITECTURE.md).
 
 **TL;DR:** there is no backend, no account, no cookie, no analytics, and — enforced by the
 test suite — **zero network requests at runtime**. Everything you do stays in your browser's
-`localStorage` on your device.
+`localStorage` and IndexedDB on your device.
 
 ---
 
@@ -31,15 +31,16 @@ session, no state-changing endpoint, and no remote script origin.
 
 ## 2. Data inventory — what is stored, and where
 
-All persistence is browser `localStorage`, scoped to the site's origin. Nothing else
-(cookies, IndexedDB, cache API, server) is used for app state.
+All persistence is browser `localStorage` and one IndexedDB database, scoped to the site's origin. Nothing else
+(cookies, cache API, server) is used for app state.
 
 | Key | Written by | Contents | How to clear |
 | --- | --- | --- | --- |
-| `mybingo.savedBoard.v1` | Bingo engine | Card image (data URL), normalized grid box, marks, stamp settings | 🗑️ **Clear Marks** flow, or site-data clear |
+| `mybingo.savedBoard.v1` | Bingo engine | Card image (data URL), normalized grid box, marks, stamp settings | Delete the card in **My Cards**, or site-data clear |
+| `mybingo.cards.v1` (IndexedDB) | `assets/card-history.js` | Every uploaded or stamped card: image, preview, grid, marks, stamp settings, timestamps | **Delete** in **My Cards**, or site-data clear |
 | `mybingo.world.v1` | App shell | Profile headline/about/mood, layout, Top 8, bulletins, wall comments, friend requests, mail read-state | Re-edit to defaults, or site-data clear |
 | `mybingo.rippyChat.v1` | IM | Last 100 messages + what Rippy remembers about you | **Clear chat** button in the IM window |
-| `myspace.world.v1` | MSX extension | Skins, groups, view count, away message, favorites, blocks, photo comments | Site-data clear |
+| `myspace.world.v1` | MSX extension | Full profile, wall/photo/blog comments, AIM chats and what each buddy remembers about you, forum posts and votes, sent mail, blogs, skins, groups, away message, favorites, blocks | Site-data clear |
 
 **Guarantees:**
 
@@ -52,7 +53,7 @@ All persistence is browser `localStorage`, scoped to the site's origin. Nothing 
 - Clearing site data for this origin (browser settings → *Clear site data*) removes
   everything, instantly and completely.
 
-**Limits (be realistic):** `localStorage` is plain text, unencrypted, and readable by any
+**Limits (be realistic):** browser storage is plain text, unencrypted, and readable by any
 script running on the same origin (i.e., this app, and any extension you've granted broad
 access). Don't store secrets here — the app doesn't ask for any. On a shared computer,
 use the clear buttons or your browser's per-site data deletion.
