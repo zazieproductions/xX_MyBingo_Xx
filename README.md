@@ -129,8 +129,8 @@ The whole site is hash-routed — everything is one click from the home page:
 - **A full retro social network** — forum with boards, threads, quotes, polls, pagination and
   ratings; bulletins; mail; friend requests; favorites; groups; events; classifieds; search.
 - **Top 8 editor** — re-rank your Top 8, watch the drama unfold in the comment wall.
-- **AIM-style instant messenger** — a fictional BFF with keyword-driven local replies,
-  typing indicators, away status, and crisis-safe responses.
+- **AIM-style instant messenger** — Rippy and the whole buddy list answer what you say, remember it,
+  and gossip about it. 100% local, typing indicators and away status.
 - **Six layout skins** — Emo, Scene Lime, Mall Cyan, Glitter Purple, Tom's Night Shift, Hot Topic.
 - **8-bit soundtrack** — Web Audio synth melodies and stamp sound effects. Zero audio files.
 - **Accessible** — full keyboard grid control, `aria-live` win announcements,
@@ -145,8 +145,11 @@ The whole site is hash-routed — everything is one click from the home page:
 xX_MyBingo_Xx/
 ├── index.html                 # The entire app: markup + bingo engine + router + pages
 ├── assets/
+│   ├── chat-lines.js          # Everything the buddies can say
+│   ├── chat-engine.js         # How they decide what to say
 │   ├── myspace-plus.js        # MSX world extension: skins, groups, dash, extra pages
-│   ├── tailwind.js            # Vendored Tailwind (no CDN at runtime)
+│   ├── tailwind.css           # Generated utility classes (npm run css)
+│   ├── tailwind.js            # Vendored Tailwind, only used to generate the CSS
 │   ├── fonts.css + fonts/     # Self-hosted Creepster / Special Elite / VT323 (woff2)
 │   ├── glitter-bg.gif, …      # Original glitter assets
 │   └── forum/                 # Forum avatars, sample card, CREDITS.md (photo licenses)
@@ -154,6 +157,7 @@ xX_MyBingo_Xx/
 │   ├── ARCHITECTURE.md        # Boot sequence, router, state, bingo engine, MSX API
 │   ├── DEVELOPMENT.md         # Setup, conventions, adding pages/features
 │   └── SECURITY.md            # Security & privacy deep dive
+├── scripts/build-css.mjs      # Regenerates assets/tailwind.css
 ├── tests/                     # Zero-dependency Node test suite (node:test)
 ├── .github/                   # CI, Pages deploy, issue & PR templates
 ├── CONTRIBUTING.md            # How to contribute
@@ -176,6 +180,7 @@ npm run serve       # serve the site at http://localhost:8080
 ```
 
 - **No build step.** Edit `index.html` / `assets/`, refresh the browser. That's the loop.
+  (Only a brand-new Tailwind class needs `npm run css`.)
 - **Architecture:** see [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the boot sequence,
   hash router, `localStorage` keys, canvas engine, and the `window.MSX` extension API.
 - **Conventions:** vanilla JS with template literals, HTML-escape interpolated text with `esc()`,
@@ -244,9 +249,8 @@ This project treats privacy as a feature. Full details: **[docs/SECURITY.md](doc
   *Clear site data* in your browser for this origin. Delete everything in one click.
 - **XSS-hardened rendering** — all interpolated text passes through `esc()`; stored JSON is
   schema-validated on load and corrupted data falls back safely.
-- **Honest AI-free chat** — Rippy is keyword-driven local code, not a live person or a remote
-  model, and is labeled as such in the UI. Crisis-related messages get a serious, supportive,
-  resource-pointing reply rather than a joke.
+- **Honest AI-free chat** — Rippy and the buddies are scripted local code, not a live person or a remote
+  model.
 - **Real people, free licenses** — profile photos are Wikimedia Commons images used under
   public domain / CC BY / CC BY-SA licenses with attribution in
   [`assets/forum/CREDITS.md`](assets/forum/CREDITS.md). All characters are fictional.

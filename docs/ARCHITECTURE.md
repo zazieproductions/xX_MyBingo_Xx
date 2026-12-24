@@ -17,22 +17,24 @@ Browser
 │
 ├── index.html ──────────────────────────────────────────────── single document
 │   ├── <head>
-│   │     ├── assets/tailwind.js        vendored Tailwind browser build (JIT, scans DOM)
 │   │     ├── assets/fonts.css          self-hosted @font-face declarations
-│   │     └── inline <style>            palette vars, custom components, scrollbars, a11y
+│   │     ├── inline <style>            palette vars, custom components, scrollbars, a11y
+│   │     └── assets/tailwind.css       generated utility classes (npm run css)
 │   │
 │   ├── static markup                   3-column MySpace layout, bingo stage + toolboxes,
 │   │                                   modals, lightbox, AIM dock, footer legal pages
 │   │
-│   ├── inline script #1  (~L1256–2949) BINGO ENGINE
+│   ├── inline script #1  (~L1275–2993) BINGO ENGINE
 │   │                                   canvas, grid detection, stamps, win checking,
 │   │                                   export, Web Audio, save/restore
 │   │
+│   ├── assets/chat-lines.js            Everything the buddies can say
+│   ├── assets/chat-engine.js           How they decide what to say
 │   ├── assets/myspace-plus.js          MSX WORLD EXTENSION (loads between the scripts)
 │   │                                   skins, groups, dash/events/classifieds pages,
 │   │                                   world persistence, monkey-patches
 │   │
-│   └── inline script #2  (~L2952–5855) APP SHELL
+│   └── inline script #2  (~L2996–5946) APP SHELL
 │                                       seed data, esc(), page builders, forum, mail, IM,
 │                                       hash router, MSX.init(), first render()
 │
@@ -48,7 +50,9 @@ Browser
 | --- | --- |
 | `index.html` | The entire application: markup, design system, bingo engine, router, page templates, forum/mail/IM logic (~5.8k lines) |
 | `assets/myspace-plus.js` | `window.MSX` extension: layout skins, world state (`myspace.world.v1`), extra pages (dash, events, classifieds, videos, schools, FAQ/terms/privacy/safety), comment moderation hooks |
-| `assets/tailwind.js` | Vendored Tailwind CDN build so runtime never touches a third-party origin |
+| `assets/tailwind.css` | Generated utility classes, committed. Regenerate with `npm run css`; the tests fail if it is stale |
+| `assets/tailwind.js` | Vendored Tailwind build, used only by `scripts/build-css.mjs`. Never loaded by the page |
+| `scripts/build-css.mjs` | Scans `index.html` and `myspace-plus.js` for class names and writes `tailwind.css` |
 | `assets/fonts.css` + `assets/fonts/*.woff2` | Creepster, Special Elite, VT323 — bundled subsets, `font-display: swap` |
 | `assets/glitter-bg.gif`, `glitter-still.png` | Original glitter assets |
 | `assets/forum/*` | Forum/character avatars, sample bingo card, `CREDITS.md` (photo licenses) |
@@ -62,14 +66,14 @@ Browser
 
 Scripts execute strictly in this order:
 
-1. **`assets/tailwind.js`** — browser build of Tailwind; generates utility CSS by scanning
-   the DOM after it loads. Must come first so markup is styled on first paint.
-2. **`assets/fonts.css`** — registers the three self-hosted woff2 families.
-3. **Inline `<style>`** — the design system: palette custom properties
+1. **`assets/fonts.css`** — registers the three self-hosted woff2 families.
+2. **Inline `<style>`** — the design system: palette custom properties
    (`--emo-pink: #ff0066`, `--emo-lime: #39ff14`, `--emo-cyan: #00ffff`,
    `--emo-purple: #9d00ff`, `--myspace-blue`, `--myspace-orange`), component classes
    (`.im-window`, `.bg-emo-stripes`, `.myspace-btn`…), striped scrollbars, and
    `prefers-reduced-motion` guards.
+3. **`assets/tailwind.css`** — static utility classes. Must stay after the inline `<style>`,
+   because utilities are expected to override component classes.
 4. **Inline script #1 — bingo engine.** Grabs `#bingo-canvas` (700×820) and defines
    `gridConfig` (normalized bbox, default 5×5), stamp rendering, `autoDetectGrid()`,
    `renderCanvas()`, `checkBingoWins()`, undo/clear, PNG export, Web Audio SFX, and
@@ -126,7 +130,7 @@ Navigation itself is plain `<a href="#/…">` anchors collected from the markup.
   each navigation is a full re-render of the target view. The canvas redraws separately
   via `renderCanvas()` so grid interaction never re-renders the DOM.
 - **The escaping rule:** any value interpolated into markup must pass through
-  `esc()` (script #2, ~L2961), which escapes `& < > " '`. User-controlled strings
+  `esc()` (script #2, ~L3005), which escapes `& < > " '`. User-controlled strings
   (IM text, profile edits, forum input, file names) all flow through it.
 - Event wiring is a mix of inline `onclick="…"` handlers (calling globals) and delegated
   listeners. Top-level `function` declarations in the inline scripts are the global API.
@@ -235,7 +239,8 @@ window.MSAPI = {
   ME, FRIENDS, BY_ID, BANDS, BLOG, MAIL, BULLETINS, GROUPS,
   state, render,
   commentRow, wallComments, friendTile, attachProfilePhoto,
-  FORUM_BOARDS, FORUM_POST_COUNTS
+  FORUM_BOARDS, FORUM_POST_COUNTS,
+  board  // () => ({ bingos, marks })
 };
 ```
 
@@ -245,18 +250,26 @@ through registered pages/hooks. The extension also monkey-patches a few globals
 
 ---
 
-## 9. Instant messenger (Rippy)
+## 9. Instant messenger
 
-- `pageIM()` renders the AIM window; `drawIM()` maps `imMessages` into the log with
-  `esc(m.text)` and updates the typing indicator.
-- `sendIM()` appends the user message, shows a simulated typing delay, then `imReply()`.
-- `imReply()` is a **pure local keyword table** (regex over the lowercased text): music,
-  school, relationships, feelings, good news, greetings, thanks, bye, bingo… with `imName`
-  and `imTopic` as short-term memory for follow-ups.
-- The **first** branch checked is a crisis pattern; it returns a serious, supportive reply
-  with real resource guidance (988 in US/CA) instead of a joke. This ordering is deliberate —
-  see [SECURITY.md](SECURITY.md#5-content-safety).
-- Persistence: last 100 messages under `mybingo.rippyChat.v1`; **Clear chat** wipes it.
+Rippy (`#/im`, in `index.html`) and the buddy-list chats (`myspace-plus.js`) share one local
+engine. There is no model and no network: it is regexes, word lists and a small memory.
+
+- `assets/chat-lines.js` (`window.MSChatLines`): the shared lines, each buddy's habits
+  (`PERSONA`), what everyone says about everyone (`ABOUT`), opinions on things (`THINGS`), and
+  the full-sentence versions for Tom and Marcus (`PLAIN`). **New lines go here.**
+- `assets/chat-engine.js` (`window.MSChat`): `reply(o)` returns one line and updates `o.mem`;
+  `followUp(o)` picks the last subject back up. In order it tries: serious stuff → greetings →
+  short answers to whatever they just asked → questions → your page (Top 8, bingos, song) →
+  statements ("i failed math") → topics → a word you used.
+- `mem` per buddy: name, band, song, crush, pet, the current subject, what they last asked, and
+  the lines already used. Serious news makes them drop the jokes for a few messages.
+- `gossip` is shared: tell one buddy something and up to two others may bring it up.
+- `BRAIN` (per buddy) and `GENERIC` (everyone) in `myspace-plus.js`, and `RIPPY_BANK` in
+  `index.html`, hold topic lines keyed by the names in `TOPICS`. `AWAY` holds auto-replies and
+  `CHAT_LOGS` last night's conversation.
+- Persistence: `chats`, `chatMem` and `gossip` in the world save; Rippy's last 100 messages and
+  memory in `mybingo.rippyChat.v1`. **Clear chat** wipes Rippy's. All text is escaped on render.
 
 ---
 

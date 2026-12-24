@@ -219,106 +219,171 @@
         })
     ];
 
+    /* ----- chat scripts -----
+       It is January 14, 2008: Riot! and Infinity on High are recent, The Black Parade is scripture,
+       Panic just dropped the exclamation point, and nobody has heard of anything newer.
+       Melodrama is mandatory. */
+
+    // Topic names come from TOPICS in chat-engine.js, which also decides when each line gets used.
+    // GENERIC is the shared pool; BRAIN is each buddy's own.
     const GENERIC = {
-        bingo: ['did you get a bingo yet or are you just hovering like a coward', 'the circles are so even it makes me nervous', 'highlighter mode my beloved'],
-        'top 8': ['if i moved i already know. i always know.', 'the top 8 is a blood sport and we are all in it'],
-        top8: ['if i moved i already know.', 'rankings are fake and also the only real thing'],
-        friday: ['friday. be there. the notebook is watching.', 'do you need a ride or are you going to invent a reason'],
-        show: ['i will be in the back until i am not', 'bring earplugs or become the earplugs'],
-        hello: ['hey', 'omg hi', 'you caught me online. screenshot it.'],
-        hi: ['hey', 'hi hi hi', 'finally'],
-        hey: ['hey', 'hi', 'what'],
-        rawr: ['rawr means i love you in dinosaur. this is non-negotiable.', 'RAWR XD'],
-        kandi: ['i will trade but i am emotionally attached to all of them', 'lime green or we are not talking'],
-        sad: ['same. anyway.', 'do you want a playlist or a distraction. i have both. they are the same.'],
-        song: ['your profile song is stuck in my head and i am choosing violence', 'turn the autoplay off. (do not.)'],
-        html: ['close your tags. that is the whole advice. you are welcome.', 'what does it do in internet explorer. that is the only question.'],
-        mom: ['tell her you are doing homework. the homework is feelings.', 'my mom read my bulletin. i am in witness protection.'],
-        ride: ['i can maybe drive if someone has gas money and snacks', 'shotgun is spoken for. it is always spoken for.'],
-        default: ['lol', 'wait say that again slower', 'brb', 'my away message is a lie. i am here. obviously.']
+        drum: ['DONT say drum where jared can hear u. he will find u. he has a flyer', 'every band i know is 4 singers and a dream. nobody drums. NOBODY </3'],
+        list: ['ask marcus. the notebook knows all. the notebook fears nothing', 'im on the list. i think. marcus looked at me and wrote something down xD'],
+        doom: ['NO. absolutely not. who am i supposed 2 stand next 2 on friday. come over. hot pockets. the black parade start 2 finish. we r screaming every word </3', 'hey no. ur my #1. i would have 2 redo my WHOLE top 8 and i would never recover. talk 2 me, what happened <3', 'ok im putting my shoes on. im bringing fries and the sad mix cd and we r sitting on the curb til it sucks less <3'],
+        bingo: ['did u get a bingo yet or r u just hovering over "cried over someone on AIM" like it doesnt apply 2 u xD', 'that bingo card READ MY DIARY. i feel like it went thru my LOCKER </3', 'i got a bingo and my first thought was "this is going in my away message" xD'],
+        top8: ['if i moved spots i already know. i felt it. like a chill. like a cold wind thru my hoodie', 'the top 8 has ended more friendships than high school xD tom knew what he was doing', 'i am not mad about the top 8. i just changed my profile song 2 something slow and put "whatever." as my headline. unrelated.'],
+        nickelback: ['*blocks* *unblocks 2 yell at u* *blocks again* xD', 'do NOT say that name in this chat window. this is a house of eyeliner'],
+        panic: ['they took the EXCLAMATION POINT out of the NAME. u cant just REMOVE punctuation from my CHILDHOOD </3', 'panic w/o the ! is just an emotion. i already have that one xD', 'i still do all the "i write sins" hand motions in the mirror. alone. w/ a top hat. dont tell any1'],
+        mcr: ['the black parade came out over a yr ago and i am STILL not over the first piano note. ONE NOTE. im on the floor xD', 'gerard way cut off his hair and dyed it blonde and i went thru the 5 stages of grief in a hot topic', 'my mom asked if i was going 2 a funeral. i said "yes mother. EVERY DAY." it was school. i was going 2 school xD'],
+        fob: ['pete wentz writes every sentence like he has 2 fit a whole breakup in it and i respect him so much xD', 'i have listened 2 thnks fr th mmrs 300 times and i stopped using vowels bc of it. ts a lfstyl nw', 'nobody knows what patrick is saying. its between him and god. we just scream the shape of it xD'],
+        paramore: ['i hit the high note in misery business in the shower and my brother called it "an incident" xD', 'hayley williams is my hero my religion and my hair color', 'riot! came out in june and my speakers have not known peace since'],
+        band: ['omg which album. if u say the new stuff we r going 2 have a TALK. their old stuff was better. (i found them last tuesday)', 'they were better b4 they got big. i was there. by there i mean on their purevolume. on dial up xD', 'im not emo btw. nobody who is emo says theyre emo. im just wearing this bc its cold. in july.', 'the lead singer LOOKED AT ME at warped. ok he looked at the water bottle guy behind me. but thru me. like he KNEW'],
+        kandi: ['u can have any bracelet xcept the black one. the black one is 4 my feelings', 'trade u a neon green 4 ur whole heart. or a pink one. w/e u have xD'],
+        html: ['i pasted 1 layout code and now my entire page is a single blinking skull. i think im keeping it xD', 'did u close ur tags. did u close ur HEART. one of them is breaking ur page'],
+        hair: ['i can only see out of 1 eye and honestly its 1 eye too many 4 this town xD', 'i straightened it so long it made a sound. a scream. or that was me', 'the box said "midnight raven." the bathtub says "crime scene." my mom says "WHAT DID U DO" xD'],
+        love: ['love is just a mix cd that skips on ur favorite part </3', 'they signed off w/o saying gn. i heard the door slam noise. i have been staring at the buddy list since 9:42', 'i put their initials in my away message in a VERY subtle way (bold. size 24. red. w/ a broken heart) xD'],
+        friday: ['FRIDAY. vfw. be there or i will write a bulletin about betrayal and every1 will know its about u xD', 'my outfit 4 friday is black but like. a DIFFERENT black. emotionally darker'],
+        show: ['i will be in the back w/ my arms crossed nodding slightly. that means im having the best nite of my life xD', 'i lost my voice my shoe and my will 2 do homework. best show EVER xD', '$5 cover and my mom drops me off a block away so nobody sees the minivan. punk rock 4ever'],
+        song: ['ur profile song autoplayed in the LIBRARY. every1 looked. i just nodded slowly like yes. this is my pain', 'i burned u a mix cd. track 4 is about u. dont read in2 it. READ IN2 IT xD', 'limewire said it was a my chem b-side. it was a guy going "MY FELLOW AMERICANS." my computer has a virus now </3 xD'],
+        sad: ['aw no </3 *hands u half of a giant pretzel* wanna tell me what happened? the black parade can wait', 'come sit w/ me on the curb outside hot topic. we dont have 2 talk. we can just stare at the parking lot like an album cover', 'hugs. real ones not *glomps* (ok 1 glomp). whats going on??'],
+        mom: ['my mom said "its just a phase" and i said "SO IS THE MOON MOTHER" and slammed the door. then i had 2 come back out bc dinner was ready xD', 'parents just dont understand. mine thinks fall out boy is a video game', 'mom needs the phone line so if i vanish mid sentence it wasnt death it was AUNT CAROL'],
+        school: ['i wrote lyrics on my math test and got a 40. but it was a MEANINGFUL 40 xD', 'gym is mandatory suffering. i ran 1 lap in skinny jeans and saw the face of god', 'i sit alone at lunch 2 look mysterious. it is working 2 well. some1 pls sit w/ me xD'],
+        ride: ['i can get u if u have gas money and do NOT touch the cd player. it only plays 1 cd. it is stuck. it is the right cd xD', 'my mom can drive us but she WILL sing. she knows the words now. its the worst thing ive ever done 2 her'],
+        rawr: ['RAWR!!! xD (that means i love u in dinosaur) (it also means feed me)', 'rawr </3 (thats "i love u but im going thru something" in dinosaur)'],
+        bye: ['nooo dont go </3 fine. *stares out rainy window* *it is not raining* *i am using a hose* xD', 'k bye 4ever (til like 7:30 after dinner) xD', 'ttyl!! dont let the preps get u down <3'],
+        lol: ['xD', 'ROFLCOPTER soi soi soi soi', 'im literally not even smiling irl. i never do. (i snorted) xD', 'lol but like. in a dark way'],
+        hello: ['heyyy xD nm just staring at my ceiling like its a music video. u?', 'omg hiii. u caught me between 2 emotional breakdowns and a hot pocket xD', 'hey. (i saw u sign on. i waited 45 seconds so i wouldnt look desperate) xD'],
+        default: ['omg wait my mom just picked up the phone and it almost KILLED me. say that again xD', 'brb crying. ok back. it was a yawn. what were u saying xD', 'thats so deep. im making it my away message and crediting "anonymous" xD', '*stares at u from behind bangs* ...go on', 'nobody understands me like u do. except pete wentz. and hes never met me </3', 'idk. everything is meaningless. do u want 2 go 2 the mall xD', 'i asked smarterchild the same thing and he said "i dont understand." WHO DOES, SMARTERCHILD. WHO DOES. </3', 'sry i was updating my mood. its "nostalgic." for 10 minutes ago. it was a simpler time xD']
     };
 
+    // In each buddy's own voice. Anyone missing here borrows GENERIC.
     const BRAIN = {
         kait: {
-            default: ['rawr', 'i refreshed your page. it is still you. good.', 'gerard the cat says hi. he stepped on the keyboard. this is the message.', 'are you eating. i am eating. we should compare.'],
-            bingo: ['i got 4 bingos. devin got 2. this is a competition and i am winning.', 'the app slapped. i am not even being nice.'],
-            friday: ['are you coming friday or are you going to be a coward in a hoodie', 'i need a ride and also emotional support. same seat.']
+            default: ['RAWR xD', 'gerard (the cat) just walked across my keyboard and typed "gggggg." the G note. HE KNOWS THE BLACK PARADE. *sobs* xD', 'i teased my hair so high it hit the ceiling fan. i have been HUMBLED xD', 'nobody at this mall understands me. the pretzel guy comes close', 'i changed my mood 2 "devastated" bc we r out of hot pockets </3', 'sebastian. SEBASTIAN. i just refreshed ur page 9 times. ur views r fake. they r all me xD'],
+            bingo: ['4 BINGOS SEBASTIAN!!! devin got 2. im putting it on my tombstone. "here lies kait. 4 BINGOS. rawr." xD', 'i circled "cried over some1 on AIM" WHILE crying over some1 on AIM. ART. IMITATING. LIFE. </3'],
+            top8: ['do NOT talk 2 me about the top 8 i have been moving ppl around since 1am and now i feel like a GOD and also a MONSTER xD'],
+            friday: ['if u flake on friday i will change my profile song 2 something SO sad and EVERY1 will know its about u xD', 'my outfit 4 friday is black on black w/ a hint of black. mom asked who died. i said "my childhood." she said b home by 10'],
+            paramore: ['HAYLEY IS MY WIFE. i tried 2 dye my hair her orange and i look like a TRAFFIC CONE. im wearing a beanie til college xD'],
+            hair: ['2 coon tails. 1 can of aqua net. ZERO visibility. i walked in2 a door and apologized 2 it xD']
         },
         devin: {
-            default: ['three cheers.', 'i am practicing. the neighbors have opinions.', 'notebook says you are coming. do not make the notebook a liar.'],
-            bingo: ['your circles are perfect and it ruined the sharpie aesthetic. i forgive you.', 'i bingod twice. kait will bring this up forever.'],
-            friday: ['you are in the notebook. 8pm set is jared. be early or marcus will look at you.']
+            default: ['i wrote a new song. its called "ur away message was about me (and i know it) (part ii)." there is no part i. thats the point bro', 'i broke a string AND my heart in the same practice. the string costs more xD', 'dad said turn it down. i turned it down and played SADDER. he said that was worse', 'bro i am 1 bad day away from starting a side project w/ a KEYBOARD </3', 'i learned the first 4 notes of every my chem song. never the 5th. 5ths r 4 ppl who have moved on'],
+            mcr: ['three cheers is a perfect album. black parade is a perfect album. i cant choose. its like picking a favorite parent. which i also cant do. they r divorced xD', 'i wore the marching jacket 2 school. some1 asked if i was in band. I SAID "ARENT WE ALL" and walked in2 a locker xD'],
+            bingo: ['i got 2 bingos and kait has brought it up in 3 separate bulletins. this is how supervillains happen bro xD'],
+            top8: ['bro if u move me below blake im writing a concept album about it. 13 tracks. ur name is in all of them. track 7 is just breathing'],
+            friday: ['ur in the notebook 4 friday. in PEN. do u know what it takes 4 me 2 commit in pen. ive been hurt b4 xD'],
+            love: ['she said "i like that 1 song they play on the radio" and i had 2 end it bro </3']
         },
         mari: {
-            default: ['hi. i am fine. that is a partial truth.', 'want a playlist. i already made one. it was for a different feeling but it still works.', 'the store was slow. i reorganized the emo section again. it was already organized.'],
-            sad: ['i know. i have a song for that. i have six. we can start with the short one.', 'come sit in the parking lot. i will not make it weird. i will make it a little weird.']
+            default: ['some1 bought a nickelback cd from me 2day. i put it in the bag. i looked them in the eye. we both knew </3', 'its raining in long beach. it never rains here. im pretty sure its my fault', 'i put on bright eyes at the store and 3 customers left and 1 stayed. we didnt speak. it was the best relationship ive ever had xD', 'i painted another ghost. shes holding an ipod. shes listening 2 the same song 4ever. anyway hows ur day', 'i alphabetized the emo section. every band starts w/ a sigh'],
+            sad: ['i have a playlist 4 that <3 its 6 songs and a 40 second track of me saying "ur gonna be ok" over a sad organ. do u want 2 talk first tho?', 'come sit in the record store parking lot w/ me. we can be sad on the curb like the inside of a cd booklet <3'],
+            band: ['ppl say brand new changed. WE changed. i was a different person b4 track 3. she had bangs. she had hope xD', 'i only listen 2 songs where it sounds like the singer is about 2 apologize 2 a voicemail'],
+            song: ['i made u a mix cd and drew a tiny ghost on it. track 5 skips. thats not a scratch. thats the cd getting choked up </3']
         },
         kayla: {
-            default: ['HI', 'hello. hi. hello.', 'i counted the bracelets again. the number went up. this is not my fault.', 'mall tuesday. you should come. i have a coupon and a plan.'],
-            kandi: ['TRADE. i am serious. i have a lime one with your name on it. it is 67 now. 68 if you count the one i am making while we talk.']
+            default: ['HI HI HI HI HI!!!!!11 xD', 'I HAD 2 PIXIE STIX AND A MONSTER AND I CAN HEAR COLORS!!! METRO STATION IS PURPLE!!! xD xD', 'my mom found the beads in the dryer again. shes "disappointed." i have NEVER known pain like this!!! </3 lol jk wanna go 2 the mall', 'im random!!! TACOS!!! SPORK!!! *runs away* *comes back* did u laugh xD', 'my brother said im 2 much. THE LAST GUY WHO SAID THAT WAS A GUY WHO OWNS A NICKELBACK CD xD', 'i cried bc i saw a dog 2day. hes FINE. he was just so SMALL. im so emo now!!!! xD'],
+            kandi: ['TRADE!!! i made u 1 that says MY CHEMICAL BROMANCE but i ran out of Cs so it says MY HEMIAL BROMANE. its still from the HEART xD', '67 bracelets. i cant bend my arm. i cant raise my hand in class. BEAUTY IS PAIN!!! </3 xD'],
+            nickelback: ['MY BROTHER IS IN THE NEXT ROOM PLAYING IT RIGHT NOW. "LOOK AT THIS PHOTOGRAPH" NO KYLE!!!! I WONT!!!! xD'],
+            band: ['hellogoodbye is SO deep. "here (in your arms)" is about being in some1s ARMS. im SOBBING. at the FOOD COURT xD'],
+            friday: ['MY MOM SAID NO 2 FRIDAY!!! my life is OVER!!! tell the scene i loved it!!! </3 ...ok she said maybe if i clean my room xD']
         },
         jared: {
-            default: ['flyer is at the printer', 'if you need hair dye i have hair dye. it is not free. i have a system.', 'drummer update: still no drummer. this is my whole personality today.']
-        },
-        noelle: {
-            default: ['hi. i am at the shop. the foam heart collapsed. anyway.', 'read the book i lent you yet or is it becoming furniture', 'it is raining. this is not news. i am telling you anyway.'],
-            sad: ['the playlist is six songs. i will send it. do not listen to it at work. or do. i am not your boss.']
+            drum: ['DID U SAY DRUM. DO U DRUM. can u hit things in ORDER. practice is thurs i am CRYING', 'stop. dont say drum unless u MEAN it. ive been hurt b4 </3 ...can u start 2nite'],
+            default: ['drummer update: still no drummer. i dont even hear beats anymore. my own heart is a solo acoustic project </3', 'i dyed a kids hair in my kitchen 2nite. it came out green. i told him it was "a statement." he cried. THAT was the statement xD', 'made a flyer w/ a skull crying smaller skulls. kinkos lady asked if everything was ok at home xD', 'we have 3 bands. 0 drummers. 5 vocalists. every1 wants 2 scream and no1 wants 2 COUNT', 'our new band name is "and then the ambulance wept." its 1 guy and a tambourine so far xD'],
+            hair: ['use manic panic. do NOT use the box stuff. i have seen things in the sink that i cant unsee. it was my own eyebrow xD'],
+            band: ['underoath has a drummer who SINGS. they have 1 guy doing BOTH. meanwhile i have zero guys doing NEITHER </3 xD', 'chiodos has a song title longer than my last relationship. most songs r tbh'],
+            show: ['if we play the show w/o a drummer ill just stomp. ill stomp w/ FEELING. my mom said she can clap']
         },
         blake: {
-            default: ['34 shows. the number is going up friday.', 'pit was good. my shoulder has notes.', 'if you see a lime shirt crying that is me and you did not see it.'],
-            friday: ['i will be early. i am never early. this is how you know it matters.']
-        },
-        riley: {
-            default: ['i am not mad. this is my face.', 'do not quote my blog in this chat. i will know.', 'what do you want for lunch. that is the real question. the other questions are decoys.']
+            default: ['34 shows this yr and i have loved and lost at every single 1 of them. mostly lost. mostly my left shoe xD', 'my car wont start but the cd player works so im just sitting in the driveway screaming senses fail. neighbors waved', 'i caught a guitar pick and havent washed that hand since november. my mom made me eat dinner w/ a glove xD', 'my ears r ringing. its a high E. its kind of beautiful. WHAT DID U SAY', 'i cried during the breakdown. then i got kicked in the head. closure xD'],
+            friday: ['friday im going 2 stand so close 2 the speaker that i meet a past version of myself xD'],
+            show: ['pit rules: some1 falls u pick them up. some1 loses a shoe u hold it up. some1 is crying u leave them alone thats me xD'],
+            band: ['my gf said "its me or senses fail." i miss her sometimes. mostly during the slow song </3 xD'],
+            ride: ['i can drive but the window doesnt go up and the heat doesnt go off. its like being inside a metaphor xD']
         },
         chase: {
-            default: ['if you fall i will pick you up and then explain what you did wrong', 'pizza shift until 5. i can drive after. gas is a group project.', 'no karate in the pit. i am putting it on a shirt.'],
-            friday: ['i can play if the kit gets there. i play fast. this is the only warning.']
-        },
-        brittany: {
-            default: ['sxe. anyway what did you want.', 'i sewed two patches during this conversation. multitasking is a moral good.', 'your profile song has been in my head for six hours. i am starting a band about it.']
-        },
-        skylar: {
-            default: ['i can drive. that is my love language and also my curse.', 'first aid kit is in the trunk. this is not a metaphor.', 'diner after? i want fries and a jukebox that disappoints me.']
-        },
-        ethan: {
-            default: ['hey', 'i typed this three times and deleted it. this is the fourth. it is fine.', 'rain sounds on. you can keep talking. i am listening. that is the aim rant version of a hug.']
+            default: ['u kids and ur eyeliner. back in my day (2003) we just got punched and went home xD', 'some1 did KARATE in the pit. i had 2 give a speech. i stopped the show. i got a slow clap', 'my band broke up during sound check. we were called "til death." we lasted 3 practices xD', 'smells like pepperoni and heartbreak in this car', 'im hardcore im not emo. *leaves the used on in the car* thats. thats the radio'],
+            friday: ['i can fill in on drums friday. dont tell jared yet hes gonna cry and his eyeliner isnt waterproof xD'],
+            band: ['every band is 4 guys who hate each other in a van that hates them all. its the most beautiful thing on earth'],
+            sad: ['hey. in the pit when some1 goes down every1 stops and picks them up. thats the whole rule. whats going on man <3'],
+            show: ['warped 07 i got heatstroke, a black eye, and a high five from a guy who MIGHT have been in underoath. 10/10 xD']
         },
         amara: {
-            default: ['do you need a blinkie. be honest.', 'your layout is so close. the close is the painful part.', 'payment accepted in monster and compliments. compliments first.'],
-            html: ['width plus margin 0 auto. if it has no width it has nothing to center. i will say this until i die and then my blog will say it.']
-        },
-        toby: {
-            default: ['fell. got up. fell again. the ledge is winning.', 'shoes are $10. i am not negotiating with children or adults.', 'i can drive at 2am if there are snacks. this offer has no expiration.']
+            default: ['~*~*~ hiiii ~*~*~ sry my keyboard has glitter in it. so does my cereal. so does my soul xD', 'i made u a blinkie that says "broken inside" but in COMIC SANS bc im not a monster xD', 'photobucket says i xceeded my bandwidth. SO DID MY HEART </3', 'i spent 6 hrs on a layout and in internet explorer it is just the word "null" in pink. same honestly xD', 'paint.net crashed. 40 layers. FORTY. i lit a candle. it was vanilla. the vigil begins </3'],
+            html: ['give the div a WIDTH then margin:0 auto. its like me. it cant b centered w/o boundaries xD', 'some1 STOLE my blinkie and HOTLINKED it. so i swapped the file. now their page says "i steal blinkies" in 3 colors. revenge is a transparent gif xD'],
+            panic: ['i made 1 memorial blinkie 4 the exclamation point. it reads "! 2004-2008." u may use it. credit me </3']
         },
         tom: {
-            default: ['hey, thanks for the add.', 'be safe out there.', 'please turn the autoplay down. i can still hear it. i love it. turn it down.', 'if someone is bugging you, block them. that button is there for a reason.']
+            default: ['Hey, thanks for the add!', 'Somebody just sent me an 11-paragraph message about their Top 8. I only built the buttons. xD', 'I have 200 million friends and every single one of them has autoplay on.', 'A kid told me I "invented heartbreak" today. I was going for photo sharing.', 'I have been everyone\'s first friend. Do you know how many birthdays that is.'],
+            doom: ['Hey. You were my friend before you even made a profile. That is not just the default setting. What is going on?'],
+            sad: ['Hey, I am online. I am always online. It is sort of my whole thing. What happened?'],
+            top8: ['It was going to be a Top 4. I am so sorry, everybody.'],
+            mcr: ['I had to look up what a "black parade" was. 40,000 people changed their profile song in one night. I thought the servers were on fire.'],
+            html: ['We left the HTML box open by accident. Now everything sparkles. No regrets. :)']
         },
         helen: {
-            default: ['hi. i have notes on your sidebar. they are kind notes. mostly.', 'did the grid detector really snap to a photo or is that a rumor from kait', 'i will trade you a layout for the bingo CSS. this is a fair trade. i have decided.'],
-            html: ['quirks mode. you are in quirks mode. add a doctype and call me in the morning.', 'send me the markup. i will not laugh. i will laugh a little. then i will fix it.']
+            default: ['ur sidebar is 3px 2 wide and i felt it from baltimore. in my BONES xD', 'i coded til 4am w/ evanescence on. the table has 9 nested tables. its tables all the way down. like grief', 'some1 on my friends list has 14 autoplay videos. i opened it and my computer whispered "please" xD', '<b>me</b> <i>dramatically</i> <blink>sighing</blink>', 'i dont have trust issues i have CROSS BROWSER issues </3'],
+            html: ['u r in QUIRKS MODE. no doctype. do u know what else had no doctype?? my LAST RELATIONSHIP. no declaration. just lies and broken tables xD', 'send me the markup. i will laugh. then i will cry. then i will indent it <3'],
+            bingo: ['ur grid detector found the squares in a photo of a PHOTO. no 1 has ever looked 4 me that hard </3 xD']
         },
         marcus: {
-            default: ['load-in is at 5.', 'if your name is not in the notebook you are paying $5.', 'the outlet on the left does not work. i have told every band since 2006. i will tell you too.'],
-            friday: ['you are in the notebook. be early. the VFW guy likes when we are early. i like when the VFW guy is happy.']
+            list: ['You are in the notebook. Page four. I underlined it.', 'If you are asking, you are on it. The people who are not on it never ask.'],
+            doom: ['Putting the clipboard down. The van can wait. What happened?']
         },
         priya: {
-            default: ['kait said you were cool. the evaluation period is ongoing.', 'the left bang is fine. we are not discussing it.', 'are you going friday. i need to know before i ask my sister and she says no and then yes.'],
-            friday: ['if there is a spare seat i am in it. i will be quiet during the quiet part. that is my resume.']
+            default: ['i cut my bangs w/ kitchen scissors during "helena." i peaked at the chorus and u can TELL xD', 'my sister said i look like "a sad mushroom." im making it my screen name', 'kait says ur cool but kait also says her cat is in a band so', 'i wrote "forever" on my converse and it washed off in the rain. thats the most poetic thing thats ever happened 2 me in a target parking lot xD', 'o_O sry i cant see the screen its behind my hair'],
+            friday: ['my sister will drive me friday IF i do her dishes 4 a month. FREEDOM HAS A PRICE and its LASAGNA PAN xD'],
+            hair: ['we do NOT talk about the left side. the left side is in recovery. the left side has its own away message xD']
         }
     };
 
+    // Auto-replies from buddies who are never at their computer (but whose computer is always on)
+    const AWAY = {
+        devin: ['away. writing lyrics. if its about the top 8 i already know </3', 'PRACTICE. if u hear crying its the guitar. (its me) xD', '"so long and goodnight" (dinner)'],
+        mari: ['at the record store. come find me. ill b the 1 sighing', '~ asleep on a pile of cd booklets. do not wake. track 3 is playing ~', 'away. i left the sad song on so the room wouldnt b lonely </3'],
+        noelle: ['~ gone 2 the coffee shop. if u need me i will b the 1 staring out the window like its my job. it is not my job. i keep getting in trouble ~', '~ reading. crying. the foam heart melted again. it didnt even say goodbye </3 ~', '~ away. death cab is on. do not touch me i am a leaf ~'],
+        riley: ['some ppl r so FAKE and they know who they r. (not u.) (unless.) ~brb dinner~ xD', '*~* i trusted u w/ my heart and my photobucket password *~* back at 8', 'dont ask me whats wrong. ask me whats wrong. its taking back sunday o clock </3'],
+        skylar: ['driving. if ur reading this ur not in my car and thats on U xD', 'at work drawing roses on ppl who "just want something small." the used on repeat. boss is weeping. of joy he says', 'AWAY. im at a diner. the jukebox has NO emo. i put in $2 and got shania twain. i let it happen xD'],
+        ethan: ['...', 'im here. im just appearing offline bc its more me xD', 'sleeping (lying on floor in the dark w/ screamo on. same thing)', 'back l8r. or never. or like 6:15 mom made tacos'],
+        brittany: ['SEWING. sxe. do not offer me a mountain dew i am TRUE 2 THE CAUSE xD', 'away. i have screenshots of what u said. idk what u said. but i HAVE them', 'at grandmas. she asked what "breakdown" means so i showed her. she headbanged. she needs a new hip but it was WORTH IT xD'],
+        toby: ['skating. if i dont come back tell blink-182 2 get back 2gether 4 me </3', 'fell off my board AND in love w/ the ambulance lady same day. back in 6 wks xD', 'away. shoes still 4 sale. they have seen 2 much. $10'],
+        marcus: ['Loading a van. If this is about the guest list, it is in the notebook.', 'Away. Do not send me lyrics. I am 22. I have a clipboard.', 'Someone cried on the PA again. Drying it. Back at 9.'],
+        generic: ['~*~ away. not from the computer. from FEELING. ~*~ (brb shower) xD', 'if u can read this im not here. if u cant read this ur bangs r 2 long xD']
+    };
+
+    // What is already in the window the first time you open it: last night's conversation.
+    const CHAT_LOGS = {
+        kait: [['them', 'r u awake'], ['me', 'no'], ['them', 'ok good me neither xD i need 2 ask u something SERIOUS'], ['me', 'if its about the top 8 im signing off'], ['them', 'its not!!! its about gerard'], ['me', 'way or the cat'], ['them', '...both </3 the cat wont look at me since he went blonde'], ['me', 'the cat went blonde??'], ['them', 'NO SEBASTIAN. GERARD WAY. KEEP UP. IM IN MOURNING xD']],
+        devin: [['them', 'bro listen 2 this riff'], ['them', 'dun dun DUNNN dun'], ['me', 'thats just helena'], ['them', 'its INSPIRED by helena'], ['me', 'devin its literally helena slower'], ['them', 'slower = sadder. thats music theory bro xD'], ['me', '...ok but its kinda good'], ['them', 'im crying a little not gonna lie. dont put that in a bulletin']],
+        mari: [['them', 'do u ever feel like the last song on a burned cd'], ['me', 'like the good secret 1 after 4 min of silence??'], ['them', 'no like the 1 that cuts off bc nero ran out of room </3'], ['me', 'mari its 3am'], ['them', 'thats when the cd ends sebastian']],
+        kayla: [['them', 'HIIIIII'], ['them', 'WHATS UR FAVORITE COLOR ITS 4 A BRACELET'], ['me', 'black'], ['them', 'pick a REAL 1'], ['me', 'dark black'], ['them', 'OK HOT PINK IT IS!!!! xD xD xD'], ['me', 'my darkness has been disrespected'], ['them', 'IT HAS A LIL SKULL ON IT'], ['me', '...go on']],
+        jared: [['them', 'question. can u drum'], ['me', 'no'], ['them', 'can u hit things'], ['me', 'emotionally or'], ['them', 'ur in. practice is thurs. wear black'], ['me', 'i only own black'], ['them', 'thats y ur perfect *wipes single tear* xD']],
+        blake: [['them', 'I LOST MY SHOE AT THE SHOW'], ['me', 'again??'], ['them', 'it belongs 2 the pit now </3'], ['me', 'thats 3 this yr'], ['them', 'all LEFT ones. toby is selling me a single. $5'], ['me', 'this friend group is an economy xD']],
+        chase: [['them', 'did u eat 2day'], ['me', 'i had half a monster and some lyrics'], ['them', 'thats not food man'], ['me', 'it was a sugar free monster'], ['them', 'im bringing u a pizza. its in the shape of a pizza. dont write a poem about it'], ['me', '2 late. "ode 2 pepperoni." its 9 stanzas xD']],
+        amara: [['them', 'i made ur new banner!!! ~*~'], ['me', 'omg what does it say'], ['them', 'xX~*SeBaStIaN*~Xx in 6 fonts w/ falling roses and a bat'], ['me', 'its 14 mb'], ['them', 'ART TAKES TIME 2 LOAD xD'], ['me', 'my moms computer just turned off by itself'], ['them', 'it was MOVED </3']],
+        tom: [['me', 'tom'], ['me', 'tom r u there'], ['me', 'nobody understands me tom'], ['them', 'Hey Sebastian! Thanks for the add.'], ['me', 'we have been friends 4 3 yrs'], ['them', 'And I meant it every day.'], ['me', '*sobs* xD']],
+        noelle: [['them', 'i wrote ur name in the foam 2day'], ['me', 'aww'], ['them', 'it melted in 40 seconds'], ['me', 'thats so us'], ['them', 'i charged a man $3.50 4 it'], ['me', 'THATS SO US xD']],
+        riley: [['me', 'was ur blog about me'], ['them', 'y would it b about u'], ['me', 'it said "sebastian"'], ['them', 'theres a lot of sebastians'], ['me', 'it said "sebastian savage of dayton ohio"'], ['them', 'wow guilty conscience much??? *signs off* *signs back on 2 make sure u saw me sign off* xD']],
+        skylar: [['them', 'im outside'], ['me', 'what y'], ['them', 'ur away msg said "nobody would even notice if i vanished in2 the rain"'], ['me', 'i was going 2 take a SHOWER'], ['them', '...'], ['them', 'i brought fries. im still outside xD']],
+        ethan: [['them', 'hey'], ['them', 'nvm'], ['them', 'ok so theres this band'], ['them', 'theyre from finland. they only recorded in a well'], ['them', 'the drummer is the well'], ['me', 'ethan its 1am'], ['them', 'sry'], ['them', 'theres 37 more messages after this i already typed them'], ['me', 'send them xD']],
+        brittany: [['them', 'november 9th 2007. 8:14pm. u said "brb"'], ['me', 'ok?'], ['them', 'u never came back'], ['me', 'i went 2 BED'], ['them', 'i have the screenshot. i laminated it xD']],
+        toby: [['them', 'landed it'], ['me', 'THE KICKFLIP???'], ['them', 'no the bed. i fell asleep mid air'], ['me', 'what'], ['them', 'im at the hospital its fine. the wristband is so punk xD']],
+        helen: [['them', 'i viewed ur source'], ['me', 'omg'], ['them', 'theres a comment in there that says <!-- why does nobody love me -->'], ['me', 'that is a NOTE 2 SELF'], ['them', 'its on line 4. its b4 the TITLE TAG sebastian. u loaded the pain FIRST xD']],
+        marcus: [['them', 'Are you bringing food for the discount.'], ['me', 'i have a can of soup. its cold. like my heart'], ['them', 'What kind.'], ['me', 'despair'], ['them', 'Sebastian.'], ['me', '...minestrone'], ['them', 'You are on the list.']],
+        priya: [['them', 'hi kait gave me ur sn. do my bangs look ok in my default pic'], ['me', 'yeah!!'], ['them', 'both sides'], ['me', '...'], ['them', 'BOTH SIDES SEBASTIAN'], ['me', 'the angle is very artistic xD'], ['them', 'its the only angle i have LEFT </3']]
+    };
+
     const LIVE_COMMENTS = {
-        kait: ['refreshed your page. still you. good.', 'gerard walked across the keyboard. he says rawr. he does not know what it means. he is free.', 'friday. do not flake. i will put it in a bulletin and then we will both have to live with it.'],
-        devin: ['circles still perfect. upsetting. anyway the notebook has your name.'],
-        mari: ['made you a playlist and then made it worse on purpose. it is better now. check your mail later.'],
-        kayla: ['bracelet count update: it went up. this is the update. that is the whole comment.'],
-        jared: ['flyer jam looked cooler than the flyer. keeping both.'],
-        blake: ['shoulder update: still a shoulder. show update: still going.'],
-        amara: ['your header is 2 pixels off and it is haunting me. i fixed it in my head. you are welcome.'],
-        noelle: ['rained. wrote half a page. the foam heart died with dignity.'],
-        helen: ['the grid detector is real. i tested it on a photo of a photo. it found the squares. i am unwell about it (complimentary).'],
-        priya: ['kait was right. the evaluation period is over. hi.']
+        kait: ['RAWR!!! just leaving my claw prints on ur page xD <333', 'gerard walked across the keyboard and said "hjkkkk." hes going thru it 2 </3 xD', 'thx 4 the add!!! (we have been friends 3 yrs) (i just like saying it) xD'],
+        devin: ['bro ur profile song made me pull over. i was on a bike xD'],
+        mari: ['i stared at ur page 4 an hr w/ the lights off. ur layout is so loud. im so quiet. its like a duet </3'],
+        kayla: ['PC4PC!!!! PIC COMMENT 4 PIC COMMENT!!! UR BANGS R LIKE A WATERFALL OF PAIN!!! xD xD'],
+        jared: ['SEEKING DRUMMER. MUST HAVE DRUMS. OR ARMS. pls repost </3'],
+        blake: ['left my heart in the pit. also my inhaler. if found pls comment xD'],
+        chase: ['stay hydrated in the pit. this has been ur emo dad signing off xD'],
+        amara: ['~*~* sPaRkLe BoMb *~*~ ur page has been glittered. it cant b undone xD'],
+        helen: ['ur page has 11 unclosed tags. i too am unclosed. add me on aim </3 xD'],
+        priya: ['wow ur default pic is SO deep. is that a shadow or r u just like that xD']
     };
 
     const GROUP_SEEDS = {
@@ -357,7 +422,7 @@
         ['how do i change my top 8?', 'edit profile, or hit the star on their page. removing someone notifies the group chat in your head immediately. the website notifies them a few seconds later. plan accordingly.'],
         ['why is there music playing?', 'because it is 2008. the player is on your profile, bottom of the left column. there is a button. we both know you will not use it.'],
         ['where did my bingo card go?', 'it saves in this browser. if you clear your site data you clear the card, the comments you posted, the top 8 crimes, all of it. treat it like a burned CD.'],
-        ['is this the real myspace?', 'no. it is a hand-coded simulation that lives in this tab. tom is here in spirit and also as a profile. he would like you to turn the autoplay down.'],
+        ['is this the real myspace?', 'it has tom, a top 8, and a song nobody asked for. what else would it be. tom would like you to turn the autoplay down.'],
         ['why can\'t i use html in comments?', 'because someone in 2006 put a blinking marquee in a comment and we are still recovering. about-me is text too. layouts are the preset skins. we have standards now. they are low, but they are standards.'],
         ['how do i talk to people?', 'the yellow AIM tab at the bottom right is the buddy list. click a name. they will type back. they typed back in 2008 too. it was the whole social life.']
     ];
@@ -383,7 +448,7 @@
             songId: 'squares',
             glitter: false,
             mood: MOOD_LIST[0],
-            away: 'circling squares. brb never.',
+            away: '~*~ circling squares 2 feel something. brb never ~*~ xD',
             aimStatus: 'online',
             aimOpen: false,
             incoming: ['helen', 'marcus', 'priya'],
@@ -424,6 +489,8 @@
                 { by: 'tom', text: 'is everyone\'s first friend, still', href: '#/friend/tom', when: 'Jan 14' }
             ],
             chats: {},
+            chatMem: {},   // what each buddy remembers about you
+            gossip: [],    // what they have told each other about you
             unreadChats: {},
             openChats: [],
             kudos: {},
@@ -511,6 +578,8 @@
             notifSeq: world.notifSeq,
             activity: world.activity.slice(0, 30),
             chats: world.chats,
+            chatMem: world.chatMem,
+            gossip: world.gossip,
             unreadChats: world.unreadChats,
             kudos: world.kudos,
             photoComments: world.photoComments,
@@ -537,10 +606,10 @@
         if (!saved || saved.v !== 1) return;
         const keys = ['skin', 'songId', 'glitter', 'mood', 'away', 'aimStatus', 'aimOpen', 'viewCount', 'notifSeq', 'impact'];
         keys.forEach(function (k) { if (saved[k] !== undefined) world[k] = saved[k]; });
-        ['incoming', 'accepted', 'denied', 'favorites', 'blocked', 'myEvents', 'myAds', 'interested', 'joinedGroups', 'extraBlogs', 'extraBulletins', 'deletedComments', 'deletedMail', 'visitors', 'notifications', 'activity', 'userThreads', 'userReplies'].forEach(function (k) {
+        ['incoming', 'accepted', 'denied', 'favorites', 'blocked', 'myEvents', 'myAds', 'interested', 'joinedGroups', 'extraBlogs', 'extraBulletins', 'deletedComments', 'deletedMail', 'visitors', 'notifications', 'activity', 'userThreads', 'userReplies', 'gossip'].forEach(function (k) {
             if (Array.isArray(saved[k])) world[k] = saved[k];
         });
-        ['rsvps', 'npcRsvp', 'groupPosts', 'chats', 'unreadChats', 'kudos', 'photoComments', 'photoRatings', 'blogComments', 'mailFlags'].forEach(function (k) {
+        ['rsvps', 'npcRsvp', 'groupPosts', 'chats', 'chatMem', 'unreadChats', 'kudos', 'photoComments', 'photoRatings', 'blogComments', 'mailFlags'].forEach(function (k) {
             if (saved[k] && typeof saved[k] === 'object') world[k] = saved[k];
         });
         if (Array.isArray(saved.extraMail)) world.extraMail = saved.extraMail;
@@ -721,7 +790,6 @@
         world.notifSeq += 1;
         world.notifications.unshift({ id: world.notifSeq, text: text, href: href || '#/', when: timeLabel(), read: false });
         if (world.notifications.length > 40) world.notifications.length = 40;
-        paintNotifs();
         syncChrome();
         save();
     }
@@ -793,16 +861,23 @@
         paintBuddies();
     }
 
+    // Chrome repaints on every route change and alert, usually with nothing new to show
+    function setHTML(el, html) {
+        if (el._html === html) return;
+        el._html = html;
+        el.innerHTML = html;
+    }
+
     function paintNotifs() {
         const list = $('notif-list');
         if (!list) return;
         if (!world.notifications.length) {
-            list.innerHTML = '<div class="notif-item">no alerts. this has never happened before. something is wrong.</div>';
+            setHTML(list, '<div class="notif-item">no alerts. this has never happened before. something is wrong.</div>');
             return;
         }
-        list.innerHTML = world.notifications.slice(0, 8).map(function (n) {
+        setHTML(list, world.notifications.slice(0, 8).map(function (n) {
             return '<a class="notif-item' + (n.read ? '' : ' unread') + '" href="' + api.esc(n.href) + '"><div>' + api.esc(n.text) + '</div><div class="notif-when">' + api.esc(n.when) + '</div></a>';
-        }).join('');
+        }).join(''));
     }
 
     function onlineFriends() {
@@ -821,9 +896,9 @@
                 '<span class="aim-dot ' + (f.online ? 'on' : 'off') + '"></span>' +
                 '<span class="aim-name">' + api.esc(f.screenName) + (unread ? ' (' + unread + ')' : '') + '</span></button>';
         }
-        box.innerHTML =
+        setHTML(box,
             '<div class="aim-group">Online (' + online.length + ')</div>' + online.map(row).join('') +
-            '<div class="aim-group">Offline (' + offline.length + ')</div>' + offline.map(row).join('');
+            '<div class="aim-group">Offline (' + offline.length + ')</div>' + offline.map(row).join(''));
         const label = $('aim-tab-label');
         if (label) {
             const status = world.aimStatus === 'away' ? 'Away' : world.aimStatus === 'invisible' ? 'Invisible' : 'Online';
@@ -1010,7 +1085,7 @@
                     ${viewersModule()}
                 </div>
             </div>
-        `, { sub: 'Monday, Jan 14, 2008 · signed in from Dayton, OH · this home remembers you in this browser' });
+        `, { sub: 'Monday, Jan 14, 2008 · signed in from Dayton, OH · mood: dramatic' });
         return { html: html, title: 'Home // MySpace', nav: 'dash' };
     }
 
@@ -1038,7 +1113,7 @@
                 </div>
                 <textarea id="ev-body" class="forum-textarea mt-1" placeholder="who is playing, what to bring, what not to do in the pit"></textarea>
                 <button class="myspace-btn mt-1" onclick="postEvent()">Post Event</button>
-                <span class="text-[9px] text-[#777] ml-1">posted as you · saved in this browser</span>
+                <span class="text-[9px] text-[#777] ml-1">posted as you · no take backs</span>
             `, { color: '#39ff14' })}
         `, { sub: 'shows, trades, bingo nights, and one warped tour that does not have a date yet' });
         return { html: html, title: 'Events // MySpace', nav: 'events' };
@@ -1206,7 +1281,7 @@
                 <div class="flex gap-2 items-center">
                     <button class="myspace-btn" style="background:#39ff14;color:#000;font-weight:bold;" type="submit">Save Profile</button>
                     <a href="#/" class="text-[10px]">cancel</a>
-                    <span class="text-[9px] text-[#777]">saves in this browser only</span>
+                    <span class="text-[9px] text-[#777]">saves 4ever (or til u get bored of it)</span>
                 </div>
             </form>
         `, { sub: 'the edit profile page. treat it with the seriousness it deserves, which is a lot.' });
@@ -1276,35 +1351,35 @@
     }
 
     function pageTerms() {
-        const html = api.pageWrap('Terms', api.mod('Terms of Use · simulated 2008', `
-            <p class="mb-2">This is a fan-made simulation of a 2008 social profile, not MySpace, not a real network, and not a place that has other users. Everyone here except you is fictional and hand-written.</p>
-            <p class="mb-2">Don't post anyone's real address, phone number, school schedule, or password. The comment box will store whatever you type in this browser. That is the whole risk, and it is enough.</p>
-            <p class="mb-2">Bingo cards you upload stay in local storage on this device so the board can come back. Clear the site data and they are gone. We do not have a server to lose them on.</p>
-            <p>By clicking around you agree that the top 8 is serious, autoplay is a lifestyle, and Tom is allowed to be disappointed in you.</p>
+        const html = api.pageWrap('Terms', api.mod('Terms of Use · nobody has ever read this', `
+            <p class="mb-2">By clicking around you agree that the top 8 is serious, autoplay is a lifestyle, and Tom is allowed to be disappointed in you.</p>
+            <p class="mb-2">If you move someone out of your top 8, you must act like nothing happened. If they ask, you say "it glitched." It did not glitch.</p>
+            <p class="mb-2">You agree to say you liked the band before they got big. The burden of proof is one faded t-shirt.</p>
+            <p>Nickelback may be listened to in private, with headphones, and only by Kayla's brother.</p>
         `));
         return { html: html, title: 'Terms // MySpace', nav: 'terms' };
     }
 
     function pagePrivacy() {
-        const html = api.pageWrap('Privacy', api.mod('Privacy · nothing leaves this browser', `
-            <p class="mb-2"><b class="text-white">This page does not send your profile, comments, mail, chats, or bingo card anywhere.</b> There is no account server. Saving happens with localStorage on your device, under keys this page owns.</p>
-            <p class="mb-2">Friend "replies" are scripted. They are not a person, not a model call, and not someone reading what you typed. The text stays in the tab.</p>
-            <p class="mb-2">If you are on a shared computer, sign off (the AIM status menu) is theater — to actually clear it, clear this site's data in your browser.</p>
-            <p>Photos in the forum are bundled with the page. Anything you upload as a bingo card is stored locally as an image, resized if it was huge.</p>
+        const html = api.pageWrap('Privacy', api.mod('Privacy · my mom is standing right behind me', `
+            <p class="mb-2">Your secrets are safe here, unless you put them in your away message, in which case that was the point.</p>
+            <p class="mb-2">Your blog is set to private. Riley has read it. Riley has always read it.</p>
+            <p class="mb-2">We collect the following: song lyrics, mirror pics, and grudges.</p>
+            <p>If a parent enters the room, type "POS" and switch to the homework tab. The homework tab is Neopets.</p>
         `, { color: '#00ffff' }));
         return { html: html, title: 'Privacy // MySpace', nav: 'privacy' };
     }
 
     function pageSafety() {
-        const html = api.pageWrap('Safety Tips', api.mod('Safety Tips · the real ones, in the 2008 font', `
+        const html = api.pageWrap('Safety Tips', api.mod('Safety Tips · for the scene', `
             <ul class="link-list">
-                <li>Don't put your address, phone number, or school schedule on a profile. "Dayton" is plenty. The fictional kids in this scene already overshare. You don't have to.</li>
-                <li>Don't meet someone from the internet alone. If you ever do meet an online friend, public place, bring a friend, and tell an adult where you will be.</li>
-                <li>Passwords are not a friendship bracelet. Not for your top 8, not for a crush, not for someone who says they need it to fix your layout.</li>
-                <li>If a conversation gets creepy, block them and tell a trusted adult. The block button here actually hides them in this simulation. On the real internet, also tell a person.</li>
-                <li>A buddy list that replies instantly is a script. A stranger who wants to move to a private app is a reason to stop.</li>
+                <li>Never straighten your bangs while talking on the phone. Blake has a scar shaped like Ohio.</li>
+                <li>Do not cry in liquid eyeliner. Use pencil. We are not animals.</li>
+                <li>If you fall in the pit, someone will pick you up. If you lose a shoe in the pit, it lives there now.</li>
+                <li>Do not download Helena_REAL_FULL.mp3.exe. Ethan did. His computer speaks Portuguese now.</li>
+                <li>Skinny jeans: sit down slowly. Have an exit plan.</li>
+                <li>Never let anyone "fix your layout." You will wake up with a Hoobastank song and a cursor that is a bat.</li>
             </ul>
-            <p class="mt-2 text-[10px] text-[#888]">Written like a bulletin. Meant like the safety page Tom kept linking. This simulation is rated "scene kid," not "tell a stranger your life."</p>
         `, { color: '#ff6600' }));
         return { html: html, title: 'Safety Tips // MySpace', nav: 'safety' };
     }
@@ -1429,19 +1504,63 @@
     }
 
     /* ----- chats ----- */
-    function chatLog(id) { return world.chats[id] || (world.chats[id] = []); }
+    function chatLog(id) {
+        if (!world.chats[id] || !world.chats[id].length) {
+            const old = CHAT_LOGS[id] || [];
+            world.chats[id] = old.map(function (line) {
+                return { from: line[0] === 'me' ? 'me' : id, text: line[1], when: 'last night' };
+            });
+            if (old.length) world.chats[id].push({ from: 'log', text: '--- last night, 1:14 AM ---', when: 'last night' });
+        }
+        return world.chats[id];
+    }
+
+    // Skip anything they said recently so nobody repeats their one good joke
+    function pickFresh(id, list) {
+        const recent = chatLog(id).slice(-12).map(function (m) { return m.text; });
+        const fresh = list.filter(function (line) { return recent.indexOf(line) === -1; });
+        return pick(fresh.length ? fresh : list);
+    }
+
+    function smallTalk(id) {
+        return pickFresh(id, (BRAIN[id] && BRAIN[id].default) || GENERIC.default);
+    }
+
+    // Everything chat-engine.js needs to know to answer as this buddy
+    function chatTurn(id, text) {
+        const top = (api.ME && api.ME.top8) || [];
+        const song = songById(world.songId);
+        const board = api.board ? api.board() : {};
+        const now = new Date();
+        if (!world.chatMem[id]) world.chatMem[id] = {};
+        return {
+            id: id, text: text, mem: world.chatMem[id], person: person(id), bank: BRAIN[id], shared: GENERIC, gossip: world.gossip,
+            friends: api.FRIENDS.concat({ id: 'rippy', name: 'Rippy', screenName: 'XxxRippyRazorXxx' }),
+            ctx: {
+                name: api.ME.name.split(' ')[0].toLowerCase(), hour: now.getHours(), hourLabel: timeLabel(),
+                myRank: top.indexOf(id) + 1, bingos: board.bingos, marks: board.marks, song: song && song.title
+            }
+        };
+    }
 
     function replyFor(id, text) {
-        const bank = BRAIN[id] || {};
-        const t = String(text || '').toLowerCase();
-        const keys = ['top 8', 'top8', 'bingo', 'friday', 'kandi', 'html', 'css', 'ride', 'show', 'song', 'sad', 'mom', 'rawr', 'hello', 'hey', 'hi'];
-        for (let i = 0; i < keys.length; i++) {
-            if (t.indexOf(keys[i]) !== -1) {
-                if (bank[keys[i]]) return pick(bank[keys[i]]);
-                if (GENERIC[keys[i]]) return pick(GENERIC[keys[i]]);
+        const p = person(id);
+        if (p && !p.online && window.MSChat.topicOf(text) !== 'doom') {
+            // Everyone's away message is a lie: IM them again and they answer
+            const last = chatLog(id).filter(function (m) { return m.from === id; }).pop();
+            const caught = (world.chatMem[id] && world.chatMem[id].turns) || (last && last.text.indexOf('auto-reply: ') === 0);
+            if (!caught) {
+                // They still read it, so it comes up when they get back
+                if (window.MSChat.topicOf(text) !== 'hello') {
+                    const turn = chatTurn(id, text);
+                    window.MSChat.reply(turn);
+                    turn.mem.asked = '';
+                    turn.mem.idle = true;
+                }
+                return 'auto-reply: ' + pickFresh(id, AWAY[id] || AWAY.generic);
             }
         }
-        return pick(bank.default || GENERIC.default);
+        return window.MSChat.reply(chatTurn(id, text));
     }
 
     function appendChat(id, from, text) {
@@ -1456,6 +1575,7 @@
         if (!log) return;
         const p = person(id);
         log.innerHTML = chatLog(id).map(function (m) {
+            if (m.from === 'log') return '<div class="aim-msg typing">' + api.esc(m.text) + '</div>';
             const who = m.from === 'me' ? 'you' : (p ? p.screenName : id);
             const cls = m.from === 'me' ? 'me' : 'them';
             return '<div class="aim-msg ' + cls + '"><b>' + api.esc(who) + ':</b> ' + api.esc(m.text) + '</div>';
@@ -1517,9 +1637,12 @@
             }
             paintBuddies();
             syncChrome();
-            if (Math.random() < 0.22) {
+            // Now and then they think of one more thing about whatever you were just discussing
+            if (Math.random() < 0.18 && !/\?\W*$/.test(line)) {
                 setTimeout(function () {
-                    appendChat(id, id, pick(BRAIN[id] && BRAIN[id].default || GENERIC.default));
+                    const more = window.MSChat.followUp(chatTurn(id, ''));
+                    if (!more) return;
+                    appendChat(id, id, more);
                     if (!win || win.classList.contains('hidden')) world.unreadChats[id] = (world.unreadChats[id] || 0) + 1;
                     syncChrome();
                 }, 900 + Math.random() * 1200);
@@ -1555,6 +1678,7 @@
     }
 
     function runSim() {
+        if (document.hidden) { scheduleSim(); return; } // don't spend the drama on an empty room
         simCount += 1;
         const pool = onlineFriends().filter(function (f) { return f.id !== 'tom'; });
         const f = pick(pool.length ? pool : onlineFriends());
@@ -1584,8 +1708,7 @@
             if (pv) pv.textContent = world.viewCount.toLocaleString();
             if (api.ME) api.ME.views = world.viewCount.toLocaleString();
         } else if (roll < 0.8 && world.aimStatus !== 'invisible') {
-            const line = pick((BRAIN[f.id] && BRAIN[f.id].default) || GENERIC.default);
-            initiateChat(f.id, line);
+            initiateChat(f.id, (Math.random() < 0.6 && window.MSChat.followUp(chatTurn(f.id, ''), true)) || smallTalk(f.id));
         } else {
             const ev = pick(EVENTS);
             if (ev) {
@@ -1611,12 +1734,12 @@
             const delay = 2500 + Math.random() * 4000;
             setTimeout(function () {
                 if (isBlocked(id)) return;
-                const lines = [
-                    'did you just look at my profile. the view counter moved. i am not mad. i am online.',
-                    'saw you viewed me. hi. this is me viewing you back, but with words.',
-                    'profile view from you. i am choosing to take it as a compliment.'
-                ];
-                initiateChat(id, pick(BRAIN[id] && BRAIN[id].hello || lines));
+                initiateChat(id, pickFresh(id, id === 'tom' ? BRAIN.tom.default : [
+                    'u just viewed my profile. i felt it. like a hand on a cold window </3 xD',
+                    'omg were u on my page. did u hear my song. did u hear the PAIN xD',
+                    'saw u on my profile!! did u read the whole about me. even the part in white text on a white background. that part was 4 u',
+                    'u viewed my page and didnt leave a comment. its fine. i only refreshed 11 times. its FINE </3 xD'
+                ]));
             }, delay);
         }
         setTimeout(function () {
@@ -1924,7 +2047,7 @@
         const p = person(id);
         if (p && !p.online) {
             setTimeout(function () {
-                appendChat(id, id, 'auto-reply: ' + (world.away ? 'i am away but actually they are away. their away message is a lifestyle.' : 'away. leave a message. i will see it at 1am.'));
+                appendChat(id, id, replyFor(id, text));
             }, 600);
             return false;
         }
@@ -1958,7 +2081,7 @@
         notify('You accepted ' + p.name.split(' ')[0] + '\'s friend request', '#/friend/' + id);
         showToast(p.name.split(' ')[0] + ' is in. The top 8 felt that.');
         save();
-        if (p.online) setTimeout(function () { initiateChat(id, 'you accepted!! hi. i am going to be normal. this is me being normal.'); }, 900);
+        if (p.online) setTimeout(function () { initiateChat(id, 'OMG U ACCEPTED!!! hi. ok. im being SO calm. *is lying face down on the carpet* xD'); }, 900);
         api.render({ keepScroll: true });
     };
 
@@ -1987,7 +2110,7 @@ api.ME.top8 = world.top8.slice();
         if (typeof window.saveWorld === 'function') window.saveWorld();
         showToast(dropped ? 'Added. Someone just fell to #9. You know what you did.' : 'Added to Top 8.');
             if (dropped && person(dropped) && person(dropped).online) {
-                setTimeout(function () { initiateChat(dropped, 'did you just move me. be honest. i can see the order. i always can.'); }, 1200);
+                setTimeout(function () { initiateChat(dropped, 'did u just MOVE me. i was in ur top 8 and now im in the RAIN. its fine. im changing my profile song. u will hear it. every1 will hear it </3'); }, 1200);
             }
         }
         logActivity('me', 'edited their Top 8', '#/');
@@ -2093,7 +2216,7 @@ api.ME.top8 = world.top8.slice();
         showToast(msg);
         api.render({ keepScroll: true });
         if (ev && ev.host && ev.host !== 'me' && val === 'going' && person(ev.host) && person(ev.host).online) {
-            setTimeout(function () { initiateChat(ev.host, 'saw your rsvp. you are in the notebook now. this is binding in the social sense.'); }, 1500);
+            setTimeout(function () { initiateChat(ev.host, 'U RSVPD!!! ur in the notebook!!! if u flake i will write a song about it and it will b 7 minutes long xD'); }, 1500);
         }
     };
 

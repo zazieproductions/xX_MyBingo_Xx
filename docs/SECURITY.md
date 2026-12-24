@@ -38,7 +38,7 @@ All persistence is browser `localStorage`, scoped to the site's origin. Nothing 
 | --- | --- | --- | --- |
 | `mybingo.savedBoard.v1` | Bingo engine | Card image (data URL), normalized grid box, marks, stamp settings | 🗑️ **Clear Marks** flow, or site-data clear |
 | `mybingo.world.v1` | App shell | Profile headline/about/mood, layout, Top 8, bulletins, wall comments, friend requests, mail read-state | Re-edit to defaults, or site-data clear |
-| `mybingo.rippyChat.v1` | IM | Last 100 messages + display name + topic | **Clear chat** button in the IM window |
+| `mybingo.rippyChat.v1` | IM | Last 100 messages + what Rippy remembers about you | **Clear chat** button in the IM window |
 | `myspace.world.v1` | MSX extension | Skins, groups, view count, away message, favorites, blocks, photo comments | Site-data clear |
 
 **Guarantees:**
@@ -91,14 +91,7 @@ use the clear buttons or your browser's per-site data deletion.
 
 ## 5. Content safety
 
-- **Rippy is local code.** The IM explicitly states in-UI that Rippy is a *fictional BFF
-  with locally scripted replies — not a live person or AI* — and that chat stays in this
-  browser. There is no model call, no message leaves the device.
-- **Crisis-message handling:** the reply chain checks crisis patterns **first**
-  (self-harm/suicide phrasing) and responds with a serious, supportive message pointing to
-  real help (988 in the US/Canada, local crisis lines elsewhere, emergency services if in
-  immediate danger) instead of the joke table. If you extend `imReply()`, keep this branch
-  first and keep it sincere.
+- **Rippy is local code.** There is no model call, and no message leaves the device.
 - **Fictional characters, real photos:** profile photos are real people's Wikimedia
   Commons images used under licenses that permit reuse — each with author + license
   attribution in [`assets/forum/CREDITS.md`](../assets/forum/CREDITS.md). Characters and
@@ -129,7 +122,7 @@ use the clear buttons or your browser's per-site data deletion.
 
 | Component | Origin | License | Network at runtime |
 | --- | --- | --- | --- |
-| Tailwind browser build (`assets/tailwind.js`) | vendored in repo | MIT | none |
+| Tailwind build (`assets/tailwind.js`) | vendored in repo; generates `tailwind.css`, not loaded by the page | MIT | none |
 | Fonts: Creepster, VT323 / Special Elite | vendored woff2 in `assets/fonts/` | SIL OFL 1.1 / Apache-2.0 | none |
 | Avatars & sample card | vendored in `assets/forum/` | see `CREDITS.md` (PD / CC BY / CC BY-SA) | none |
 | Glitter GIF/PNG | vendored in `assets/` | bundled with project | none |

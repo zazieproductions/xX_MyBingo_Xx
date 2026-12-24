@@ -11,12 +11,15 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildCss, CSS_PATH } from '../scripts/build-css.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (rel) => readFileSync(resolve(ROOT, rel), 'utf8');
 
 const indexHtml = read('index.html');
 const myspacePlus = read('assets/myspace-plus.js');
+const chatLines = read('assets/chat-lines.js');
+const chatEngine = read('assets/chat-engine.js');
 const fontsCss = read('assets/fonts.css');
 const appCode = indexHtml + '\n' + myspacePlus;
 
@@ -25,7 +28,10 @@ const appCode = indexHtml + '\n' + myspacePlus;
 const REQUIRED_FILES = [
   'index.html',
   'assets/myspace-plus.js',
+  'assets/chat-lines.js',
+  'assets/chat-engine.js',
   'assets/tailwind.js',
+  'assets/tailwind.css',
   'assets/fonts.css',
   'assets/forum/CREDITS.md',
   'assets/glitter-bg.gif',
@@ -48,7 +54,7 @@ test('all required project files exist', () => {
 
 test('no external src/href anywhere in app markup or scripts', () => {
   const offenders = [];
-  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus]]) {
+  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus], ['assets/chat-lines.js', chatLines], ['assets/chat-engine.js', chatEngine]]) {
     const re = /(?:src|href)\s*=\s*"([^"]*)"/g;
     let m;
     while ((m = re.exec(code)) !== null) {
@@ -67,7 +73,7 @@ test('no network APIs are used at runtime', () => {
     [/\bsendBeacon\s*\(/, 'navigator.sendBeacon'],
     [/\bnew\s+EventSource\b/, 'EventSource'],
   ];
-  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus]]) {
+  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus], ['assets/chat-lines.js', chatLines], ['assets/chat-engine.js', chatEngine]]) {
     for (const [re, label] of patterns) {
       assert.ok(!re.test(code), `${name} must not use ${label} (offline guarantee)`);
     }
@@ -158,4 +164,105 @@ test('bingo canvas is labelled and wins are announced', () => {
 test('reduced-motion preference is respected', () => {
   assert.match(indexHtml, /prefers-reduced-motion:\s*reduce/,
     'animations must honour prefers-reduced-motion');
+});
+
+// ---------------------------------------------------------- performance ----
+
+test('tailwind.css is up to date and the JIT compiler is not shipped to the page', async () => {
+  assert.equal(readFileSync(CSS_PATH, 'utf8'), await buildCss(), 'stale stylesheet: run `npm run css`');
+  assert.ok(!/<script[^>]+tailwind\.js/.test(indexHtml), 'index.html must link tailwind.css, not run tailwind.js');
+});
+
+// ---------------------------------------------------------------- chats ----
+
+const { MSChat } = new Function('window', `${chatLines}\n${chatEngine}\nreturn window;`)({});
+const chatSource = myspacePlus.slice(myspacePlus.indexOf('const GENERIC = {'), myspacePlus.indexOf('const GROUP_SEEDS'));
+const chat = { TOPICS: MSChat.TOPICS, ...new Function(`${chatSource}; return { GENERIC, BRAIN, AWAY, CHAT_LOGS };`)() };
+const friendStart = indexHtml.indexOf('const FRIENDS = [');
+const FRIENDS = new Function(`${indexHtml.slice(friendStart, indexHtml.indexOf('\n    ];', friendStart) + 7)} return FRIENDS;`)();
+const rippyStart = indexHtml.indexOf('const RIPPY = {');
+const { RIPPY, RIPPY_BANK } = new Function(`${indexHtml.slice(rippyStart, indexHtml.indexOf('function imReply(', rippyStart))} return { RIPPY, RIPPY_BANK };`)();
+const { topicOf } = MSChat;
+
+// A conversation with one buddy. Same seed, same answers.
+function talk(id, { gossip = [], ctx = {}, seed = 7 } = {}) {
+  const mem = {};
+  const rippy = id === 'rippy';
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const say = (text) => MSChat.reply({
+    id, text, mem, gossip, rnd, friends: FRIENDS.concat(RIPPY),
+    person: rippy ? RIPPY : FRIENDS.find((f) => f.id === id), bank: rippy ? RIPPY_BANK : chat.BRAIN[id], shared: rippy ? {} : chat.GENERIC,
+    ctx: { name: 'sebastian', hour: 20, hourLabel: '8:12 PM', myRank: 2, bingos: 3, marks: 17, ...ctx },
+  });
+  return { say, mem };
+}
+
+test('every chat topic has lines and every buddy has a chat log', () => {
+  for (const [topic] of chat.TOPICS) assert.ok(chat.GENERIC[topic]?.length >= 2, `GENERIC.${topic} needs lines`);
+  const topics = new Set(['default', ...chat.TOPICS.map(([topic]) => topic)]);
+  for (const [id, bank] of Object.entries(chat.BRAIN)) {
+    for (const topic of Object.keys(bank)) assert.ok(topics.has(topic), `BRAIN.${id}.${topic} can never be reached`);
+  }
+  const ids = [...appCode.matchAll(/id: '([a-z]+)', screenName:/g)].map((m) => m[1]).filter((id) => id !== 'me');
+  assert.ok(ids.length >= 18);
+  for (const id of new Set(ids)) assert.ok(chat.CHAT_LOGS[id]?.length, `${id} needs a chat log`);
+});
+
+test('chat topics match whole words', () => {
+  assert.equal(topicOf('what do you think of this'), '', '"this" must not count as "hi"');
+  assert.equal(topicOf('hi!!'), 'hello');
+  assert.equal(topicOf('do u like My Chemical Romance'), 'mcr');
+  assert.equal(topicOf('did you move me in your top 8'), 'top8');
+});
+
+test('buddies answer what was actually said', () => {
+  for (const id of ['kait', 'ethan', 'tom', 'rippy']) {
+    const { say } = talk(id);
+    assert.match(say('i got a new skateboard'), /skateboard/i, id);
+    assert.match(say('should i dye my hair black or red'), /black|red/i, id);
+    assert.match(say('my brother keeps stealing my hoodie'), /your brother|ur brother/i, id);
+    assert.match(say('no one likes me'), /\bi do\b/i, `${id} heard "no" instead of "no one"`);
+  }
+  assert.match(talk('devin').say('what do u think of kait'), /kait/i);
+});
+
+test('buddies remember, and follow the thread', () => {
+  const { say } = talk('devin');
+  say('hey my favorite band is the used');
+  say('my dog is named biscuit'); // not an answer to "whats ur fav song"
+  assert.match(say('whats my favorite band'), /the used/i);
+  assert.match(say('whats my dogs name'), /biscuit/i);
+  say('i failed math');
+  assert.match(say('what were we talking about'), /math/i);
+});
+
+test('buddies get serious when it is serious', () => {
+  const { say, mem } = talk('kayla');
+  assert.doesNotMatch(say('my cat died'), /xD|!!/);
+  assert.ok(mem.heavy > 0);
+  assert.doesNotMatch(say('he was 14'), /xD|!!/);
+});
+
+test('gossip travels, and the page is visible', () => {
+  const gossip = [];
+  talk('kait', { gossip }).say('i failed math');
+  assert.match(talk('ethan', { gossip }).say('hey'), /kait.*math/i);
+  assert.match(talk('devin').say('how many bingos do i have'), /3 bingos/i);
+});
+
+test('chat never crashes, leaks a placeholder, or repeats itself back to back', () => {
+  const words = ['i', 'my mom', 'u', 'what', 'is', 'the', 'cat', 'broke', '?', '!', 'no', 'yes', 'mcr', 'kait', 'should', 'or', 'if', 'xD', '<b>', '$&', 'bc', 'died', 'school', 'going to', 'r u', 'why', 'ñ'];
+  let seed = 3;
+  const roll = (n) => (seed = (seed * 16807) % 2147483647) % n;
+  for (const id of [...FRIENDS.map((f) => f.id), 'rippy']) {
+    const { say } = talk(id);
+    for (let i = 0; i < 300; i++) {
+      const text = Array.from({ length: 1 + roll(8) }, () => words[roll(words.length)]).join(' ');
+      const line = say(text);
+      assert.ok(line && !/undefined|NaN|\[object|\{\w+\}/.test(line), `${id}: "${text}" => ${line}`);
+    }
+    const chatty = talk(id);
+    const lines = ['i got a dog', 'i got a hat', 'i got a car', 'i got a job'].map(chatty.say);
+    for (let i = 1; i < lines.length; i++) assert.notEqual(lines[i], lines[i - 1], id);
+  }
 });
