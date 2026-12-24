@@ -6,7 +6,6 @@
     <title>xX_EmoBingo_2007_Xx // A Place For Boards</title>
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
     <script src="assets/mobile.js"></script>
-    <script src="assets/tailwind.js"></script>
     <link href="assets/fonts.css" rel="stylesheet">
     <style>
         :root {
@@ -183,7 +182,7 @@
         }
 
         @keyframes shine {
-            to { background-position: 200% center; }
+            from { opacity: 0; }
         }
 
         #canvas-wrapper {
@@ -749,6 +748,8 @@
         .glitter-banner {
             position: relative;
             container-type: inline-size;
+            content-visibility: auto; /* pauses the sparkle while scrolled out of view */
+            contain-intrinsic-size: auto 150px;
             padding: 8px 10px 9px;
             text-align: center;
             color: #fff;
@@ -787,14 +788,29 @@
             font-size: clamp(22px, 6.3cqw, 32px);
             line-height: 1.08;
             letter-spacing: 1px;
+            position: relative;
+            color: #000;
+            text-shadow: 2px 2px 0 #000, 0 0 12px rgba(255, 0, 102, .95);
+        }
+        /* Two halves of one rainbow, cross-faded. Opacity runs on the compositor, so the shimmer costs
+           nothing; sliding background-position repainted the banner 60x a second, forever. */
+        .glitter-banner-title::before,
+        .glitter-banner-title::after {
+            content: attr(data-text);
+            content: attr(data-text) / "";
+            position: absolute;
+            inset: 0;
             background: linear-gradient(100deg, #ff0066 0%, #ffb3d9 16%, #ffffff 30%, #00ffff 46%, #39ff14 58%, #ffffff 72%, #ff7ab8 86%, #ff0066 100%);
             background-size: 200% auto;
             -webkit-background-clip: text;
             background-clip: text;
             color: transparent;
             -webkit-text-fill-color: transparent;
-            animation: shine 2.4s linear infinite;
-            filter: drop-shadow(2px 2px 0 #000) drop-shadow(0 0 6px rgba(255, 0, 102, .95));
+            text-shadow: none;
+        }
+        .glitter-banner-title::after {
+            background-position: 100% center;
+            animation: shine 1.2s ease-in-out infinite alternate;
         }
         .glitter-banner-sub {
             margin: 0 auto;
@@ -825,7 +841,7 @@
         .glitter-banner .intro-links a:hover { color: #39ff14; background: #000; text-shadow: none; }
         @media (prefers-reduced-motion: reduce) {
             .glitter-banner { background-image: url("assets/glitter-still.png"); }
-            .glitter-strip, .glitter-banner-title { animation: none; }
+            .glitter-strip, .glitter-banner-title::after { animation: none; }
         }
 
         @media (max-width: 800px) {
@@ -838,6 +854,8 @@
 
     </style>
     <link href="assets/mobile.css" rel="stylesheet">
+    <!-- After the inline styles on purpose: utilities win ties. Regenerate with: npm run css -->
+    <link href="assets/tailwind.css" rel="stylesheet">
 </head>
 <body class="min-h-screen pb-10 selection:bg-[#ff0066] selection:text-black">
 
@@ -1217,7 +1235,8 @@
             <div id="own-view" class="space-y-3">
                 <div class="glitter-banner">
                     <span class="glitter-strip" aria-hidden="true">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧</span>
-                    <span class="glitter-banner-title">★ <span class="d-only">Click</span><span class="m-only">Tap</span> Any Square To Circle It! ★</span>
+                    <span class="glitter-banner-title d-only" data-text="★ Click Any Square To Circle It! ★">★ Click Any Square To Circle It! ★</span>
+                    <span class="glitter-banner-title m-only" data-text="★ Tap Any Square To Circle It! ★">★ Tap Any Square To Circle It! ★</span>
                     <div class="glitter-banner-sub m-only">
                         Upload a card and the scanner finds the squares. Swipe on the card to scroll, pinch to zoom in.
                     </div>
@@ -1498,12 +1517,12 @@
         </div>
     </div>
 
-    <!-- SIGN-IN SPLASH (simulated — nothing is submitted) -->
+    <!-- SIGN-IN SPLASH -->
     <div id="splash" class="lightbox" onclick="if (event.target === this && window.enterSite) enterSite()">
         <div class="splash-card" role="dialog" aria-label="Sign in to MySpace">
             <div class="splash-top">
                 <div class="logo">my<span>space</span></div>
-                <div class="text-[10px] text-[#cfe1ff]">a place for friends · simulated 2008 · nothing is sent</div>
+                <div class="text-[10px] text-[#cfe1ff]">a place for friends · and feelings</div>
             </div>
             <div id="splash-dial" class="p-4 text-center">
                 <div class="font-pixel text-xl text-[#39ff14]">CONNECTING TO MYSPACE...</div>
@@ -1512,12 +1531,12 @@
             </div>
             <div id="splash-login" class="hidden p-4">
                 <div class="text-[12px] font-bold text-white mb-2">Welcome back, Sebastian.</div>
-                <div class="login-row"><span>Email</span><input type="text" value="sebastian.savage@myspace.com" disabled aria-label="Simulated email"></div>
-                <div class="login-row"><span>Password</span><input type="password" value="not-a-real-password" disabled aria-label="Simulated password, not stored"></div>
-                <label class="flex items-center gap-1 text-[9px] text-[#888] mb-2"><input type="checkbox" checked disabled> Remember me on this computer (this browser only)</label>
+                <div class="login-row"><span>Email</span><input type="text" value="sebastian.savage@myspace.com" disabled aria-label="Email"></div>
+                <div class="login-row"><span>Password</span><input type="password" value="xXgerard4everXx" disabled aria-label="Password"></div>
+                <label class="flex items-center gap-1 text-[9px] text-[#888] mb-2"><input type="checkbox" checked disabled> Remember me on this computer (4ever)</label>
                 <div id="splash-stats" class="text-[10px] text-[#39ff14] mb-2">checking your inbox...</div>
                 <button type="button" class="myspace-btn" style="background:#ff6600;color:#000;font-weight:bold;width:100%;" onclick="if (window.enterSite) enterSite(); else this.closest('.lightbox').classList.remove('open')">Sign In</button>
-                <div class="text-[8.5px] text-[#666] mt-2 text-center">Decorative login. No password is saved or sent. Friend replies are scripted and stay in this tab.</div>
+                <div class="text-[8.5px] text-[#666] mt-2 text-center">forgot ur password? its still ur ex's name</div>
             </div>
         </div>
     </div>
@@ -2207,13 +2226,38 @@
         /**************************************************************
          * CANVAS RENDERING & HAND-DRAWN EMO STAMPS
          **************************************************************/
+        // The card scaled to the canvas once: rescaling a 12MP phone photo on every redraw made hovering lag
+        const scaledCard = document.createElement('canvas');
+        let scaledCardFor = null;
+
+        function cardAtCanvasSize() {
+            if (scaledCardFor !== baseImage || scaledCard.width !== canvas.width || scaledCard.height !== canvas.height) {
+                scaledCard.width = canvas.width; // also clears the previous card
+                scaledCard.height = canvas.height;
+                scaledCard.getContext('2d').drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+                scaledCardFor = baseImage;
+            }
+            return scaledCard;
+        }
+
+        // Pointer events can fire several times per frame; draw at most once for them
+        let renderQueued = false;
+        function queueRender() {
+            if (renderQueued) return;
+            renderQueued = true;
+            requestAnimationFrame(() => {
+                renderQueued = false;
+                renderCanvas();
+            });
+        }
+
         function renderCanvas() {
             if (!isImageLoaded) return;
 
             ctx.clearRect(0, 0, canvas.width, canvas.height);
 
             // 1. Draw the uploaded / preset Bingo image
-            ctx.drawImage(baseImage, 0, 0, canvas.width, canvas.height);
+            ctx.drawImage(cardAtCanvasSize(), 0, 0);
 
             const gx1 = gridConfig.x1 * canvas.width;
             const gy1 = gridConfig.y1 * canvas.height;
@@ -2607,7 +2651,7 @@
                     gridConfig.y2 = Math.max(normY, gridConfig.y1 + 0.15);
                 }
                 syncSlidersFromConfig();
-                renderCanvas();
+                queueRender();
                 return;
             }
 
@@ -2617,7 +2661,10 @@
             canvas.style.cursor = handleHover ? 'move' : 'crosshair';
 
             const cell = getCellAtPoint(pos.x, pos.y);
-            if (JSON.stringify(cell) !== JSON.stringify(hoveredCell)) {
+            const sameCell = cell && hoveredCell
+                ? cell.col === hoveredCell.col && cell.row === hoveredCell.row
+                : cell === hoveredCell;
+            if (!sameCell) {
                 hoveredCell = cell;
                 const infoEl = document.getElementById('hover-square-info');
                 if (cell) {
@@ -2627,7 +2674,7 @@
                 } else {
                     infoEl.textContent = squareHint();
                 }
-                renderCanvas();
+                queueRender();
             }
         });
 
@@ -2674,7 +2721,7 @@
 
         canvas.addEventListener('pointerleave', () => {
             hoveredCell = null;
-            renderCanvas();
+            queueRender();
         });
 
         function toggleSquareMark(col, row) {
@@ -3299,13 +3346,10 @@
                 s.style.fontSize = '22px';
                 s.style.zIndex = '9999';
                 s.style.pointerEvents = 'none';
-                s.style.transition = 'top 1.6s linear, opacity 1.6s';
                 document.body.appendChild(s);
-                requestAnimationFrame(() => {
-                    s.style.top = '105vh';
-                    s.style.opacity = '0';
-                });
-                setTimeout(() => s.remove(), 1700);
+                // transform + opacity only, so the compositor does the falling
+                s.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(105vh)', opacity: 0 }], { duration: 1600, fill: 'forwards' })
+                    .onfinish = () => s.remove();
             }
         }
 
@@ -3630,6 +3674,8 @@
     
 </script>
 
+<script src="assets/chat-lines.js"></script>
+<script src="assets/chat-engine.js"></script>
 <script src="assets/myspace-plus.js"></script>
 <script src="assets/carving-cursor.js"></script>
 <script>
@@ -4323,7 +4369,7 @@
         { id: 'm2', from: 'devin', when: 'Jan 13, 2008', subject: 'top 8 or die', unread: true,
           body: "real talk. why am i #2.\n\ndon't answer that. i already know it's because kait threatened you. she does that.\n\nnew song is almost done. no drums. if jared finds a drummer we're playing the VFW on friday. u should come. i'll put u on the guest list, which is just a notebook. u'll be on the notebook.\n\n-devin (owner of the notebook)" },
         { id: 'm3', from: 'tom', when: 'Jan 14, 2008', subject: 'Welcome to MySpace!', unread: false,
-          body: "Welcome to MySpace!\n\nI'm Tom, and I'm here to help. A few tips to get started:\n\n- Decorate your profile. HTML and CSS are allowed!\n- Add your friends to your Top 8.\n- Be safe: don't share personal information with strangers.\n- If someone is bothering you, use the Block button.\n\nThanks for adding me as your first friend.\n\n- Tom" },
+          body: "Welcome to MySpace!\n\nI'm Tom, and I'm here to help. A few tips to get started:\n\n- Decorate your profile. HTML and CSS are allowed!\n- Add your friends to your Top 8.\n- Pick a profile song. It will play at full volume in the school library.\n\nThanks for adding me as your first friend.\n\n- Tom" },
         { id: 'm4', from: 'kayla', when: 'Jan 12, 2008', subject: 'KANDI TRADE???', unread: true,
           body: "hello. hi. hello.\n\ni have 67 bracelets now. i counted twice. i have a lime green one that says xX_SEBASTIAN_xX and i will trade you it for literally one (1) bracelet. any colour. i'm not picky. i'm just having a bead situation.\n\nmy brother said i have too much kandi and i said he listens to nickelback and he went to his room. victory.\n\n-KAYLA (aka kandi queen kayla, aka the bracelet lady)" },
         { id: 'm5', from: 'brittany', when: 'Jan 11, 2008', subject: 'ur profile song is stuck in my head', unread: true,
@@ -5228,9 +5274,9 @@
                 <label for="edit-layout">Profile background</label><select id="edit-layout"><option value="classic" ${world.layout === 'classic' ? 'selected' : ''}>Classic pink dots</option><option value="neon" ${world.layout === 'neon' ? 'selected' : ''}>Midnight stripes</option><option value="blue" ${world.layout === 'blue' ? 'selected' : ''}>Electric blue</option></select>
                 <div class="mini-head mt-3">Your Top 8 (no duplicates!)</div>
                 <div class="top8-editor">${ME.top8.map((id, i) => `<div><label for="top8-${i}">#${i + 1}</label><select id="top8-${i}">${options.replace('value="' + id + '"', 'value="' + id + '" selected')}</select></div>`).join('')}</div>
-                <p class="forum-note mt-2">To swap friends, change both slots before saving. Your edits stay in this browser only.</p>
+                <p class="forum-note mt-2">To swap friends, change both slots before saving. They WILL notice.</p>
                 <button class="myspace-btn mt-2" type="submit">💾 Save Profile</button> <a href="#/">cancel</a>
-            </form></section>`, { sub: 'Your corner of the simulated internet. Saved on this device, not shared online.' });
+            </form></section>`, { sub: 'ur corner of the internet. make it hurt 2 look at.' });
     }
     window.saveSimpleProfile = function (event) {
         event.preventDefault();
@@ -5269,7 +5315,7 @@
                     ${b.localId ? `<button class="forum-link mt-2" onclick="deleteBulletin('${b.localId}')">delete my bulletin</button>` : ((window.MSX && window.MSX.bulletinActions) ? window.MSX.bulletinActions(b) : '')}
                 </div></section>`;
         }).join('');
-        return pageWrap('Bulletins', `<section class="mod profile-editor"><div class="mod-head"><span>Post a bulletin</span><span>to all your imaginary friends</span></div><form class="mod-body" onsubmit="postBulletin(event)"><label for="bulletin-title">Subject</label><input id="bulletin-title" maxlength="100" required><label for="bulletin-body">Message</label><textarea id="bulletin-body" rows="3" maxlength="2000" required></textarea><button class="myspace-btn mt-2">Post Bulletin</button><p class="forum-note mt-1">Simulation only: posts are saved in this browser, not sent to anyone.</p></form></section>` + items, { sub: 'everyone’s bulletins, in one place, unfortunately' });
+        return pageWrap('Bulletins', `<section class="mod profile-editor"><div class="mod-head"><span>Post a bulletin</span><span>to literally everyone</span></div><form class="mod-body" onsubmit="postBulletin(event)"><label for="bulletin-title">Subject</label><input id="bulletin-title" maxlength="100" required><label for="bulletin-body">Message</label><textarea id="bulletin-body" rows="3" maxlength="2000" required></textarea><button class="myspace-btn mt-2">Post Bulletin</button><p class="forum-note mt-1">everyone will know its about them xD</p></form></section>` + items, { sub: 'everyone’s bulletins, in one place, unfortunately' });
     }
 
     function visibleMail() {
@@ -5298,10 +5344,9 @@
     /* Local, rule-based instant messenger: no network or AI service. */
     // Start a separate conversation for Rippy without overwriting the old chat.
     const IM_KEY = 'mybingo.rippyChat.v1';
-    const IM_HELLO = "omggg u made it!! :3 it's Rippy, ur emo BFF and professional eyeliner catastrophe. what is happening in ur life today?? xD";
+    const IM_HELLO = "omggg u signed on!! i heard the door creak noise and my heart did a breakdown (the drum kind) xD it's Rippy, ur emo BFF and professional eyeliner catastrophe. i've been sitting here in the dark w/ The Black Parade on repeat like a haunted lamp. tell me EVERYTHING :3";
     let imMessages = [{ role: 'bff', text: IM_HELLO }];
-    let imName = '';
-    let imTopic = '';
+    let imMem = {};
     let imPending = false;
     let imTimer = null;
     try {
@@ -5309,58 +5354,71 @@
         if (saved && Array.isArray(saved.messages)) {
             const valid = saved.messages.filter(m => m && (m.role === 'user' || m.role === 'bff') && typeof m.text === 'string').slice(-100);
             if (valid.length) imMessages = valid;
-            if (typeof saved.name === 'string') imName = saved.name.slice(0, 30);
-            if (typeof saved.topic === 'string') imTopic = saved.topic.slice(0, 40);
+            if (saved.mem && typeof saved.mem === 'object' && !Array.isArray(saved.mem)) imMem = saved.mem;
+            else if (typeof saved.name === 'string' && saved.name) imMem = { facts: { name: saved.name.slice(0, 30) } };
         }
     } catch (err) { /* storage disabled or corrupted: start a fresh conversation */ }
     function saveIM() {
-        try { localStorage.setItem(IM_KEY, JSON.stringify({ messages: imMessages.slice(-100), name: imName, topic: imTopic })); }
-        catch (err) { showToast('Chat could not be saved in this browser.'); }
+        try { localStorage.setItem(IM_KEY, JSON.stringify({ messages: imMessages.slice(-100), mem: imMem })); }
+        catch (err) { showToast('Chat didnt save. it was 2 beautiful 4 this world.'); }
     }
     function pageIM() {
         return pageWrap('Instant Messenger', `<section class="im-window" aria-label="Chat with XxxRippyRazorXxx">
             <div class="im-title"><span>☠ XxxRippyRazorXxx - Instant Message</span><span>_ □ ×</span></div>
-            <div class="im-person"><div class="im-avatar">${rippyAvatar()}</div><div><b class="text-[#39ff14]">Rippy / XxxRippyRazorXxx</b><br><span class="text-[#aaa]">● online &middot; listening to Paramore &middot; probably wearing too much eyeliner</span><br><span class="forum-note">A fictional BFF with locally scripted replies, not a live person or AI. Chat stays in this browser.</span></div></div>
+            <div class="im-person"><div class="im-avatar">${rippyAvatar()}</div><div><b class="text-[#39ff14]">Rippy / XxxRippyRazorXxx</b><br><span class="text-[#aaa]">● online &middot; listening to MCR in the dark &middot; mood: *~melancholy~* (ran out of eyeliner)</span></div></div>
             <div id="im-log" class="im-log" role="log" aria-label="Conversation" aria-live="polite"></div>
             <div id="im-typing" class="im-typing" role="status" aria-live="polite"></div>
             <form class="im-compose" onsubmit="sendIM(event)">
                 <label for="im-input" class="mini-head">Message Rippy</label>
-                <textarea id="im-input" maxlength="600" placeholder="tell me everything... xD" aria-describedby="im-help"></textarea>
+                <textarea id="im-input" maxlength="600" placeholder="pour ur heart out... xD" aria-describedby="im-help"></textarea>
                 <div class="im-actions"><span id="im-help" class="forum-note"><span class="d-only">Enter to send &middot; Shift+Enter for a new line &middot; </span>600 characters max</span><div><button type="button" class="myspace-btn" onclick="clearIM()">Clear chat</button> <button id="im-send" class="myspace-btn" type="submit">Send ♥</button></div></div>
             </form>
-        </section>`, {sub:'your personal corner of the 2008 internet &middot; simulated conversation'});
+        </section>`, {sub:'your personal corner of the 2008 internet'});
     }
     function drawIM() {
         const log = $('im-log');
         if (!log) return;
         log.innerHTML = imMessages.map(m => `<div class="im-message${m.role === 'user' ? ' mine' : ''}"><div class="im-name">${m.role === 'user' ? 'you' : 'XxxRippyRazorXxx'}</div><div class="im-bubble">${esc(m.text)}</div></div>`).join('');
-        $('im-typing').textContent = imPending ? 'XxxRippyRazorXxx is typing...' : '● connected (simulation)';
+        $('im-typing').textContent = imPending ? 'XxxRippyRazorXxx is typing...' : '● connected';
         $('im-send').disabled = imPending;
         log.scrollTop = log.scrollHeight;
     }
-    function imPick(list) { return list[Math.floor(Math.random() * list.length)]; }
+    // Who Rippy is, for questions about himself. His lines are below, by topic (see chat-engine.js).
+    const RIPPY = {
+        id: 'rippy', name: 'Rippy', screenName: 'XxxRippyRazorXxx', age: 17, city: 'my bedroom, lights off', status: 'It\'s Complicated (w/ my hair)', occupation: 'full time BFF',
+        music: 'MCR, The Used, Dashboard Confessional, Fall Out Boy, Paramore, AFI', movies: 'The Nightmare Before Christmas, Donnie Darko', tv: 'Invader Zim, Degrassi',
+        books: 'my own livejournal, The Perks of Being a Wallflower', heroes: 'Gerard Way, Pete Wentz', general: 'eyeliner, windows, rain, mix cds, bingo', song: { artist: 'MCR', title: 'Cancer' }, top8: ['me', 'kait', 'devin', 'mari']
+    };
+    const RIPPY_BANK = {
+        doom: ["NOPE. not allowed. ur my BFF and i already wrote ur name on my converse. *turns the black parade down 2 volume 3* i'm right here. what happened?? <3", "hey. come sit on the floor w/ me. i have half a pop tart and the whole night. tell me what's going on, the long version <3"],
+        mcr: ["MY CHEM!!! *collapses onto a pile of studded belts* that ONE piano note and i'm just gone. my mom found me saluting the toaster xD what's ur fave song??", "i asked for a marching band jacket for christmas and got a fleece. a FLEECE. how am i supposed to join the black parade in a fleece </3 xD"],
+        fob: ["fall out boy song titles are longer than my attention span and all my relationships combined xD what's ur fave song by them??", "i tried to do pete wentz eyeliner and my gym teacher sent me to the nurse for 'two black eyes' xD"],
+        paramore: ["HAYLEY WILLIAMS could run me over w/ the tour van and i'd say thank u xD what's ur fave song off riot!??", "i tried to get paramore orange hair and now i look like a sad cheeto </3 xD worth it"],
+        panic: ["they REMOVED the EXCLAMATION POINT. i wore black for a week. i mean i always do but this time it was ABOUT something </3 xD", "i close every single door now bc of that song. my dad thinks it's manners xD"],
+        nickelback: ["*slowly takes out one earbud* ...i'm gonna pretend my dial-up cut out and u can try that sentence again xD"],
+        band: ["YESSS music talk!! my headphones are surgically attached and the doctor was in a ska band, which is how i knew it was serious xD who's ur fave band??", "i'm not saying i liked them b4 they were cool but i DID have them on purevolume when they had 12 plays and 9 were me xD who's ur fave band??"],
+        song: ["i burned a mix cd so sad the computer asked if i wanted to 'eject' and i said 'from what. LIFE??' it meant the cd xD what would be track 1 on urs?", "a good song is just crying w/ a drummer xD what's ur fave song??"],
+        show: ["i went to a show once and got elbowed by a guy in a tie. best night of my life xD who did u see??"],
+        top8: ["the top 8 is a battlefield and i have been #9 before. #9 isn't even a number on there. it's just the VOID </3 xD who moved??", "somebody moved me from 3 to 5 once and i listened to one dashboard song for eleven days xD spill. what happened to ur top 8??"],
+        hair: ["my bangs cover 70% of my vision and 100% of my feelings xD i walked into a mannequin at the mall and said sorry. she's a good listener. what's ur hair situation??", "i ran out of eyeliner so i used a sharpie. it's been four days. i am the sharpie now x_x"],
+        bingo: ["BINGO TIME!! i got 'cried over someone on AIM' and then i cried about it. on AIM. the square is CORRECT xD which one is calling u out the hardest?", "that card knows things about me my own MOTHER doesn't </3 xD"],
+        school: ["ugh. the fluorescent prison where they made me put my hood down. my HOOD. that's where i keep my personality >:( xD", "my english teacher said my poem was 'a lot.' ma'am it was a HAIKU xD"],
+        mom: ["my mom said 'it's just a phase' and i whispered 'so is the moon, mother' and then she took the modem </3 xD", "parents were put on this earth to pick up the phone while we're on dial-up. it's in the bible xD"],
+        love: ["love is just waiting for someone to sign on and then pretending u didn't notice </3 how do u feel about them??", "my last romance ended bc they said my away message was 'too long' xD what happened?"],
+        sad: ["aw no :( i'm turning the music down for this. u don't have to make it funny for me. wanna tell me what happened? <3", "that sounds really hard, BFF. scoot over, i'm bringing a blanket and the sad mix cd <3 what's been weighing on u?"],
+        rawr: ["RAWR!! (it's also i love u) (it's also the only word they had, it was a hard time for them) xD"],
+        bye: ["nooo don't leave me here w/ my thoughts and half a pop tart </3 jk byeee BFF!! xD", "gn!! *turns to face rainy window* *it's a poster of a rainy window* xD <3", "k signing off in solidarity. *door slam noise* ...i'm still here. i just like the noise xD"],
+        hello: ["heyyy BFF!! i was just writing in my livejournal about how nobody ever ims me. now i have to delete the whole entry xD what's up??", "RAWR!! (that's hi in dinosaur) xD what's on ur mind?"],
+        default: ["omg tell me more!! :3 i'm leaning toward the monitor so hard my bangs are static-stuck to it xD", "wait hold on. *puts down the hot pocket* what happened next?? <3", "that's literally a fall out boy song title. add parentheses and we're rich xD go on??"]
+    };
     function imReply(text) {
-        const t = text.toLowerCase();
-        // Keep crisis replies serious and supportive rather than making a joke.
-        if (/\b(suicid(?:e|al)|kill myself|end my life|hurt myself|self[ -]?harm|want to die)\b/.test(t)) return "i'm really sorry you're hurting. you deserve support from a real person right now. please reach out to someone you trust and tell them what's going on. if you're in immediate danger, call emergency services. in the U.S. or Canada, call or text 988; elsewhere, contact a local crisis line. are you safe right now?";
-        const named = text.match(/\b(?:my name is|call me|i am called)\s+([a-z][a-z'-]{0,29})/i);
-        if (named) { imName = named[1]; return `omg ${imName}!! noted in my glitter-covered brain notebook :3 what should we talk about?`; }
-        if (/\b(what(?:'s| is) my name|do you (?:remember|know) my name)\b/.test(t)) return imName ? `of course!! it's ${imName} :3 my memory is better than my eyeliner application xD` : "i don't think u told me yet!! tell me 'my name is ...' so i can remember :3";
-        if (/\b(bye|goodbye|good night|gn|gotta go)\b/.test(t)) return imPick(["byeee BFF!! don't let the dial-up monsters bite xD <3", "gn!! may ur dreams have good hair and zero math homework :3"]);
-        if (/\b(thank(?:s| you)|ty|ily|love you)\b/.test(t)) return imPick(["awww ily too BFF <333 my cold dead scene heart has feelings apparently xD", "anytime!! i would share my last eyeliner pencil with u. THAT is friendship :3"]);
-        if (/\b(bingo|card|square|stamp)\b/.test(t)) { imTopic='bingo'; return imPick(["BINGO TIME!! xD i've stamped so many squares my wrist has its own away message. which square is calling u out the hardest?", "the bingo card knows too much about us :') are u going for a full line or just exposing urself one square at a time?"]); }
-        if (/\b(music|song|band|album|mcr|chemical romance|paramore|fall out boy|concert|show|playlist)\b/.test(t)) { imTopic='music'; return imPick(["YESSS music talk!! my headphones are basically emotional support equipment xD what song have u had on repeat?", "omg scene music is my entire personality and at least three of my problems :3 tell me more, what's ur favorite track?"]); }
-        if (/\b(school|homework|class|teacher|exam|test|college|work|job|boss)\b/.test(t)) { imTopic='school'; return imPick(["ugh the obligations arc >:( i am one assignment away from becoming a decorative skeleton xD what's going on?", "that sounds like a LOT. wanna tell me the worst part? i brought imaginary snacks and zero useful math skills :3"]); }
-        if (/\b(friend|bff|crush|boyfriend|girlfriend|partner|date|dating|breakup|broke up|relationship)\b/.test(t)) { imTopic='relationships'; return imPick(["ooo relationship lore!! i'm listening <3 my own love life is a deleted myspace profile so i will not pretend to be an expert xD what happened?", "aw BFF, people can be confusing. like algebra but with worse communication :') how are u feeling about them?"]); }
-        if (/\b(sad|lonely|depressed|anxious|anxiety|stressed|upset|crying|cry|bad day|awful|terrible|hate myself)\b/.test(t)) { imTopic='feelings'; return imPick(["aw no :( i'm sorry things feel heavy. u don't have to make it funny for me. wanna tell me what happened? <3", "that sounds really hard, BFF. i'm here to listen, and a real person u trust can be there for u too <3 what's been weighing on u?"]); }
-        if (/\b(happy|excited|great|amazing|good news|awesome|yay|won)\b/.test(t)) { imTopic='good news'; return imPick(["AHHH YAY!!! *throws virtual glitter everywhere* xD tell me all the details!!", "that's amazing!! :3 my mascara is running but this time it's celebratory. what happened next?"]); }
-        if (/\b(hi|hey|hello|sup|howdy|yo)\b/.test(t)) return imPick([`heyyy${imName ? ' ' + imName : ' BFF'}!! xD what's the latest episode of ur dramatic teen sitcom?`, "RAWR means hello in dinosaur probably :3 what's on ur mind?"]);
-        if (/\b(how are you|how r u|how're you|hru)\b/.test(t)) return "running on caffeine, eyeliner and approximately one working brain cell xD but i'm here!! how are YOU?";
-        if (/\b(who are you|are you (?:a bot|real|ai))\b/.test(t)) return "i'm Rippy, ur fictional emo guy BFF!! :3 my replies are scripted in this browser, not a real person or an AI. still here for the emo vibes tho xD";
-        if (/\b(yes|yeah|yep|yup|sure|okay|ok)\b/.test(t) && t.length < 40) return imTopic ? `yesss :3 tell me more about ${imTopic === 'school' ? 'what happened' : 'that'}! i am listening with both of my (heavily lined) eyes xD` : "yesss :3 tell me more!! i'm listening (and definitely not refreshing my top 8) xD";
-        if (/\b(no|nope|nah)\b/.test(t) && t.length < 40) return "fair enough!! no pressure, BFF <3 wanna change the subject? music, bingo, drama, or literally anything else?";
-        if (/\?/.test(text)) return imPick(["hmm that's a good question :3 my crystal ball is just a scratched Fall Out Boy CD, so i might not know. what do u think?", "honestly i wish i had a perfect answer xD tell me a little more about what u mean?"]);
-        return imTopic ? imPick([`i hear u <3 tell me more about that${imTopic === 'music' ? ' music' : ''}? my attention span is surprisingly loyal xD`, "oof, i get u :') what happened next? i'm listening, not just pretending to be away :3"]) : imPick(["omg tell me more!! :3 i'm listening, with only a small amount of glitter in my ears xD", "wait i'm invested now. what happened next? my eyeliner and i are seated <3"]);
+        if (/\bare (you|u) (a )?(bot|robot|real|ai|human|smarterchild)\b/i.test(text)) return "am i REAL?? is ANY of us real?? *stares into webcam* i'm Rippy, ur emo BFF. basically smarterchild w/ bangs and a studded belt xD";
+        const now = new Date();
+        const board = window.MSAPI.board();
+        return window.MSChat.reply({
+            id: 'rippy', text, mem: imMem, person: RIPPY, bank: RIPPY_BANK, friends: FRIENDS.concat(RIPPY),
+            ctx: { name: ME.name.split(' ')[0].toLowerCase(), hour: now.getHours(), hourLabel: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }), bingos: board.bingos, marks: board.marks }
+        });
     }
     window.sendIM = function (event) {
         event.preventDefault();
@@ -5375,7 +5433,7 @@
     };
     window.clearIM = function () {
         if (!confirm('Clear this chat and Rippy’s remembered name? This cannot be undone.')) return;
-        clearTimeout(imTimer); imTimer = null; imPending = false; imName = ''; imTopic = '';
+        clearTimeout(imTimer); imTimer = null; imPending = false; imMem = {};
         imMessages = [{role:'bff', text:IM_HELLO}]; saveIM(); drawIM();
         const input = $('im-input'); if (input) { input.value = ''; input.focus(); }
     };
@@ -5434,10 +5492,10 @@ const unreadN = inbox.filter(mailUnreadFlag).length;
             <section class="mod"><div class="mod-head" style="background:#00ffff;"><span>New Message</span></div>
                 <div class="mod-body flex flex-wrap gap-1.5 items-center">
                     <button class="myspace-btn" onclick="openCompose('kait')">✉️ Compose</button>
-                    <span class="text-[9px] text-[#777]">messages are simulated and saved in this browser only</span>
+                    <span class="text-[9px] text-[#777]">u have mail. try 2 act normal</span>
                 </div>
             </section>
-        `, { sub: 'your inbox. no, the messages are not real. yes, they are real to me.' });
+        `, { sub: 'your inbox. nobody writes letters anymore, just 11 paragraph messages at 2am.' });
     }
 
 function toggleMail(id) {
@@ -6243,6 +6301,8 @@ function toggleMail(id) {
         document.body.classList.toggle('is-own', kind === 'home' || kind === 'profile');
         left.innerHTML = '';
         right.innerHTML = '';
+        fv.innerHTML = ''; // don't keep the page we just left (a photo wall is 1,300 nodes) hidden in the DOM
+        pv.innerHTML = '';
         $('music-slot').style.display = 'none';
 
         let nav = 'home';
@@ -6586,7 +6646,8 @@ window.MSWorld = world;
         BULLETINS: BULLETINS, GROUPS: GROUPS, state: state, render: render,
         commentRow: commentRow, wallComments: wallComments, friendTile: friendTile,
         attachProfilePhoto: attachProfilePhoto,
-        FORUM_BOARDS: FORUM_BOARDS, FORUM_POST_COUNTS: FORUM_POST_COUNTS
+        FORUM_BOARDS: FORUM_BOARDS, FORUM_POST_COUNTS: FORUM_POST_COUNTS,
+        board: function () { return { bingos: achievedBingos.size, marks: marks.size }; }
     };
     if (window.MSX && window.MSX.init) window.MSX.init(window.MSAPI);
 

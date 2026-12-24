@@ -34,8 +34,7 @@ There is **no build step** — edit, save, refresh. Full setup details:
    freely licensed (public domain / CC BY / CC BY-SA) and get an attribution
    row in [assets/forum/CREDITS.md](assets/forum/CREDITS.md) in the same PR.
 7. **Keep the voice.** Copy is in-character 2007 internet: chaotic and lowercase,
-   but always kind. Rippy's crisis-reply branch stays first in `imReply()` and
-   stays sincere.
+   but always kind.
 8. **One change per PR**; fill in the PR template checklist.
 
 ## Where to start

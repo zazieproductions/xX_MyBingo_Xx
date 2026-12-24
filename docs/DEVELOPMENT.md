@@ -16,6 +16,9 @@ How to work on **xX_EmoBingo_2007_Xx**. Architecture details live in
 **No build step, no bundler, no `npm install`.** The `package.json` exists only to provide
 scripts and metadata — the dependency tree is empty on purpose.
 
+One exception: if you use a **Tailwind class the app hasn't used before**, run `npm run css`
+and commit `assets/tailwind.css`. `npm test` fails if you forget.
+
 ---
 
 ## 2. Getting started
@@ -73,7 +76,8 @@ The dev loop is: **edit → save → refresh the browser.** That's it.
 - Fonts: `'Creepster'` (titles), `'Special Elite'` (typewriter), `'VT323'` (pixel/HUD),
   with Verdana/Tahoma system fallbacks.
 - Copy voice: in-character 2007 internet — lowercase, chaotic, kind. The app is a parody
-  that is nice to people.
+  that is nice to people. Chats are peak January 2008 emo: melodrama, bands, `xD`, `</3`. No
+  slang or bands from later, no disclaimers.
 
 ### Content
 

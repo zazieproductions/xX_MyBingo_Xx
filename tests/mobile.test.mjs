@@ -29,7 +29,7 @@ test('every page in the desktop nav is also linked in the phone tabs or menu', (
 test('mobile.js runs first and mobile.css comes last in <head>', () => {
   const head = html.slice(0, html.indexOf('</head>'));
   assert.ok(head.includes('assets/mobile.js') && head.includes('assets/mobile.css'));
-  assert.ok(head.indexOf('assets/mobile.js') < head.indexOf('assets/tailwind.js'));
+  assert.ok(head.indexOf('assets/mobile.js') < head.indexOf('assets/tailwind.css'));
   assert.ok(head.indexOf('assets/mobile.css') > head.lastIndexOf('</style>'));
 });
 
