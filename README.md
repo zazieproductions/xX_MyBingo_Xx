@@ -97,7 +97,7 @@ php -S localhost:8080              # PHP
    **🦖 Scene Kid**).
 2. **Choose your stamp** — circle, highlighter, scene X, bleeding heart, or nautical star,
    with color, opacity, and optional perfect symmetry.
-3. **Let the grid find itself** — the *Contrast Projection + Line Finder* auto-detects the rows
+3. **Let the grid find itself** — the *Contrast Projection + Line Finder* (v3) auto-detects the rows
    and columns. If it slips, hit **📐 Adjust Grid Corners** and drag the handles.
 4. **Stamp squares** — click or tap any square to mark it. Keyboard works too: **arrow keys**
    move, **Enter/Space** toggles (screen-reader live announcements included).
@@ -115,6 +115,9 @@ Open the same link. Everything on the desktop site works on a phone:
 - **Tabs at the bottom** — Bingo, My Cards, Chat, Mail, and a **Menu** with every other page.
 - **Tap a square to stamp it.** Swiping scrolls and pinching zooms; neither one stamps.
 - **Stamp / Picture / Grid** tabs sit under the card. **Picture** opens your photos or your camera.
+  Big camera photos are shrunk to size on the way in, the dropzone admits when it's still scanning,
+  and once the scanner finishes u get a toast saying what it found — and it scrolls u back up to the
+  card, right on **Stamp**.
 - **📐 Corners** turns on big drag handles for when the scanner misses.
 - **📤 Share** sends the finished card to your other apps (on browsers that can share pictures).
 - **Turn the phone sideways** and the card sits next to the tools.

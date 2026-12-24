@@ -229,7 +229,8 @@
         sync();
     }
 
-    window.Mobile = { isPhone: isPhone, isTouch: isTouch, sync: sync };
+    // Called by the upload flow too (after a fresh picture lands on a phone, jump to Stamp)
+    window.Mobile = { isPhone: isPhone, isTouch: isTouch, sync: sync, showTool: showTool };
 
     applyLayout();
     phoneQuery.addEventListener('change', applyLayout);

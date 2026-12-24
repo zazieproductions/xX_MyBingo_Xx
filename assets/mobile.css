@@ -257,3 +257,8 @@ html.phone .cal-day a { padding: 6px 0; }
     html.phone #own-view > .glitter-banner { grid-column: 1 / -1; }
     html.phone #own-view > #bingo-tools { position: sticky; top: 50px; max-height: calc(100dvh - 50px - var(--dock)); overflow-y: auto; }
 }
+
+/* ----- adding a card: big targets on fingers, on top of the shared busy state ----- */
+html.touch #dropzone { padding: 14px 12px; }
+html.phone #dropzone { min-height: 104px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+html.phone .m-pair .myspace-btn { min-height: 44px; }

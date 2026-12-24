@@ -140,6 +140,8 @@ invariants; no browser is launched.
 | `tests/static.test.mjs` | Required files exist; **no external requests** in app code; every asset referenced by `index.html` / `fonts.css` exists on disk; the versioned `localStorage` keys and card database are declared; hash router + nav routes present; accessibility hooks (canvas label, live region) present |
 | `tests/mobile.test.mjs` | Every desktop nav link is also on phones; phone styles never reach desktop; pinch zoom stays on; mobile files stay offline |
 | `tests/docs.test.mjs` | README keeps its required sections **and the GitHub Pages link**; `LICENSE`/`CONTRIBUTING`/`SECURITY`/`CODE_OF_CONDUCT` present; issue forms + PR template present; CI & Pages workflows present and wired to `npm test` / artifact upload |
+| `tests/grid-detect.test.mjs` | The CV detector against rasterized synthetic cards: white/faint/neon/pastel/text-heavy/ruled-only/landscape/4×4 layouts, the no-grid fallback, determinism |
+| `tests/upload.test.mjs` | The upload paths: keyboard-operable dropzone, validate-before-decode, object-URL downscale on ingest, wall comment only on success, phone jump to the Stamp tab |
 
 **Adding a test:** drop `tests/<name>.test.mjs`:
 

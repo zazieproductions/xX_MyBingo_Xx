@@ -78,15 +78,16 @@ use the clear buttons or your browser's per-site data deletion.
 
 ## 4. Canvas & image handling
 
-- Uploaded card images are read with `FileReader` into data URLs and drawn locally —
-  **never uploaded**.
+- Uploaded card images are decoded locally — via object URLs (with a `FileReader` fallback),
+  downscaled to 2048 px on the way in — and **never leave the device**.
 - Only same-origin images are drawn to the canvas, so it is never "tainted"; PNG export
   (`toDataURL` / `toBlob`) cannot silently fail for security reasons and any failure is
   caught with a user-facing message.
 - Clipboard image copy uses `navigator.clipboard.write` with a `ClipboardItem`, requires a
   secure context, and degrades gracefully to the download path.
-- The file input accepts `image/*` only; drag-and-drop and paste handlers check
-  `file.type.startsWith('image/')` before reading.
+- The file inputs accept `image/*` only (plus `.heic`/`.heif`); uploads are validated by MIME
+  type or image extension and refused past 40 MB; drag-and-drop and paste handlers route
+  through the same check.
 
 ---
 
