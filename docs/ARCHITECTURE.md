@@ -30,6 +30,7 @@ Browser
 │   │
 │   ├── assets/chat-lines.js            Everything the buddies can say
 │   ├── assets/chat-engine.js           How they decide what to say
+│   ├── assets/grid-detect.js           Grid detector, pure & Node-testable (loaded by script #1)
 │   ├── assets/myspace-plus.js          MSX WORLD EXTENSION (loads between the scripts)
 │   │                                   skins, groups, dash/events/classifieds pages,
 │   │                                   world persistence, monkey-patches
@@ -51,6 +52,8 @@ Browser
 | `index.html` | The entire application: markup, design system, bingo engine, router, page templates, forum/mail/IM logic (~5.8k lines) |
 | `assets/myspace-plus.js` | `window.MSX` extension: layout skins, world state (`myspace.world.v1`), extra pages (dash, events, classifieds, videos, schools, FAQ/terms/privacy/safety), comment moderation hooks |
 | `assets/mobile.js`, `assets/mobile.css` | Phone and touch layout: bottom tabs, menu sheet, tool tabs, back button, keyboard tracking (§13) |
+| `assets/card-history.js` | Every card played in this browser (IndexedDB), behind `#/cards` |
+| `assets/grid-detect.js` | `window.GridDetect` — the bingo-grid CV: channel-delta edge projection, adaptive peak fitting (3–9 cells), per-line continuity gate. Pure, no DOM; exercised by `tests/grid-detect.test.mjs` |
 | `assets/tailwind.css` | Generated utility classes, committed. Regenerate with `npm run css`; the tests fail if it is stale |
 | `assets/tailwind.js` | Vendored Tailwind build, used only by `scripts/build-css.mjs`. Never loaded by the page |
 | `scripts/build-css.mjs` | Scans `index.html` and `myspace-plus.js` for class names and writes `tailwind.css` |
@@ -76,7 +79,10 @@ Scripts execute strictly in this order (`assets/mobile.js` runs before all of th
    `prefers-reduced-motion` guards.
 3. **`assets/tailwind.css`** — static utility classes. Must stay after the inline `<style>`,
    because utilities are expected to override component classes.
-4. **Inline script #1 — bingo engine.** Grabs `#bingo-canvas` (700×820) and defines
+4. **`assets/card-history.js`**, then **`assets/grid-detect.js`** — the IndexedDB card store and
+   the pure grid detector. `grid-detect.js` loads immediately before the engine because
+   `autoDetectGrid()` calls `GridDetect.detect()`.
+5. **Inline script #1 — bingo engine.** Grabs `#bingo-canvas` (700×820) and defines
    `gridConfig` (normalized bbox, default 5×5), stamp rendering, `autoDetectGrid()`,
    `renderCanvas()`, `checkBingoWins()`, undo/clear, PNG export, Web Audio SFX, and
    `saveState()`/`restoreState()`. It ends with:
@@ -84,10 +90,10 @@ Scripts execute strictly in this order (`assets/mobile.js` runs before all of th
    drawn **2007 Emo** template card. `restoreState()` only resurrects a saved board
    when it is itself the emo template (`emo_bingo_2007.png`); a saved Net Addict,
    Scene Kid, or uploaded card falls through to `loadPreset('emo')`.
-5. **`assets/myspace-plus.js`** — IIFE that defines `window.MSX` (page registry + `init`)
+6. **`assets/myspace-plus.js`** — IIFE that defines `window.MSX` (page registry + `init`)
    *before* the app shell boots, so the shell can call into it. Persists its own world blob
    under `myspace.world.v1`.
-6. **Inline script #2 — app shell.** Defines `esc()`, the seed data (`ME`, `FRIENDS`,
+7. **Inline script #2 — app shell.** Defines `esc()`, the seed data (`ME`, `FRIENDS`,
    `MAIL`, `BULLETINS`, `FORUM_*`, blog…), all `pageX()` builders, the forum, the IM, then:
    - builds `window.MSAPI` (the API surface handed to the extension),
    - calls `window.MSX.init(window.MSAPI)`,
@@ -149,16 +155,25 @@ Navigation itself is plain `<a href="#/…">` anchors collected from the markup.
 
 | Path | Function |
 | --- | --- |
-| File picker / drag-and-drop anywhere | `handleFileUpload` → `readImageFile` (FileReader → data URL) |
+| File picker / drag-and-drop anywhere | `handleFileUpload` → `readImageFile` — validates type and size, decodes an object URL (FileReader fallback), downscales anything over 2048 px on the way in |
 | Ctrl+V paste | global `paste` listener → same reader path |
 | Built-in templates | `loadPreset('emo' \| 'internet' \| 'y2k')` → `generatePresetBingoImage()` draws the card procedurally on a 750×880 offscreen canvas and sets an **exact** known grid box (no detection needed) |
 | Saved visit | `restoreState()` at boot (validated: `snap.v === 1`, image is a non-empty string, and the saved card is the emo template — anything else defaults to `loadPreset('emo')`) |
 
-**Grid detection — "Contrast Projection + Line Finder v2.07":**
-`autoDetectGrid()` draws the image into a 600px-wide offscreen scan canvas, converts to
-luma (0.299/0.587/0.114), computes per-row/per-column **edge energy** (bingo grid lines are
-long straight edges), and derives the bounding box plus `cols`/`rows`. The result lands in
-`gridConfig` as normalized coordinates (`0.0–1.0`) so it survives window resizes.
+**Grid detection — "Contrast Projection + Line Finder v3.00"** (`assets/grid-detect.js`,
+a pure DOM-free script also exercised by the test suite):
+`autoDetectGrid()` draws the image into an offscreen scan canvas (up to 900 px wide) and
+hands the raw RGBA buffer to `GridDetect.detect()`. The detector computes per-row/per-column
+**edge energy** from adjacent-pixel **channel deltas** (max of |ΔR|, |ΔG|, |ΔB| — faint
+colored lines luma misses still register), masks out long flat title banners, finds peaks
+adaptively (edge sensitivity steps 12 → 9 → 6 for gray-on-white cards), and fits the best set
+of N+1 evenly spaced lines (3–9 cells per axis). Any surviving candidate must then pass a
+**continuity gate**: every fitted line is sampled along the other axis and must be present in
+at least ~30% of scanlines — this rejects fits latched onto text columns, which the older
+v2 detector believed. One axis found = usable fit with a synthesized square-cell axis and a
+weaker confidence (phone surfaces the corner handles automatically); zero axes = the 5×5
+full-picture fallback. The result lands in `gridConfig` as normalized coordinates (`0.0–1.0`)
+so it survives window resizes.
 
 **Calibration:** `toggleCalibrationHandles()` shows draggable corner handles
 (📐 Adjust Grid Corners). Dragging writes back the same normalized bbox — the engine never
@@ -167,7 +182,10 @@ stores pixels, only ratios.
 **Marking:**
 - `marks: Set<"c,r">` + `markHistory: []` (undo pops until it removes something).
 - `currentStamp = { type, color, opacity, symmetric }` — types: circle, highlight, x,
-  heart, star; `drawEmoStamp()` renders each with optional perfect symmetry.
+  heart, star, skull, scribble; `drawEmoStamp()` renders each with optional perfect
+  symmetry. Every stamp is **clipped to its own square** (1 px inset), so nothing bleeds
+  onto a neighbouring word — even on a slightly off grid. The highlighter streaks the
+  whole square at a readable alpha (never a blackout).
 - Click/tap toggles a cell; keyboard mode uses arrows + Enter/Space (see §9).
 - `checkBingoWins(silent)` scans rows, columns, and — when `cols === rows` — both
   diagonals. A *new* win triggers `playBingoWinFanfare()`, a lime badge, an aria-live
@@ -348,7 +366,16 @@ Script #1 asks `isPhoneLayout()` / `isTouchScreen()`, and a `mobile:layout` even
 - **Back button:** while a chat, pop-up, photo, or the menu is open there is one extra history
   entry. Going back closes the top one. Add new overlays to `OVERLAYS` in `mobile.js`.
 - **Canvas:** `touch-action: manipulation` leaves scrolling and pinching to the browser.
-  Corner handles start off on phones and are finger-sized.
+  Corner handles start off on phones and are finger-sized. When the scanner is only
+  partially confident (one axis fitted, one synthesized), the handles switch themselves
+  on automatically so the user can nudge the missed axis into place.
 - **Templates:** `PRESET_LAYOUTS` has a phone version with less margin and larger text.
+- **Adding a card:** the **Picture** tab is the dropzone plus a 📷 camera trigger
+  (`capture="environment"`) and 📋 paste. Picks are validated (MIME type or image extension,
+  40 MB cap), decoded from an **object URL** rather than base64, and downscaled to 2048 px on
+  the way in — a 12 MP camera photo never sits in memory at full size. The dropzone shows a
+  "Scanning ur picture…" busy state while the decode runs, and once the scanner finishes,
+  phones get a toast saying what it found and jump straight to the **Stamp** tab. The picker
+  "Picture" button is `role="button"` with Enter/Space support, so it is keyboard-operable too.
 - **Keyboard:** `--view-h` / `--view-top` follow `visualViewport`, so chats and pop-ups stay
   above the on-screen keyboard.

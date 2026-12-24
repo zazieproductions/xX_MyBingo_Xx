@@ -21,6 +21,7 @@ const myspacePlus = read('assets/myspace-plus.js');
 const chatLines = read('assets/chat-lines.js');
 const chatEngine = read('assets/chat-engine.js');
 const cardHistory = read('assets/card-history.js');
+const gridDetect = read('assets/grid-detect.js');
 const fontsCss = read('assets/fonts.css');
 const appCode = indexHtml + '\n' + myspacePlus;
 
@@ -32,6 +33,7 @@ const REQUIRED_FILES = [
   'assets/chat-lines.js',
   'assets/chat-engine.js',
   'assets/card-history.js',
+  'assets/grid-detect.js',
   'assets/tailwind.js',
   'assets/tailwind.css',
   'assets/fonts.css',
@@ -59,7 +61,7 @@ test('no external src/href anywhere in app markup or scripts (except Spotify emb
     'https://open.spotify.com/embed/playlist/7bgLlf1zw9BuqbuIU6MIvg?utm_source=generator&theme=0',
   ];
   const offenders = [];
-  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus], ['assets/chat-lines.js', chatLines], ['assets/chat-engine.js', chatEngine], ['assets/card-history.js', cardHistory]]) {
+  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus], ['assets/chat-lines.js', chatLines], ['assets/chat-engine.js', chatEngine], ['assets/card-history.js', cardHistory], ['assets/grid-detect.js', gridDetect]]) {
     const re = /(?:src|href)\s*=\s*"([^"]*)"/g;
     let m;
     while ((m = re.exec(code)) !== null) {
@@ -78,7 +80,7 @@ test('no network APIs are used at runtime', () => {
     [/\bsendBeacon\s*\(/, 'navigator.sendBeacon'],
     [/\bnew\s+EventSource\b/, 'EventSource'],
   ];
-  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus], ['assets/chat-lines.js', chatLines], ['assets/chat-engine.js', chatEngine], ['assets/card-history.js', cardHistory]]) {
+  for (const [name, code] of [['index.html', indexHtml], ['assets/myspace-plus.js', myspacePlus], ['assets/chat-lines.js', chatLines], ['assets/chat-engine.js', chatEngine], ['assets/card-history.js', cardHistory], ['assets/grid-detect.js', gridDetect]]) {
     for (const [re, label] of patterns) {
       assert.ok(!re.test(code), `${name} must not use ${label} (offline guarantee)`);
     }
