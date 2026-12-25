@@ -1260,6 +1260,42 @@
                     <span class="glitter-strip glitter-strip-bottom" aria-hidden="true">✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧ ✦ ✧</span>
                 </div>
 
+                <!-- STEP 1: Upload / Choose Template (top of the page, under the glitter instructions) -->
+                <div id="tool-picture" class="tool-box myspace-box">
+                    <div class="myspace-box-header">
+                        <span>1. Add Bingo Picture</span>
+                        <span class="text-xs">☠️</span>
+                    </div>
+                    <div class="p-3 space-y-2.5">
+                        <input type="file" id="file-upload" accept="image/*,.heic,.heif" class="hidden" onchange="handleFileUpload(event)">
+                        <input type="file" id="camera-upload" accept="image/*,.heic,.heif" capture="environment" class="hidden" onchange="handleFileUpload(event)">
+
+                        <div id="dropzone" role="button" tabindex="0"
+                             aria-label="Add a bingo picture from your device or the internet"
+                             onclick="openCardPicker()"
+                             onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCardPicker(); }"
+                             class="border-2 border-dashed border-[#ff0066] hover:border-[#39ff14] bg-black/70 p-3 text-center cursor-pointer transition group">
+                            <div class="text-2xl mb-1 group-hover:scale-110 transition">📁 + 🖼️</div>
+                            <div class="font-bold text-[#ff0066] group-hover:text-[#39ff14]"><span class="d-only">Click or Drop ANY Bingo Image Here!</span><span class="m-only">Tap To Pick ANY Bingo Picture!</span></div>
+                            <div class="d-only text-[10px] text-gray-400 mt-0.5">You can also press <span class="text-white font-bold">CTRL+V</span> anywhere to paste an image from clipboard!</div>
+                            <div class="m-only text-[10px] text-gray-400 mt-0.5">from ur photos or files</div>
+                        </div>
+                        <div class="m-pair m-only">
+                            <button type="button" class="myspace-btn" onclick="document.getElementById('camera-upload').click()">📷 Take A Photo</button>
+                            <button type="button" class="myspace-btn" onclick="pasteBingoFromClipboard()">📋 Paste Picture</button>
+                        </div>
+
+                        <div class="text-[10px] text-gray-300 font-bold uppercase tracking-wider pt-1 border-t border-gray-800">
+                            Or load a built-in Top 8 Template:
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="loadPreset('emo')" class="myspace-btn text-[10px] py-1.5">🖤 2007 Emo</button>
+                            <button onclick="loadPreset('internet')" class="myspace-btn text-[10px] py-1.5">💻 Net Addict</button>
+                            <button onclick="loadPreset('y2k')" class="myspace-btn text-[10px] py-1.5">🦖 Scene Kid</button>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Main Bingo Board Stage -->
             <div id="board-box" class="myspace-box">
                 <div class="myspace-box-header">
@@ -1324,46 +1360,8 @@
                     <!-- Phones show one tool at a time, right under the card -->
                     <div class="m-tabs m-only" role="tablist" aria-label="Bingo tools">
                         <button type="button" role="tab" id="tool-tab-stamp" data-tool-tab="stamp" aria-controls="tool-stamp" aria-selected="true">🖍️ Stamp</button>
-                        <button type="button" role="tab" id="tool-tab-picture" data-tool-tab="picture" aria-controls="tool-picture" aria-selected="false">🖼️ Picture</button>
                         <button type="button" role="tab" id="tool-tab-grid" data-tool-tab="grid" aria-controls="tool-grid" aria-selected="false">🕸️ Grid</button>
                     </div>
-                    <!-- STEP 1: Upload / Choose Template -->
-            <div id="tool-picture" class="tool-box myspace-box">
-                <div class="myspace-box-header">
-                    <span>1. Add Bingo Picture</span>
-                    <span class="text-xs">☠️</span>
-                </div>
-                <div class="p-3 space-y-2.5">
-                    <input type="file" id="file-upload" accept="image/*,.heic,.heif" class="hidden" onchange="handleFileUpload(event)">
-                    <input type="file" id="camera-upload" accept="image/*,.heic,.heif" capture="environment" class="hidden" onchange="handleFileUpload(event)">
-
-                    <div id="dropzone" role="button" tabindex="0"
-                         aria-label="Add a bingo picture from your device or the internet"
-                         onclick="openCardPicker()"
-                         onkeydown="if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openCardPicker(); }"
-                         class="border-2 border-dashed border-[#ff0066] hover:border-[#39ff14] bg-black/70 p-3 text-center cursor-pointer transition group">
-                        <div class="text-2xl mb-1 group-hover:scale-110 transition">📁 + 🖼️</div>
-                        <div class="font-bold text-[#ff0066] group-hover:text-[#39ff14]"><span class="d-only">Click or Drop ANY Bingo Image Here!</span><span class="m-only">Tap To Pick ANY Bingo Picture!</span></div>
-                        <div class="d-only text-[10px] text-gray-400 mt-0.5">You can also press <span class="text-white font-bold">CTRL+V</span> anywhere to paste an image from clipboard!</div>
-                        <div class="m-only text-[10px] text-gray-400 mt-0.5">from ur photos or files</div>
-                    </div>
-                    <div class="m-pair m-only">
-                        <button type="button" class="myspace-btn" onclick="document.getElementById('camera-upload').click()">📷 Take A Photo</button>
-                        <button type="button" class="myspace-btn" onclick="pasteBingoFromClipboard()">📋 Paste Picture</button>
-                    </div>
-
-                    <div class="text-[10px] text-gray-300 font-bold uppercase tracking-wider pt-1 border-t border-gray-800">
-                        Or load a built-in Top 8 Template:
-                    </div>
-                    <div class="grid grid-cols-3 gap-1.5">
-                        <button onclick="loadPreset('emo')" class="myspace-btn text-[10px] py-1.5">🖤 2007 Emo</button>
-                        <button onclick="loadPreset('internet')" class="myspace-btn text-[10px] py-1.5">💻 Net Addict</button>
-                        <button onclick="loadPreset('y2k')" class="myspace-btn text-[10px] py-1.5">🦖 Scene Kid</button>
-                    </div>
-                </div>
-            </div>
-
-            
                     <!-- STEP 2: Stamp / Marker Style -->
             <div id="tool-stamp" class="tool-box myspace-box">
                 <div class="myspace-box-header" style="background-color: var(--emo-lime);">
@@ -3817,7 +3815,6 @@
         hometown: 'Dayton, OH',
         zodiac: 'Scorpio',
         smoke: 'No', drink: 'No', kids: 'None',
-        education: "Northmont High School '09",
         occupation: 'Hot Topic (part time)',
         income: '$0-$12,000',
         online: true,
