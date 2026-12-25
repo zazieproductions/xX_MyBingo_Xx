@@ -131,12 +131,11 @@ html.phone #board-toolbar .myspace-btn { grid-column: span 2; padding: 6px 2px; 
 html.phone #board-toolbar .text-black { text-shadow: none; }
 html.phone:not(.can-share) #board-toolbar > div + div .myspace-btn { grid-column: span 3; }
 
-.m-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.m-tabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .m-tabs button { min-height: 46px; background: #111; color: #ddd; border: 2px solid #3a3a3a; border-bottom-color: var(--emo-pink); font-family: inherit; font-size: 14px; font-weight: bold; cursor: pointer; }
 .m-tabs button[aria-selected=true] { background: rgba(12, 12, 12, .92); color: var(--emo-lime); border-color: var(--emo-pink); border-bottom-color: transparent; }
 html.phone #bingo-tools > .tool-box { display: none; margin-top: 0; border-top: 0; }
 html.phone #bingo-tools[data-tool=stamp] > #tool-stamp,
-html.phone #bingo-tools[data-tool=picture] > #tool-picture,
 html.phone #bingo-tools[data-tool=grid] > #tool-grid { display: block; }
 html.phone .tool-box > .myspace-box-header { display: none; }
 html.phone .tool-box .myspace-btn { min-height: 44px; padding: 6px 4px; font-size: 13px; }
@@ -255,6 +254,7 @@ html.phone .cal-day a { padding: 6px 0; }
     html.phone #own-view:not(.hidden) { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 8px; align-items: start; }
     html.phone #own-view > * { margin: 0; }
     html.phone #own-view > .glitter-banner { grid-column: 1 / -1; }
+    html.phone #own-view > #tool-picture { grid-column: 1 / -1; }
     html.phone #own-view > #bingo-tools { position: sticky; top: 50px; max-height: calc(100dvh - 50px - var(--dock)); overflow-y: auto; }
 }
 
